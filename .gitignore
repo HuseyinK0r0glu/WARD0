@@ -63,3 +63,7 @@ desktop.ini
 
 # local dev/test scripts (run through the Unity CLI, not part of the game)
 DevScripts/
+
+
+.claude
+project.yaml

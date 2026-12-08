@@ -71,6 +71,22 @@ namespace Ward0.EditorTools
         }
         static string P(string n) => PropKit.Root + "/Prefabs/" + n + ".prefab";
 
+        /// <summary>Imported cell miner when the catalog override is set; otherwise the procedural MinerFigure.</summary>
+        static MinerSubject CellMiner()
+        {
+            var catalog = AssetDatabase.LoadAssetAtPath<CharacterCatalog>(CharacterCatalog.AssetPath);
+            if (catalog != null && catalog.CellMiner != null) return catalog.CellMiner;
+            return AssetDatabase.LoadAssetAtPath<GameObject>(P("MinerFigure")).GetComponent<MinerSubject>();
+        }
+
+        /// <summary>Imported patrol when the catalog override is set; otherwise the procedural InfectedPatrol.</summary>
+        static PatrolEnemy PatrolPrefab()
+        {
+            var catalog = AssetDatabase.LoadAssetAtPath<CharacterCatalog>(CharacterCatalog.AssetPath);
+            if (catalog != null && catalog.Patrol != null) return catalog.Patrol;
+            return AssetDatabase.LoadAssetAtPath<GameObject>(P("InfectedPatrol")).GetComponent<PatrolEnemy>();
+        }
+
         static TextMeshPro Text(string text, Vector3 pos, Vector3 euler, float size, Transform parent, float width = 3f, TextAlignmentOptions al = TextAlignmentOptions.Center, Color? col = null, float spacing = 4f)
         {
             var g = G("Text_" + (text.Length > 12 ? text.Substring(0, 12) : text).Replace("\n", " "), parent, pos, euler);
@@ -454,7 +470,7 @@ namespace Ward0.EditorTools
             Panel(new Vector3(-1.5f, 0, -1.0f), 30f, 10f, new Color(0.82f, 0.92f, 1f), true); Panel(new Vector3(1.8f, 0, 1.2f), 26f, 10f, new Color(0.82f, 0.92f, 1f), true);
             Panel(new Vector3(-1.2f, 0, -3.8f), 20f, 9f, new Color(0.9f, 0.92f, 1f), false);
             Panel(new Vector3(5.9f, 0, -3.9f), 18f, 7f, new Color(0.85f, 0.95f, 1f), false);
-            Panel(new Vector3(8.5f, 0, 0.5f), 30f, 12f, new Color(0.9f, 1f, 0.95f), true); Panel(new Vector3(6.2f, 0, 3.2f), 16f, 9f, new Color(0.9f, 1f, 0.95f), false);
+            Panel(new Vector3(8.5f, 0, 0.5f), 20f, 12f, new Color(0.9f, 1f, 0.95f), true); Panel(new Vector3(6.2f, 0, 3.2f), 16f, 9f, new Color(0.9f, 1f, 0.95f), false);
             R.booth = lights.ToArray();
             for (int i = 0; i < 3; i++) { var al = PointLight("Alarm" + i, upperT, new Vector3(-3f + i * 3f, Y0 + 3.2f, i == 1 ? 1.5f : -3f), new Color(1f, 0.08f, 0.04f), 0f, 9f, false); al.enabled = false; R.alarm.Add(al); }
 
@@ -605,7 +621,7 @@ namespace Ward0.EditorTools
             SetRef(hudObj, "interactor", inter); SetRef(hudObj, "player", pc); SetRef(hudObj, "flashlight", fl);
 
             var dir = new GameObject("Enemy Director").AddComponent<EnemyDirector>(); dir.transform.SetParent(sysT);
-            var enemyPf = AssetDatabase.LoadAssetAtPath<GameObject>(P("InfectedPatrol")).GetComponent<PatrolEnemy>();
+            var enemyPf = PatrolPrefab();
             SetRef(dir, "enemyPrefab", enemyPf); SetRef(dir, "map", mapComp); SetRef(dir, "player", pc);
 
             // desk controller
@@ -626,7 +642,7 @@ namespace Ward0.EditorTools
             // elevator call buttons already carry ElevatorButton (set in prefab) - nothing else to wire
             var shift = new GameObject("Shift Manager").AddComponent<ShiftManager>(); shift.transform.SetParent(sysT);
             SetRef(shift, "player", pc); SetRef(shift, "desk", dc);
-            SetRef(shift, "minerPrefab", AssetDatabase.LoadAssetAtPath<GameObject>(P("MinerFigure")).GetComponent<MinerSubject>());
+            SetRef(shift, "minerPrefab", CellMiner());
             SetRef(shift, "minerSpawn", R.minerSpawn.transform); SetRef(shift, "cellGlass", R.glass.transform);
             SetRef(shift, "elevator", elevator); SetRef(shift, "director", dir); SetRef(shift, "hud", hudObj);
             SetRef(shift, "incineratorFire", R.fire.GetComponentInChildren<ParticleSystem>()); SetRef(shift, "incineratorLight", R.fireLight);

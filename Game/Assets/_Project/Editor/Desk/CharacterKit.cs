@@ -13,6 +13,7 @@ namespace Ward0.EditorTools
     /// Builds the human characters procedurally: a Mixamo-named humanoid skeleton, a skinned multi-material body (3 LODs), a real head with eyeballs,
     /// hard hat + lamp, hair, goggles, respirators, and PBR materials from <see cref="CharacterTex"/>. Produces the MinerFigure (cell subject) and
     /// InfectedPatrol prefabs. Called from PropKit.Miner; menu: Ward0 / Characters / Build Characters.
+    /// Imported overrides live on Resources/CharacterCatalog and are not rewritten here.
     /// </summary>
     public static class CharacterKit
     {

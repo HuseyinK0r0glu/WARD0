@@ -25,7 +25,8 @@ namespace Ward0.Gameplay
 
         private void Update()
         {
-            if (!Running || map == null || player == null || enemyPrefab == null) return;
+            if (!Running || map == null || player == null) return;
+            if (enemyPrefab == null && !CatalogHasPatrol()) return;
             _active.RemoveAll(e => e == null);
             _timer -= Time.deltaTime;
             if (_active.Count < _maxActive && _timer <= 0f) { TrySpawn(); _timer = spawnInterval * Random.Range(0.7f, 1.2f); }
@@ -54,9 +55,46 @@ namespace Ward0.Gameplay
             }
             if (cands.Count == 0) return;
             var node = cands[(_seq * 7 + Random.Range(0, cands.Count)) % cands.Count];
-            var e = Instantiate(enemyPrefab, node.FloorPoint, Quaternion.identity);
+            var prefab = PickPrefab();
+            if (prefab == null) return;
+            var e = Instantiate(prefab, node.FloorPoint, Quaternion.identity);
             e.Init(map, player, node, _seq++);
             _active.Add(e);
+        }
+
+        private static bool CatalogHasPatrol()
+        {
+            var catalog = Resources.Load<CharacterCatalog>(CharacterCatalog.ResourceName);
+            if (catalog == null) return false;
+            if (catalog.Patrol != null) return true;
+            if (catalog.PatrolPool == null) return false;
+            for (int i = 0; i < catalog.PatrolPool.Length; i++)
+                if (catalog.PatrolPool[i] != null) return true;
+            return false;
+        }
+
+        /// <summary>Catalog pool when it has prefabs; otherwise the scene prefab (procedural InfectedPatrol).</summary>
+        private PatrolEnemy PickPrefab()
+        {
+            var catalog = Resources.Load<CharacterCatalog>(CharacterCatalog.ResourceName);
+            if (catalog != null && catalog.PatrolPool != null)
+            {
+                int count = 0;
+                for (int i = 0; i < catalog.PatrolPool.Length; i++)
+                    if (catalog.PatrolPool[i] != null) count++;
+                if (count > 0)
+                {
+                    int pick = _seq % count;
+                    for (int i = 0; i < catalog.PatrolPool.Length; i++)
+                    {
+                        if (catalog.PatrolPool[i] == null) continue;
+                        if (pick == 0) return catalog.PatrolPool[i];
+                        pick--;
+                    }
+                }
+            }
+            if (catalog != null && catalog.Patrol != null) return catalog.Patrol;
+            return enemyPrefab;
         }
 
         private static bool InFrustum(Camera cam, Vector3 p)

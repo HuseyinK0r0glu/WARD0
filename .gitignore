@@ -64,6 +64,11 @@ desktop.ini
 # local dev/test scripts (run through the Unity CLI, not part of the game)
 DevScripts/
 
+# MakeHuman source FBX exports. The game uses the prefabs under
+# Game/Assets/_Project/Prefabs/Characters/Imported. These sources stay on disk
+# for regenerating; they are not needed in git once the prefabs exist.
+Game/Assets/ThirdParty/Characters/Raw_MPFB/
+
 
 .claude
 project.yaml

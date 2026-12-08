@@ -1,0 +1,62 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 682b53c1318785241a348acb39641c1b, type: 3}
+  m_Name: CharacterCatalog
+  m_EditorClassIdentifier: Assembly-CSharp::Ward0.Gameplay.CharacterCatalog
+  cellMinerPrefab: {fileID: 2847731653687331523, guid: 2789a6df1aba44f4c888555164db15ba, type: 3}
+  patrolPrefab: {fileID: 4933730649833659290, guid: b45a19f47fa70ff48bf4936aabf955c2, type: 3}
+  patrolPool:
+  - {fileID: 4933730649833659290, guid: b45a19f47fa70ff48bf4936aabf955c2, type: 3}
+  - {fileID: 7187266041621724890, guid: 6e730c3cc8beed947861b3615aac2189, type: 3}
+  - {fileID: 7257742577226067059, guid: e3784a4507c75404894fbab0b578822f, type: 3}
+  technicianPrefab: {fileID: 0}
+  roster:
+  - id: 01
+    displayName: Rauf Demir
+    role: "Vardiya ustas\u0131"
+    prefab: {fileID: 2847731653687331523, guid: 2789a6df1aba44f4c888555164db15ba, type: 3}
+  - id: 02
+    displayName: "Ece Y\u0131lmaz"
+    role: Jeoloji stajyeri
+    prefab: {fileID: 4829488926931774613, guid: bfc508aefa8293d47af75a36962f39a8, type: 3}
+  - id: 03
+    displayName: Mert Aslan
+    role: Yeni madenci
+    prefab: {fileID: 8146889113681913696, guid: eada13aeb74426d46ad9990a71e54897, type: 3}
+  - id: 04
+    displayName: "Hakan S\xF6nmez"
+    role: Patlatma teknisyeni
+    prefab: {fileID: 2315120283182715406, guid: 673cc6bb57ec6bd45ae69cab9e4511a6, type: 3}
+  - id: 05
+    displayName: Leyla Karaca
+    role: "Kuyu asans\xF6r operat\xF6r\xFC"
+    prefab: {fileID: 420018471747904287, guid: 3d6436cf01f6ec947b3ba3d0fcb56934, type: 3}
+  - id: 06
+    displayName: Nisan Korkmaz
+    role: "Saha sa\u011Fl\u0131k / g\xFCvenlik"
+    prefab: {fileID: 3849179637864104883, guid: 805edc61d2f46da47a3999469807e0ec, type: 3}
+  - id: 07
+    displayName: Samuel Okoye
+    role: "Elektrik\xE7i"
+    prefab: {fileID: 2705420114846661171, guid: 4204934ce7e66004dae53ed977157d98, type: 3}
+  - id: 08
+    displayName: Mei Chen
+    role: Pompa ve vana teknisyeni
+    prefab: {fileID: 2276210853485450304, guid: 97fdef8bf53c8944ba4adb50165808da, type: 3}
+  - id: 09
+    displayName: "\u0130brahim Kaya"
+    role: "Eski ray ve lamba bak\u0131mc\u0131s\u0131"
+    prefab: {fileID: 3160005976771050773, guid: 0b389755f19915d438a72201a91263f8, type: 3}
+  - id: 10
+    displayName: Amina Diallo
+    role: "Malzeme ve say\u0131m"
+    prefab: {fileID: 7808979502394200320, guid: 611cc61aef6ad59488144741378c5f15, type: 3}

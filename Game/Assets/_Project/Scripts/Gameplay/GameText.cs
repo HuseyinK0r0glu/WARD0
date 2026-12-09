@@ -25,6 +25,7 @@ namespace Ward0.Gameplay
         public const string KeyInteract = "E";
         public const string KeyHold = "HOLD";
         public const string TorchLabel = "TORCH  [F]";
+        public const string SanityLabel = "SANITY";
         public const string StaminaLabel = "STAMINA";
         public const string ControlsHint = "WASD move   Space jump   Shift sprint (loud)   Ctrl crouch (quiet)   E interact   F torch   V see yourself   H hints";
         public const string Restart = "Press R to restart the shift";

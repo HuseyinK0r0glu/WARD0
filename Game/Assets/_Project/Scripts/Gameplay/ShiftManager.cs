@@ -1,4 +1,5 @@
 using System.Collections;
+using System.Collections.Generic;
 using UnityEngine;
 using UnityEngine.InputSystem;
 using UnityEngine.SceneManagement;
@@ -47,6 +48,13 @@ namespace Ward0.Gameplay
 
         private bool _busy; private float _alarmT;
         private int _objKey = -1; private string _objText = "";
+        private readonly List<RosterPick> _rosterDeck = new List<RosterPick>();
+
+        private struct RosterPick
+        {
+            public string DisplayName;
+            public MinerSubject Prefab;
+        }
 
         private void Awake() { Instance = this; Time.timeScale = 1f; }
 
@@ -101,13 +109,58 @@ namespace Ward0.Gameplay
         // ------------------------------------------------------------ triage
         private void SpawnNextMiner()
         {
-            if (Phase != ShiftPhase.Triage || minerPrefab == null) return;
+            var prefab = minerPrefab;
+            string displayName = prefab != null ? prefab.name : "";
+            var catalog = Resources.Load<CharacterCatalog>(CharacterCatalog.ResourceName);
+            if (CatalogHasRoster(catalog))
+            {
+                if (_rosterDeck.Count == 0) ShuffleRoster(catalog);
+                var pick = _rosterDeck[0];
+                _rosterDeck.RemoveAt(0);
+                prefab = pick.Prefab;
+                displayName = string.IsNullOrEmpty(pick.DisplayName) ? prefab.name : pick.DisplayName;
+            }
+            else if (catalog != null && catalog.CellMiner != null)
+            {
+                prefab = catalog.CellMiner;
+                displayName = prefab.name;
+            }
+            if (Phase != ShiftPhase.Triage || prefab == null) return;
             bool infected = infectedPattern[MinersProcessed % infectedPattern.Length];
-            CurrentMiner = Instantiate(minerPrefab, minerSpawn.position, minerSpawn.rotation);
+            CurrentMiner = Instantiate(prefab, minerSpawn.position, minerSpawn.rotation);
             CurrentMiner.Setup(infected, cellGlass);
             if (desk != null) desk.SetSubject(CurrentMiner);
             _busy = false;
+            Debug.Log("[Ward0] Spawned miner: " + displayName + " (prefab: " + prefab.name + ")");
             Say(GameText.MinerArrives(MinersProcessed + 1, minersToProcess), 4f);
+        }
+
+        private static bool CatalogHasRoster(CharacterCatalog catalog)
+        {
+            if (catalog == null || catalog.Roster == null) return false;
+            for (int i = 0; i < catalog.Roster.Length; i++)
+                if (catalog.Roster[i] != null && catalog.Roster[i].Prefab != null) return true;
+            return false;
+        }
+
+        /// <summary>Fisher-Yates at the start of a deal. Nobody repeats until this deck is empty.</summary>
+        private void ShuffleRoster(CharacterCatalog catalog)
+        {
+            _rosterDeck.Clear();
+            if (catalog == null || catalog.Roster == null) return;
+            for (int i = 0; i < catalog.Roster.Length; i++)
+            {
+                var entry = catalog.Roster[i];
+                if (entry == null || entry.Prefab == null) continue;
+                _rosterDeck.Add(new RosterPick { DisplayName = entry.DisplayName, Prefab = entry.Prefab });
+            }
+            for (int i = _rosterDeck.Count - 1; i > 0; i--)
+            {
+                int j = Random.Range(0, i + 1);
+                var swap = _rosterDeck[i];
+                _rosterDeck[i] = _rosterDeck[j];
+                _rosterDeck[j] = swap;
+            }
         }
 
         public bool CanSubmitVerdict => Phase == ShiftPhase.Triage && CurrentMiner != null && !_busy && CurrentMiner.IsReady;

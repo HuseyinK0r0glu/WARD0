@@ -43,7 +43,9 @@ namespace Ward0.Gameplay
 
         private void CreateBody()
         {
-            var prefab = Resources.Load<GameObject>(PrefabName); if (prefab == null) { _third = false; return; }
+            var catalog = Resources.Load<CharacterCatalog>(CharacterCatalog.ResourceName);
+            var prefab = catalog != null && catalog.Technician != null ? catalog.Technician : Resources.Load<GameObject>(PrefabName);
+            if (prefab == null) { _third = false; return; }
             _body = Instantiate(prefab, transform); _body.name = "PlayerBody"; _body.transform.localPosition = Vector3.zero; _body.transform.localRotation = Quaternion.identity;
             SetLayer(_body.transform, gameObject.layer);
             var look = _body.GetComponent<MinerVariant>(); if (look != null) look.Apply(false, 0);

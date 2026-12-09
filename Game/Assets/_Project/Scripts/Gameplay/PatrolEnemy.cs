@@ -26,6 +26,8 @@ namespace Ward0.Gameplay
         private float _pause, _detect, _look, _growlCool, _unseenFor, _noticed, _anim;
         private bool _caught; private float _gait; private Vector3 _hipsBase;
         private Vector3 _heading = Vector3.forward;
+        private Animator _animator;
+        private bool _externalAnim;
 
         public float Detection => _detect;
         public bool Caught => _caught;
@@ -38,7 +40,12 @@ namespace Ward0.Gameplay
             var look = GetComponent<MinerVariant>(); if (look != null) look.Apply(true, turnSeed);
         }
 
-        private void Awake() { if (hips != null) _hipsBase = hips.localPosition; }
+        private void Awake()
+        {
+            if (hips != null) _hipsBase = hips.localPosition;
+            _animator = GetComponentInChildren<Animator>();
+            _externalAnim = _animator != null && _animator.runtimeAnimatorController != null;
+        }
 
         private void OnEnable() { All.Add(this); NoiseEvents.Emitted += OnNoise; }
         private void OnDisable() { All.Remove(this); NoiseEvents.Emitted -= OnNoise; if (All.Count == 0) MaxDetection = 0f; }
@@ -134,6 +141,15 @@ namespace Ward0.Gameplay
         private void Animate()
         {
             bool walking = _pause <= 0f && _to != null;
+            if (_externalAnim)
+            {
+                bool chasing = _detect > 0.3f || _noticed > 0f;
+                float sp = walking ? walkSpeed * (1f + 0.35f * Mathf.Clamp01(_detect)) : 0f;
+                _animator.SetFloat("Speed", sp);
+                _animator.SetBool("IsChasing", chasing);
+                _animator.speed = walking && chasing ? 1.45f : 1f;
+                return;
+            }
             _gait = Mathf.MoveTowards(_gait, walking ? 1f : 0f, Time.deltaTime * 3.5f);
             _anim += Time.deltaTime * Mathf.Lerp(1.3f, 4.6f, _gait);
             Pose(_anim, _gait);
@@ -167,6 +183,12 @@ namespace Ward0.Gameplay
         {
             var dir = Flat(transform.position - playerPos).normalized; if (dir.sqrMagnitude < 0.01f) dir = -transform.forward;
             transform.position = new Vector3(playerPos.x, transform.position.y, playerPos.z) + dir * 0.9f; transform.forward = -dir;
+            if (_externalAnim)
+            {
+                _animator.speed = 1f;
+                _animator.SetFloat("Speed", 0f);
+                _animator.SetTrigger("Attack");
+            }
         }
     }
 }

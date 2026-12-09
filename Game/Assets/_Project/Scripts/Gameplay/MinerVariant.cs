@@ -58,9 +58,21 @@ namespace Ward0.Gameplay
             var m = new Material(src); m.SetColor(BaseColor, tint); _own.Add(m); return m;
         }
 
+        /// <summary>Copy used by imported miners. Leaves <c>_BaseColor</c> at the value baked by the import.</summary>
+        private Material Instance(Material src)
+        {
+            var m = new Material(src); _own.Add(m); return m;
+        }
+
         /// <summary>Applies look number <paramref name="index"/> (wraps) and the infection state. Deterministic; no randomness.</summary>
         public void Apply(bool infected, int index)
         {
+            var bindings = GetComponent<MinerVisualBindings>();
+            if (bindings != null && bindings.HasSkin)
+            {
+                ApplyBound(bindings, infected, index);
+                return;
+            }
             if (looks == null || looks.Length == 0 || bodies == null || bodies.Length == 0) return;
             var look = looks[((index % looks.Length) + looks.Length) % looks.Length]; Infected = infected; LookName = look.name;
             var first = bodies[0].sharedMaterials;
@@ -82,6 +94,42 @@ namespace Ward0.Gameplay
             foreach (var a in accessories) if (a.go != null) a.go.SetActive((look.accessories & a.flag) != 0);
             if (spine != null) { spine.localScale = look.build; if (neck != null) neck.localScale = new Vector3(1f / look.build.x, 1f / look.build.y, 1f / look.build.z); }
             if (hips != null) { float h = look.height <= 0f ? 1f : look.height; hips.localScale = Vector3.one * h; hips.localPosition = _hipsBase * h; }
+        }
+
+        /// <summary>Imported mesh: skin and suit are separate renderers. Bone scale stays on the procedural path.</summary>
+        private void ApplyBound(MinerVisualBindings bindings, bool infected, int index)
+        {
+            var look = looks != null && looks.Length > 0 ? looks[((index % looks.Length) + looks.Length) % looks.Length] : default;
+            bool named = looks != null && looks.Length > 0;
+            Infected = infected; LookName = named ? look.name : "Imported";
+            // Keep the albedo tint authored on the imported materials. Look colours are for the procedural body.
+            var skinSrc = Slot(bindings.SkinRenderer, bindings.SkinMaterialIndex);
+            if (skinSrc == null) return;
+            var skin = Instance(infected && skinInfected != null ? skinInfected : skinSrc);
+            SkinMaterial = skin;
+            if (infected) { skin.EnableKeyword("_EMISSION"); skin.SetColor(EmissionColor, veinGlow); }
+            Put(bindings.SkinRenderer, bindings.SkinMaterialIndex, skin);
+            var suitSrc = Slot(bindings.SuitRenderer, bindings.SuitMaterialIndex);
+            if (suitSrc != null) Put(bindings.SuitRenderer, bindings.SuitMaterialIndex, Instance(infected && suitInfected != null ? suitInfected : suitSrc));
+            var boundEyes = new[] { bindings.EyeL, bindings.EyeR };
+            if (infected && eyeInfected != null) foreach (var e in boundEyes) if (e != null) e.sharedMaterial = eyeInfected;
+            if (eyeGlow != null) eyeGlow.enabled = infected;
+        }
+
+        private static Material Slot(Renderer renderer, int index)
+        {
+            if (renderer == null) return null;
+            var mats = renderer.sharedMaterials;
+            if (index < 0 || index >= mats.Length) return null;
+            return mats[index];
+        }
+
+        private static void Put(Renderer renderer, int index, Material material)
+        {
+            var mats = renderer.sharedMaterials;
+            if (index < 0 || index >= mats.Length) return;
+            mats[index] = material;
+            renderer.sharedMaterials = mats;
         }
     }
 }

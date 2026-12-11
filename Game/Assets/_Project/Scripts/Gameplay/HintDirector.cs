@@ -6,8 +6,10 @@ namespace Ward0.Gameplay
     /// <summary>
     /// Contextual step-by-step guidance. Reads the real game state (desk power / scan / analysis, shift phase, patrols, gas)
     /// and exposes ONE short current instruction plus the world positions the HUD should point at: the desk controls to
-    /// use next, and the elevator after the breakdown. Pure data - <see cref="HudOverlay"/> draws it. H toggles hints
-    /// (on by default). Created at runtime by the HUD, so the scene needs no extra wiring.
+    /// use next, and the elevator after the breakdown. Pure data - <see cref="HudOverlay"/> draws it. The instruction is
+    /// worked out even while hints are hidden, so a menu can still show it. H toggles the on-screen hints; whether they
+    /// start visible and whether H works comes from the HUD (<see cref="Configure"/>). Created at runtime by the HUD, so
+    /// the scene needs no extra wiring.
     /// </summary>
     public class HintDirector : MonoBehaviour
     {
@@ -16,11 +18,27 @@ namespace Ward0.Gameplay
         private const float TickSeconds = 0.1f;
         private const float MineHintSeconds = 45f;
 
-        /// <summary>Hints are on by default; the choice survives a scene reload (restart).</summary>
+        /// <summary>True while the HUD should draw hints. The player's own choice (H) survives a scene reload (restart).</summary>
         public static bool HintsEnabled { get; private set; } = true;
+        /// <summary>True once the player has pressed H; from then on the HUD default no longer applies.</summary>
+        public static bool ChosenByUser { get; private set; }
+        /// <summary>False: the H key is ignored.</summary>
+        public static bool AllowToggleKey { get; private set; } = true;
 
-        /// <summary>Current instruction, empty when there is nothing to say or hints are off.</summary>
+        /// <summary>Set by the HUD before the director is created: the starting visibility (unless the player already chose) and whether H toggles it.</summary>
+        public static void Configure(bool visibleByDefault, bool allowToggleKey)
+        {
+            AllowToggleKey = allowToggleKey;
+            if (!ChosenByUser) HintsEnabled = visibleByDefault;
+        }
+
+        /// <summary>Explicit choice from a menu (pause settings). Counts as the player's own choice, like pressing H.</summary>
+        public static void SetHintsEnabled(bool on) { HintsEnabled = on; ChosenByUser = true; }
+
+        /// <summary>Instruction to draw, empty when there is nothing to say (mine reminders also blank out after a while).</summary>
         public string Text { get; private set; } = "";
+        /// <summary>Current instruction without the time-out, for menus. Empty when no step applies.</summary>
+        public string Instruction { get; private set; } = "";
         /// <summary>Step badge such as "2/4" for the scanner flow, empty otherwise.</summary>
         public string StepLabel { get; private set; } = "";
         /// <summary>Colour tone of the hint plate.</summary>
@@ -56,9 +74,9 @@ namespace Ward0.Gameplay
         private void Update()
         {
             var kb = Keyboard.current;
-            if (kb != null && kb.hKey.wasPressedThisFrame)
+            if (AllowToggleKey && !PauseMenuOverlay.IsPaused && kb != null && kb.hKey.wasPressedThisFrame)
             {
-                HintsEnabled = !HintsEnabled; _key = -1;
+                HintsEnabled = !HintsEnabled; ChosenByUser = true; _key = -1;
                 if (ShiftManager.Instance != null) ShiftManager.Instance.Say(HintsEnabled ? GameText.HintsOn : GameText.HintsOff, 2.5f);
             }
             _tickT -= Time.deltaTime; if (_tickT > 0f) return; _tickT = TickSeconds;
@@ -86,7 +104,7 @@ namespace Ward0.Gameplay
         {
             var sm = ShiftManager.Instance; HintId id = HintId.None; int arg = 0; bool first = false;
             ControlCount = 0; HasWaypoint = false;
-            if (sm != null && HintsEnabled)
+            if (sm != null)
             {
                 float det = PatrolEnemy.MaxDetection, now = Time.time;
                 switch (sm.Phase)
@@ -161,6 +179,7 @@ namespace Ward0.Gameplay
                 case HintId.Gas: Text = GameText.HintGas; Tone = HudOverlay.Tone.Warn; break;
                 default: Text = ""; break;
             }
+            Instruction = Text;
         }
     }
 }

@@ -34,8 +34,8 @@ namespace Ward0.Gameplay
                 if (anim != null) anim.SetFloat("Speed", 0f);
             }
             if (infected)
-            {   // wrong in small ways: arms a little too long, hunched, veins pulsing under the skin
-                _skin = look != null ? look.SkinMaterial : null;
+            {   // wrong in small ways: arms a little too long, hunched, veins pulsing under the skin (the pulse only if the variant allows cues in triage)
+                _skin = look != null && look.ShowInfectionCuesDuringTriage ? look.SkinMaterial : null;
                 if (!useExternalAnimator)
                 {
                     _foreL = armL != null ? armL.Find("mixamorig:LeftForeArm") : null; _foreR = armR != null ? armR.Find("mixamorig:RightForeArm") : null;
@@ -154,14 +154,15 @@ namespace Ward0.Gameplay
         {
             _leaving = true;
             var player = FindFirstObjectByType<PlayerController>(); var hud = FindFirstObjectByType<HudOverlay>();
-            var look = GetComponent<MinerVariant>(); var skin = look != null ? look.SkinMaterial : null;
+            // vein and eye flare only if the variant allows infection cues on ambush; otherwise skin stays null and every glow line below is skipped
+            var look = GetComponent<MinerVariant>(); bool cues = look != null && look.BeginAmbushCues(); var skin = cues ? look.SkinMaterial : null;
             bool pose = !useExternalAnimator;
             Transform foreL = pose && armL != null ? armL.Find("mixamorig:LeftForeArm") : null, foreR = pose && armR != null ? armR.Find("mixamorig:RightForeArm") : null;
             Vector3 start = transform.position;
             Vector3 end = _glass != null ? new Vector3(_glass.position.x, start.y, _glass.position.z) + (start - _glass.position).normalized * 0.45f : start;
             Vector3 headPos = transform.position + Vector3.up * 1.5f;
             var eyeCol = new Color(0.42f, 0.02f, 0.015f); var veinHot = new Color(0.55f, 0.05f, 0.08f);
-            foreach (var e in eyes) if (e != null) { e.material.SetColor("_EmissionColor", eyeCol); }
+            if (cues) foreach (var e in eyes) if (e != null) { e.material.SetColor("_EmissionColor", eyeCol); }
             ProceduralAudio.PlayAt(ProceduralAudio.Growl(), headPos, 1f, 25f, 0.6f);
 
             // 1. seize up: violent twitching, veins flaring

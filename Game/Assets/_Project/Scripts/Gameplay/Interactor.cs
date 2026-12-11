@@ -19,6 +19,7 @@ namespace Ward0.Gameplay
 
         private void Update()
         {
+            if (PauseMenuOverlay.IsPaused) return;
             if (player != null && player.Frozen) { CancelHold(); _focus = null; return; }
             _focus = null;
             if (Physics.Raycast(transform.position, transform.forward, out var hit, range, Physics.DefaultRaycastLayers, QueryTriggerInteraction.Ignore))

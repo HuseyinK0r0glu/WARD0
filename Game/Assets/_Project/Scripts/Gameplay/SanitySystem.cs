@@ -35,6 +35,10 @@ namespace Ward0.Gameplay
         public float Effective => Mathf.Clamp(baseline - decay, 0f, 100f);
         public bool InGas => _gasSources > 0;
         public int Tier => Effective < tier3 ? 3 : (Effective < tier2 ? 2 : (Effective < tier1 ? 1 : 0));
+        /// <summary>Effective sanity (0-100) below which tier 1 / 2 / 3 starts. Read by the HUD to place the bar's segment breaks.</summary>
+        public float Tier1Threshold => tier1;
+        public float Tier2Threshold => tier2;
+        public float Tier3Threshold => tier3;
         /// <summary>0 (fine) .. 1 (broken)</summary>
         public float Distress => 1f - Effective / 100f;
 

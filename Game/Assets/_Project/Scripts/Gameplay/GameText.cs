@@ -19,12 +19,14 @@ namespace Ward0.Gameplay
         // ------------------------------------------------------------ HUD labels
         public const string ObjectiveCaption = "OBJECTIVE";
         public const string HintCaption = "HINT";
-        public const string HintHideNote = "H  hide hints";
+        public const string HintHideNote = "[H] Hide";
         public const string HintsOn = "Hints on. Press H to hide them.";
         public const string HintsOff = "Hints off. Press H to turn them back on.";
         public const string KeyInteract = "E";
         public const string KeyHold = "HOLD";
         public const string TorchLabel = "TORCH  [F]";
+        public const string TorchCaption = "TORCH";
+        public const string KeyTorch = "F";
         public const string SanityLabel = "SANITY";
         public const string StaminaLabel = "STAMINA";
         public const string ControlsHint = "WASD move   Space jump   Shift sprint (loud)   Ctrl crouch (quiet)   E interact   F torch   V see yourself   H hints";
@@ -38,6 +40,40 @@ namespace Ward0.Gameplay
         public static string Reactor(string time) { return F(FmtReactor, time); }
         /// <summary>Waypoint label with the distance in whole metres.</summary>
         public static string Waypoint(string label, int metres) { return F(FmtWaypoint, label, metres); }
+
+        // ------------------------------------------------------------ pause menu (see PauseMenuOverlay)
+        public const string PauseOverline = "QUARANTINE CHECKPOINT";
+        public const string PauseTitle = "WARD 0";
+        public const string PauseStatePaused = "PAUSED";
+        public const string PauseStateSettings = "SYSTEM SETTINGS";
+        public const string PauseResume = "RESUME";
+        public const string PauseRestart = "RESTART SHIFT";
+        public const string PauseRestartConfirm = "CONFIRM RESTART?";
+        public const string PauseSettings = "SETTINGS";
+        public const string PauseMainMenu = "MAIN MENU";
+        public const string PauseMainMenuConfirm = "CONFIRM MAIN MENU?";
+        public const string PauseQuit = "QUIT";
+        public const string PauseQuitConfirm = "CONFIRM QUIT?";
+        public const string PauseBack = "BACK";
+        public const string PauseFootResume = "ESC   RESUME";
+        public const string PauseFootBack = "ESC   BACK";
+        public const string PauseMasterVolume = "MASTER VOLUME";
+        public const string PauseAmbience = "PAUSE AMBIENCE";
+        public const string PauseSensitivity = "MOUSE SENSITIVITY";
+        public const string PauseStepHints = "STEP HINTS";
+        public const string PauseOn = "ON";
+        public const string PauseOff = "OFF";
+        public const string PauseLogTitle = "SHIFT LOG";
+        public const string PauseLogStamp = "QC-07";
+        public const string PauseStep = "STEP";
+        public const string PauseStatus = "STATUS";
+        public const string PauseControls = "CONTROLS";
+        private static readonly string[] SanityTierNames = { "STABLE", "STRAINED", "LOW", "CRITICAL" };
+
+        /// <summary>Clinical name of a sanity tier (0 stable .. 3 critical) for the shift log.</summary>
+        public static string SanityTier(int tier) { return SanityTierNames[tier < 0 ? 0 : tier > 3 ? 3 : tier]; }
+        /// <summary>Objective line of an earlier, finished stage for the shift log (counters shown complete).</summary>
+        public static string ObjectiveDone(ShiftPhase phase, int minersTotal, int repairsTotal) { return Objective(phase, minersTotal, minersTotal, repairsTotal, repairsTotal); }
 
         // ------------------------------------------------------------ objective line (top-left)
         private const string FmtObjTriage = "Triage: {0} / {1} miners processed";

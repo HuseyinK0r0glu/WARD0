@@ -32,6 +32,11 @@ namespace Ward0.Gameplay
         [Header("Infected swaps")]
         [SerializeField] private Material skinInfected, suitInfected, eyeInfected;
         [SerializeField, ColorUsage(false, true)] private Color veinGlow = new Color(0.08f, 0.08f, 0.08f);
+        [Header("Infection cues (vein glow and its heartbeat pulse)")]
+        [Tooltip("Off: an infected miner in the cell shows no vein glow, so only the desk tests reveal the infection.")]
+        [SerializeField] private bool showInfectionCuesDuringTriage = false;
+        [Tooltip("On: the veins flare when a wrongly cleared miner turns (ambush).")]
+        [SerializeField] private bool showInfectionCuesOnAmbush = true;
         [Header("Looks")]
         [SerializeField] private Look[] looks;
         [SerializeField] private Accessory[] accessories;
@@ -43,8 +48,15 @@ namespace Ward0.Gameplay
 
         /// <summary>This spawn's own skin material (instanced), so scripts can drive vein emission. Null before Apply.</summary>
         public Material SkinMaterial { get; private set; }
-        /// <summary>The red light parented to the head (enabled for infected looks).</summary>
+        /// <summary>
+        /// The red light parented to the head. Always off: infection is found with the desk tests, not by looking,
+        /// and the light also bled through the head onto ears, beard and collar.
+        /// </summary>
         public Light EyeGlow => eyeGlow;
+        /// <summary>True when an infected miner may show vein glow (and <see cref="MinerSubject"/> its pulse) while standing in the cell.</summary>
+        public bool ShowInfectionCuesDuringTriage => showInfectionCuesDuringTriage;
+        /// <summary>True when the veins may flare during the ambush.</summary>
+        public bool ShowInfectionCuesOnAmbush => showInfectionCuesOnAmbush;
         public int LookCount => looks != null ? looks.Length : 0;
         public bool Infected { get; private set; }
         public string LookName { get; private set; }
@@ -81,7 +93,7 @@ namespace Ward0.Gameplay
             var skin = Own(infected && skinInfected != null ? skinInfected : first[skinSlot], skinTint);
             var suit = Own(infected && suitInfected != null ? suitInfected : first[suitSlot], suitTint);
             SkinMaterial = skin;
-            if (infected && skinInfected != null) { skin.EnableKeyword("_EMISSION"); skin.SetColor(EmissionColor, veinGlow); }
+            if (infected && skinInfected != null) SetVeinGlow(skin, showInfectionCuesDuringTriage);
             foreach (var b in bodies) { var arr = b.sharedMaterials; arr[skinSlot] = skin; arr[suitSlot] = suit; b.sharedMaterials = arr; }
             if (hats != null && hats.Length > 0)
             {
@@ -90,7 +102,7 @@ namespace Ward0.Gameplay
             }
             foreach (var r in new[] { hair, beard }) if (r != null) r.sharedMaterial = Own(r.sharedMaterial, look.hair);
             if (infected && eyeInfected != null) foreach (var e in eyes) if (e != null) e.sharedMaterial = eyeInfected;
-            if (eyeGlow != null) eyeGlow.enabled = infected;
+            if (eyeGlow != null) eyeGlow.enabled = false;
             foreach (var a in accessories) if (a.go != null) a.go.SetActive((look.accessories & a.flag) != 0);
             if (spine != null) { spine.localScale = look.build; if (neck != null) neck.localScale = new Vector3(1f / look.build.x, 1f / look.build.y, 1f / look.build.z); }
             if (hips != null) { float h = look.height <= 0f ? 1f : look.height; hips.localScale = Vector3.one * h; hips.localPosition = _hipsBase * h; }
@@ -107,13 +119,30 @@ namespace Ward0.Gameplay
             if (skinSrc == null) return;
             var skin = Instance(infected && skinInfected != null ? skinInfected : skinSrc);
             SkinMaterial = skin;
-            if (infected) { skin.EnableKeyword("_EMISSION"); skin.SetColor(EmissionColor, veinGlow); }
+            if (infected) SetVeinGlow(skin, showInfectionCuesDuringTriage);
             Put(bindings.SkinRenderer, bindings.SkinMaterialIndex, skin);
             var suitSrc = Slot(bindings.SuitRenderer, bindings.SuitMaterialIndex);
             if (suitSrc != null) Put(bindings.SuitRenderer, bindings.SuitMaterialIndex, Instance(infected && suitInfected != null ? suitInfected : suitSrc));
             var boundEyes = new[] { bindings.EyeL, bindings.EyeR };
             if (infected && eyeInfected != null) foreach (var e in boundEyes) if (e != null) e.sharedMaterial = eyeInfected;
-            if (eyeGlow != null) eyeGlow.enabled = infected;
+            if (eyeGlow != null) eyeGlow.enabled = false;
+        }
+
+        /// <summary>
+        /// Called when a wrongly cleared miner turns. Switches the vein emission on if the ambush cue is allowed and
+        /// returns whether the caller may drive it; false leaves the skin dark.
+        /// </summary>
+        public bool BeginAmbushCues()
+        {
+            if (!Infected || !showInfectionCuesOnAmbush || SkinMaterial == null) return false;
+            SetVeinGlow(SkinMaterial, true);
+            return true;
+        }
+
+        private void SetVeinGlow(Material skin, bool on)
+        {
+            if (on) skin.EnableKeyword("_EMISSION"); else skin.DisableKeyword("_EMISSION");
+            skin.SetColor(EmissionColor, on ? veinGlow : Color.black);
         }
 
         private static Material Slot(Renderer renderer, int index)

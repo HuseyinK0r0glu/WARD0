@@ -152,7 +152,9 @@ namespace Ward0.EditorTools
         {
             string R = "Assets/_Project/Art/Door/Textures/";
             var gun = AssetDatabase.LoadAssetAtPath<Texture2D>(R + "DoorMetal_Dark.png"); var nrm = AssetDatabase.LoadAssetAtPath<Texture2D>(R + "DoorMetal_Normal.png"); var mg = AssetDatabase.LoadAssetAtPath<Texture2D>(R + "DoorMetal_MetalGloss.png");
-            var gl = M("Glass"); gl.SetColor("_BaseColor", new Color(0.8f, 0.9f, 0.95f, 0.05f)); gl.SetFloat("_Smoothness", 0.5f); EditorUtility.SetDirty(gl);
+            // observation glass: a faint tint only. A brighter tint or specular highlights turn the booth lights into a milky veil over the cell.
+            var gl = M("Glass"); gl.SetColor("_BaseColor", new Color(0.4f, 0.45f, 0.48f, 0.05f)); gl.SetFloat("_Smoothness", 0.5f);
+            gl.SetFloat("_SpecularHighlights", 0f); gl.EnableKeyword("_SPECULARHIGHLIGHTS_OFF"); EditorUtility.SetDirty(gl);
             Mk("BunkerWall", new Color(0.55f, 0.57f, 0.58f), 1f, 1f, gun, nrm, mg, 0.7f);
             Mk("BunkerFloor", new Color(0.38f, 0.4f, 0.42f), 1f, 1f, gun, nrm, mg, 0.7f);
             Mk("BunkerCeiling", new Color(0.3f, 0.31f, 0.33f), 1f, 1f, gun, nrm, mg, 0.6f);
@@ -470,7 +472,10 @@ namespace Ward0.EditorTools
             Panel(new Vector3(-1.5f, 0, -1.0f), 30f, 10f, new Color(0.82f, 0.92f, 1f), true); Panel(new Vector3(1.8f, 0, 1.2f), 26f, 10f, new Color(0.82f, 0.92f, 1f), true);
             Panel(new Vector3(-1.2f, 0, -3.8f), 20f, 9f, new Color(0.9f, 0.92f, 1f), false);
             Panel(new Vector3(5.9f, 0, -3.9f), 18f, 7f, new Color(0.85f, 0.95f, 1f), false);
-            Panel(new Vector3(8.5f, 0, 0.5f), 20f, 12f, new Color(0.9f, 1f, 0.95f), true); Panel(new Vector3(6.2f, 0, 3.2f), 16f, 9f, new Color(0.9f, 1f, 0.95f), false);
+            // cell: the miner stands at (8.5, 1.2) facing the glass. Key = front-side panel, rim = panel behind the miner, plus a faint low fill.
+            // A panel straight above the head clips the face, so none sits there.
+            Panel(new Vector3(10.6f, 0, 1.0f), 12f, 12f, new Color(0.9f, 1f, 0.95f), true); Panel(new Vector3(6.2f, 0, 3.2f), 18f, 9f, new Color(0.9f, 1f, 0.95f), false);
+            lights.Add(PointLight("CellFill", upperT, new Vector3(5.6f, Y0 + 1.9f, -1.0f), new Color(0.8f, 0.88f, 1f), 5f, 6f, false));
             R.booth = lights.ToArray();
             for (int i = 0; i < 3; i++) { var al = PointLight("Alarm" + i, upperT, new Vector3(-3f + i * 3f, Y0 + 3.2f, i == 1 ? 1.5f : -3f), new Color(1f, 0.08f, 0.04f), 0f, 9f, false); al.enabled = false; R.alarm.Add(al); }
 
@@ -595,7 +600,7 @@ namespace Ward0.EditorTools
 
             // ---- post processing
             var vp = ScriptableObject.CreateInstance<VolumeProfile>();
-            var bloom = vp.Add<Bloom>(true); bloom.intensity.Override(0.6f); bloom.threshold.Override(1.0f); bloom.scatter.Override(0.65f); bloom.highQualityFiltering.Override(false);
+            var bloom = vp.Add<Bloom>(true); bloom.intensity.Override(0.35f); bloom.threshold.Override(1.1f); bloom.scatter.Override(0.65f); bloom.highQualityFiltering.Override(false);
             var tone = vp.Add<Tonemapping>(true); tone.mode.Override(TonemappingMode.ACES);
             var vig = vp.Add<Vignette>(true); vig.intensity.Override(0.3f); vig.smoothness.Override(0.55f);
             var ca = vp.Add<ChromaticAberration>(true); ca.intensity.Override(0f);

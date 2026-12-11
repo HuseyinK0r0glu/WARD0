@@ -35,6 +35,8 @@ namespace Ward0.Gameplay
         private FootstepPlayer _steps; private PlayerBody _body;
 
         public bool Frozen { get; set; }
+        /// <summary>Player preference multiplied onto <c>lookSensitivity</c> (pause menu, 0.25-2.5; 1 = authored feel).</summary>
+        public float LookSensitivityScale { get; set; } = 1f;
         public bool IsCrouched { get; private set; }
         public bool IsSprinting { get; private set; }
         public bool IsMoving { get; private set; }
@@ -63,13 +65,14 @@ namespace Ward0.Gameplay
         {
             var kb = Keyboard.current; var mouse = Mouse.current;
             if (kb == null || mouse == null) return;
+            if (PauseMenuOverlay.IsPaused) return;
             if (kb.escapeKey.wasPressedThisFrame) { Cursor.lockState = CursorLockMode.None; Cursor.visible = true; }
             if (Cursor.lockState != CursorLockMode.Locked && mouse.leftButton.wasPressedThisFrame && !Frozen) { Cursor.lockState = CursorLockMode.Locked; Cursor.visible = false; }
 
             var san = SanitySystem.Instance; int tier = san != null ? san.Tier : 0;
             if (!Frozen && Cursor.lockState == CursorLockMode.Locked)
             {
-                var md = mouse.delta.ReadValue() * lookSensitivity;
+                var md = mouse.delta.ReadValue() * (lookSensitivity * LookSensitivityScale);
                 _yaw += md.x; _pitch = Mathf.Clamp(_pitch - md.y, -85f, 85f);
             }
             transform.rotation = Quaternion.Euler(0f, _yaw, 0f);

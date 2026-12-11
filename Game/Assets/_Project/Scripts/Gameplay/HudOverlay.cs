@@ -37,6 +37,7 @@ namespace Ward0.Gameplay
         private bool _end, _win; private string _endTitle = "", _endBody = "", _endNext = ""; private float _endT, _endBodyH = -1f, _endNextH;
         private Texture2D _vig, _ring, _arrow; private GUIStyle _msgS, _objS, _capS, _promptS, _keyS, _tagS, _hintS, _badgeS, _noteS, _timerS, _titleS, _bodyS, _nextS, _ctrlS, _dbgS, _wpS; private float _t;
         private bool _debug; private HintDirector _hints;
+        private float _sanShown = 100f, _sanPulse;
         // cached text measurements (recomputed only when the text changes)
         private string _msgSrc, _objSrc, _promptRaw, _promptText, _hintSrc, _hintLabelSrc, _timerStr = "", _wpLabel = "", _ctrlSrc;
         private float _msgW, _msgH, _msgTextW, _objW, _objH, _promptW, _hintW, _hintH, _hintTextW, _hintLabelW, _hintNoteW = -1f, _hintTop, _ctrlW, _ctrlH; private int _timerSec = -1, _wpMeters = -1;
@@ -217,6 +218,7 @@ namespace Ward0.Gameplay
             {
                 DrawCrosshairAndPrompt(W, H);
                 DrawObjective(sm);
+                DrawSanity(H);
                 DrawTorchAndStamina(H);
                 DrawMessage(W);
                 DrawHint(cam, sc, W, H);
@@ -282,6 +284,36 @@ namespace Ward0.Gameplay
             int sec = Mathf.CeilToInt(sm.TimeLeft); if (sec != _timerSec) { _timerSec = sec; _timerStr = GameText.Reactor(ShiftManager.FormatTime(sec)); }
             bool low = sm.TimeLeft < 90f;
             Txt(new Rect(r.x + 13f, r.y + 19f + _objH + 3f, w - 26f, 16f), _timerStr, _timerS, low ? new Color(Red.r, 0.3f + 0.2f * Mathf.Sin(_t * 8f), 0.2f) : Amber);
+        }
+
+        /// <summary>
+        /// Sanity meter. Bright fill = effective sanity. The dim band right of it is temporary gas decay (recovers upstairs);
+        /// the dark red band at the far end is the permanent loss from incinerating innocents. Colour follows the tier, the
+        /// bar shakes at tier 3 and pulses whenever sanity drops.
+        /// </summary>
+        private void DrawSanity(float H)
+        {
+            var san = SanitySystem.Instance; if (san == null) return;
+            float eff = san.Effective, bas = san.Baseline;
+            if (eff < _sanShown - 0.05f) _sanPulse = Mathf.Min(1f, _sanPulse + (_sanShown - eff) * 0.12f + 0.15f);
+            _sanShown = Mathf.MoveTowards(_sanShown, eff, Time.deltaTime * (eff > _sanShown ? 12f : 40f));
+            _sanPulse = Mathf.MoveTowards(_sanPulse, 0f, Time.deltaTime * 1.2f);
+            int tier = san.Tier;
+            Color col = tier == 0 ? Green : tier == 1 ? Cream : tier == 2 ? Amber : Red;
+            float shake = tier >= 3 ? Mathf.Sin(_t * 47f) * 1.5f : 0f;
+            float low = tier >= 2 ? 0.6f + 0.4f * Mathf.Sin(_t * (tier >= 3 ? 9f : 4f)) : 1f;
+            float top = H - (flashlight != null ? (player != null && player.Stamina01 < 0.99f ? 170f : 154f) : 100f);
+            const float x = 42f, w = 160f;
+            var plate = new Rect(24f + shake, top, 196f, 52f);
+            Plate(plate, _sanPulse > 0.05f ? Red : col, 0.85f, _sanPulse);
+            Txt(new Rect(x + shake, top + 4f, 170f, 20f), GameText.SanityLabel + "  " + Mathf.RoundToInt(_sanShown), _capS, new Color(col.r, col.g, col.b, low));
+            float by = top + 28f;
+            Fill(new Rect(x + shake, by, w, 10f), new Color(0, 0, 0, 0.6f));
+            float baseW = w * Mathf.Clamp01(bas / 100f), effW = w * Mathf.Clamp01(_sanShown / 100f);
+            Fill(new Rect(x + 1f + shake, by + 1f, baseW - 2f > 0f ? baseW - 2f : 0f, 8f), new Color(col.r, col.g, col.b, 0.22f));   // gas decay (recoverable)
+            if (baseW < w) Fill(new Rect(x + baseW + shake, by + 1f, w - baseW - 1f, 8f), new Color(0.35f, 0.04f, 0.04f, 0.9f));       // permanent loss
+            Fill(new Rect(x + 1f + shake, by + 1f, Mathf.Max(0f, effW - 2f), 8f), new Color(col.r, col.g, col.b, low));
+            if (san.InGas) Fill(new Rect(x + shake, by + 12f, w, 2f), new Color(0.55f, 0.95f, 0.35f, 0.6f + 0.4f * Mathf.Sin(_t * 6f)));
         }
 
         private void DrawTorchAndStamina(float H)

@@ -322,3 +322,26 @@ Game/Assets/_Project/Art/Characters/Materials/CharEyeInfected.mat
 Game/Assets/_Project/Art/Map/Materials/Glass.mat
 ---
 
+## Session End: 20261115_170812
+### Commits
+9e03ac9 1st progress docs added
+---
+
+## Session End: 20261209_222724
+### Uncommitted Changes
+docs/FirstProgressPresentation.pptx
+production/session-logs/.session-end.hash
+production/session-logs/session-log.md
+---
+
+## Session End: 20261209_232120
+### Commits
+e02f817 Track Raw_MPFB character FBX files so imported prefab GUIDs resolve.
+### Uncommitted Changes
+Game/Assets/_Project/Scripts/Gameplay/GameText.cs
+Game/Assets/_Project/Scripts/Gameplay/HudOverlay.cs
+docs/FirstProgressPresentation.pptx
+production/session-logs/.session-end.hash
+production/session-logs/session-log.md
+---
+

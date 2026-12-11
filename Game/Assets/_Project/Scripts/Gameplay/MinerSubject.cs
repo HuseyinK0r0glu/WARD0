@@ -162,7 +162,6 @@ namespace Ward0.Gameplay
             Vector3 headPos = transform.position + Vector3.up * 1.5f;
             var eyeCol = new Color(0.42f, 0.02f, 0.015f); var veinHot = new Color(0.55f, 0.05f, 0.08f);
             foreach (var e in eyes) if (e != null) { e.material.SetColor("_EmissionColor", eyeCol); }
-            Light glow = look != null ? look.EyeGlow : null; if (glow != null) { glow.enabled = true; glow.intensity = 0.25f; glow.range = 0.8f; }
             ProceduralAudio.PlayAt(ProceduralAudio.Growl(), headPos, 1f, 25f, 0.6f);
 
             // 1. seize up: violent twitching, veins flaring

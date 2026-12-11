@@ -43,7 +43,10 @@ namespace Ward0.Gameplay
 
         /// <summary>This spawn's own skin material (instanced), so scripts can drive vein emission. Null before Apply.</summary>
         public Material SkinMaterial { get; private set; }
-        /// <summary>The red light parented to the head (enabled for infected looks).</summary>
+        /// <summary>
+        /// The red light parented to the head. Always off: infection is found with the desk tests, not by looking,
+        /// and the light also bled through the head onto ears, beard and collar.
+        /// </summary>
         public Light EyeGlow => eyeGlow;
         public int LookCount => looks != null ? looks.Length : 0;
         public bool Infected { get; private set; }
@@ -90,7 +93,7 @@ namespace Ward0.Gameplay
             }
             foreach (var r in new[] { hair, beard }) if (r != null) r.sharedMaterial = Own(r.sharedMaterial, look.hair);
             if (infected && eyeInfected != null) foreach (var e in eyes) if (e != null) e.sharedMaterial = eyeInfected;
-            if (eyeGlow != null) eyeGlow.enabled = infected;
+            if (eyeGlow != null) eyeGlow.enabled = false;
             foreach (var a in accessories) if (a.go != null) a.go.SetActive((look.accessories & a.flag) != 0);
             if (spine != null) { spine.localScale = look.build; if (neck != null) neck.localScale = new Vector3(1f / look.build.x, 1f / look.build.y, 1f / look.build.z); }
             if (hips != null) { float h = look.height <= 0f ? 1f : look.height; hips.localScale = Vector3.one * h; hips.localPosition = _hipsBase * h; }
@@ -113,7 +116,7 @@ namespace Ward0.Gameplay
             if (suitSrc != null) Put(bindings.SuitRenderer, bindings.SuitMaterialIndex, Instance(infected && suitInfected != null ? suitInfected : suitSrc));
             var boundEyes = new[] { bindings.EyeL, bindings.EyeR };
             if (infected && eyeInfected != null) foreach (var e in boundEyes) if (e != null) e.sharedMaterial = eyeInfected;
-            if (eyeGlow != null) eyeGlow.enabled = infected;
+            if (eyeGlow != null) eyeGlow.enabled = false;
         }
 
         private static Material Slot(Renderer renderer, int index)

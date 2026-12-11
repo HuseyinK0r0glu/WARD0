@@ -8,7 +8,8 @@ namespace Ward0.Gameplay
     /// Minimal immediate-mode overlay: prompts, objective, timer, battery / stamina, messages, hints and full-screen effects
     /// (fade, steam white-out, damage flash, detection vignette). Everything diegetic lives in the world; this is only feedback
     /// and instructions. All text comes from <see cref="GameText"/>. Colour language: cream = info, amber = warning,
-    /// red = danger, green = success.
+    /// red = danger, green = success. Plates are kept small and quiet (thin translucent card, hairline border, 2 px accent
+    /// strip) and sit on the screen edges so the middle of the view stays clear.
     /// </summary>
     public class HudOverlay : MonoBehaviour
     {
@@ -17,11 +18,15 @@ namespace Ward0.Gameplay
 
         private struct Msg { public string Text; public float Seconds; public bool Important; public Tone Tone; }
 
-        private const float MinScale = 0.72f;        // never render the UI smaller than this (smallest Game view stays readable)
+        private const float MinScale = 0.8f;         // never render the UI smaller than this (smallest Game view stays readable)
         private const int MaxQueue = 5;
-        private const float MsgY = 146f, MsgMaxW = 1100f, HintMaxW = 1000f;
-        private static readonly Color Cream = new Color(0.96f, 0.93f, 0.84f), Amber = new Color(1f, 0.76f, 0.26f), Red = new Color(1f, 0.33f, 0.28f), Green = new Color(0.45f, 0.92f, 0.55f);
+        private const float Edge = 24f, Bottom = 28f;                 // safe margins from the screen edges (reference pixels at 1080p)
+        private const float MsgY = 92f, MsgMaxW = 640f, ObjMaxW = 420f;
+        private const float HintMaxW = 880f, HintMaxFrac = 0.46f;    // hint strip hugs its text, capped at this share of the screen width
+        private const float PlateAlpha = 0.52f, LineAlpha = 0.18f, StripAlpha = 0.72f;
+        private static readonly Color Cream = new Color(0.90f, 0.87f, 0.79f), Amber = new Color(0.82f, 0.62f, 0.30f), Red = new Color(0.92f, 0.33f, 0.28f), Green = new Color(0.48f, 0.80f, 0.55f);
         private static readonly GUIContent Gc = new GUIContent();
+        private static float _px = 1f;               // one screen pixel in GUI units, so hairlines survive the UI scale
 
         [SerializeField] private Interactor interactor;
         [SerializeField] private PlayerController player;
@@ -33,8 +38,8 @@ namespace Ward0.Gameplay
         private Texture2D _vig, _ring, _arrow; private GUIStyle _msgS, _objS, _capS, _promptS, _keyS, _tagS, _hintS, _badgeS, _noteS, _timerS, _titleS, _bodyS, _nextS, _ctrlS, _dbgS, _wpS; private float _t;
         private bool _debug; private HintDirector _hints;
         // cached text measurements (recomputed only when the text changes)
-        private string _msgSrc, _objSrc, _promptRaw, _promptText, _hintSrc, _timerStr = "", _wpLabel = "", _ctrlSrc;
-        private float _msgW, _msgH, _msgTextW, _objW, _objH, _promptW, _hintW, _hintH, _ctrlW, _ctrlH; private int _timerSec = -1, _wpMeters = -1;
+        private string _msgSrc, _objSrc, _promptRaw, _promptText, _hintSrc, _hintLabelSrc, _timerStr = "", _wpLabel = "", _ctrlSrc;
+        private float _msgW, _msgH, _msgTextW, _objW, _objH, _promptW, _hintW, _hintH, _hintTextW, _hintLabelW, _hintNoteW = -1f, _hintTop, _ctrlW, _ctrlH; private int _timerSec = -1, _wpMeters = -1;
 
         public void SetFade(float f) { _fade = f; }
         /// <summary>Queue a routine message (kept short; routine messages can be dropped when many arrive at once).</summary>
@@ -134,22 +139,22 @@ namespace Ward0.Gameplay
         private void Styles()
         {
             if (_msgS != null) return;
-            _msgS = Style(27, FontStyle.Normal, TextAnchor.MiddleCenter, true);
-            _objS = Style(26, FontStyle.Bold, TextAnchor.UpperLeft, true);
-            _capS = Style(14, FontStyle.Bold, TextAnchor.UpperLeft, false);
-            _promptS = Style(28, FontStyle.Bold, TextAnchor.MiddleLeft, false);
-            _keyS = Style(30, FontStyle.Bold, TextAnchor.MiddleCenter, false);
-            _tagS = Style(15, FontStyle.Bold, TextAnchor.MiddleRight, false);
-            _hintS = Style(25, FontStyle.Normal, TextAnchor.MiddleLeft, true);
-            _badgeS = Style(30, FontStyle.Bold, TextAnchor.MiddleCenter, false);
-            _noteS = Style(15, FontStyle.Normal, TextAnchor.UpperRight, false);
-            _timerS = Style(24, FontStyle.Bold, TextAnchor.UpperLeft, false);
+            _msgS = Style(16, FontStyle.Normal, TextAnchor.MiddleCenter, true);
+            _objS = Style(16, FontStyle.Normal, TextAnchor.UpperLeft, true);
+            _capS = Style(10, FontStyle.Bold, TextAnchor.UpperLeft, false);
+            _promptS = Style(15, FontStyle.Normal, TextAnchor.MiddleLeft, false);
+            _keyS = Style(13, FontStyle.Bold, TextAnchor.MiddleCenter, false);
+            _tagS = Style(10, FontStyle.Bold, TextAnchor.MiddleLeft, false);
+            _hintS = Style(15, FontStyle.Normal, TextAnchor.MiddleLeft, true);
+            _badgeS = Style(13, FontStyle.Bold, TextAnchor.MiddleLeft, false);
+            _noteS = Style(10, FontStyle.Normal, TextAnchor.MiddleLeft, false);
+            _timerS = Style(13, FontStyle.Bold, TextAnchor.UpperLeft, false);
             _titleS = Style(64, FontStyle.Bold, TextAnchor.MiddleCenter, false);
             _bodyS = Style(30, FontStyle.Normal, TextAnchor.MiddleCenter, true);
             _nextS = Style(26, FontStyle.Normal, TextAnchor.UpperCenter, true);
-            _ctrlS = Style(20, FontStyle.Normal, TextAnchor.MiddleCenter, true);
-            _dbgS = Style(15, FontStyle.Normal, TextAnchor.UpperLeft, true);
-            _wpS = Style(22, FontStyle.Bold, TextAnchor.MiddleCenter, false);
+            _ctrlS = Style(12, FontStyle.Normal, TextAnchor.MiddleCenter, true);
+            _dbgS = Style(11, FontStyle.Normal, TextAnchor.UpperLeft, true);
+            _wpS = Style(12, FontStyle.Bold, TextAnchor.MiddleCenter, false);
         }
 
         // ------------------------------------------------------------ drawing helpers
@@ -159,7 +164,7 @@ namespace Ward0.Gameplay
         private static void Txt(Rect r, string s, GUIStyle st, Color c)
         {
             var content = C(s); var o = st.normal.textColor; GUI.color = Color.white;
-            st.normal.textColor = new Color(0f, 0f, 0f, c.a * 0.92f); const float d = 1.6f;
+            st.normal.textColor = new Color(0f, 0f, 0f, c.a * 0.8f); float d = st.fontSize >= 24 ? 1.6f : 1f;
             GUI.Label(new Rect(r.x - d, r.y - d, r.width, r.height), content, st); GUI.Label(new Rect(r.x + d, r.y - d, r.width, r.height), content, st);
             GUI.Label(new Rect(r.x - d, r.y + d, r.width, r.height), content, st); GUI.Label(new Rect(r.x + d, r.y + d, r.width, r.height), content, st);
             st.normal.textColor = c; GUI.Label(r, content, st); st.normal.textColor = o;
@@ -167,12 +172,20 @@ namespace Ward0.Gameplay
 
         private static void Fill(Rect r, Color c) { GUI.color = c; GUI.DrawTexture(r, Texture2D.whiteTexture); }
 
-        /// <summary>Dark semi-transparent plate with a thin accent border and a heavier accent bar on the left.</summary>
+        /// <summary>Translucent anthracite card with a one-pixel hairline border and a thin accent strip on the left (the only place the accent colour shows).</summary>
         private static void Plate(Rect r, Color accent, float a, float boost = 0f)
         {
-            Fill(r, new Color(0.03f, 0.04f, 0.05f, 0.82f * a));
-            var ac = new Color(accent.r, accent.g, accent.b, Mathf.Clamp01(0.8f + boost) * a);
-            Fill(new Rect(r.x, r.y, r.width, 2f), ac); Fill(new Rect(r.x, r.yMax - 2f, r.width, 2f), ac); Fill(new Rect(r.xMax - 2f, r.y, 2f, r.height), ac); Fill(new Rect(r.x, r.y, 6f, r.height), ac);
+            Fill(r, new Color(0.02f, 0.025f, 0.03f, PlateAlpha * a));
+            Frame(r, new Color(Cream.r, Cream.g, Cream.b, Mathf.Clamp01(LineAlpha + boost * 0.5f) * a));
+            Fill(new Rect(r.x, r.y, 2f, r.height), new Color(accent.r, accent.g, accent.b, Mathf.Clamp01(StripAlpha + boost) * a));
+        }
+
+        /// <summary>One-screen-pixel outline just inside <paramref name="r"/>.</summary>
+        private static void Frame(Rect r, Color c)
+        {
+            float p = _px;
+            Fill(new Rect(r.x, r.y, r.width, p), c); Fill(new Rect(r.x, r.yMax - p, r.width, p), c);
+            Fill(new Rect(r.x, r.y + p, p, r.height - 2f * p), c); Fill(new Rect(r.xMax - p, r.y + p, p, r.height - 2f * p), c);
         }
 
         /// <summary>Width and wrapped height of <paramref name="s"/> in <paramref name="st"/>, limited to <paramref name="maxW"/> (plate padding included by the caller).</summary>
@@ -187,7 +200,7 @@ namespace Ward0.Gameplay
             if (Event.current.type != EventType.Repaint) return;
             Styles();
             float sc = Mathf.Max(MinScale, Screen.height / 1080f); var m = GUI.matrix; GUI.matrix = Matrix4x4.Scale(new Vector3(sc, sc, 1f));
-            float W = Screen.width / sc, H = Screen.height / sc;
+            float W = Screen.width / sc, H = Screen.height / sc; _px = 1f / sc; _hintTop = H - Bottom;
             var sm = ShiftManager.Instance; var cam = Camera.main;
 
             // detection vignette (red edges when a patrol is spotting you)
@@ -219,7 +232,7 @@ namespace Ward0.Gameplay
             {
                 var s = SanitySystem.Instance;
                 string d = "phase " + sm.Phase + "\nsanity " + (s != null ? s.Effective.ToString("0") + " (base " + s.Baseline.ToString("0") + ", decay " + s.Decay.ToString("0") + ", tier " + s.Tier + ")" : "-") + "\nlight " + LightMeter.Level.ToString("0.00") + "  hidden " + (player != null && player.IsHidden) + "\ndetect " + PatrolEnemy.MaxDetection.ToString("0.00");
-                Plate(new Rect(W - 540, 20, 520, 100), Amber, 1f); Txt(new Rect(W - 524, 28, 500, 90), d, _dbgS, Color.yellow);
+                Plate(new Rect(W - Edge - 400f, Edge, 400f, 70f), Amber, 1f); Txt(new Rect(W - Edge - 388f, Edge + 6f, 380f, 60f), d, _dbgS, Amber);
             }
             GUI.matrix = m; GUI.color = Color.white;
         }
@@ -239,62 +252,64 @@ namespace Ward0.Gameplay
                 else if (raw.StartsWith("E: ", System.StringComparison.Ordinal)) _promptText = raw.Substring(3);
                 _promptW = _promptS.CalcSize(C(_promptText)).x;
             }
-            float tagW = hold ? 74f : 0f, keyW = 46f, pw = 24f + tagW + keyW + 16f + _promptW + 24f, ph = 62f;
-            var r = new Rect((W - pw) / 2f, H / 2f + 40f, pw, ph); Plate(r, hold ? Amber : Cream, 1f);
-            float x = r.x + 24f;
-            if (hold) { Txt(new Rect(x, r.y, tagW - 8f, ph), GameText.KeyHold, _tagS, Amber); x += tagW; }
-            var key = new Rect(x, r.y + 8f, keyW, ph - 16f);
-            Fill(key, new Color(0.62f, 0.58f, 0.5f)); Fill(new Rect(key.x, key.y, key.width, key.height - 5f), new Color(0.95f, 0.92f, 0.82f));
-            GUI.color = Color.white; var ko = _keyS.normal.textColor; _keyS.normal.textColor = new Color(0.08f, 0.08f, 0.08f); GUI.Label(new Rect(key.x, key.y, key.width, key.height - 5f), C(GameText.KeyInteract), _keyS); _keyS.normal.textColor = ko;
-            Txt(new Rect(key.xMax + 16f, r.y, _promptW + 8f, ph), _promptText, _promptS, Cream);
+            float tagW = hold ? 38f : 0f, keyW = 22f, pw = 12f + tagW + keyW + 9f + _promptW + 12f, ph = 32f;
+            var r = new Rect((W - pw) / 2f, H / 2f + 30f, pw, ph); Plate(r, hold ? Amber : Cream, 1f);
+            float x = r.x + 12f;
+            if (hold) { Txt(new Rect(x, r.y, tagW, ph), GameText.KeyHold, _tagS, Amber); x += tagW; }
+            // key cap: faint fill and hairline outline instead of a bright block
+            var key = new Rect(x, r.y + 6f, keyW, ph - 12f);
+            Fill(key, new Color(Cream.r, Cream.g, Cream.b, 0.12f)); Frame(key, new Color(Cream.r, Cream.g, Cream.b, 0.5f));
+            Txt(key, GameText.KeyInteract, _keyS, Cream);
+            Txt(new Rect(key.xMax + 9f, r.y, _promptW + 6f, ph), _promptText, _promptS, Cream);
             float hp = interactor.HoldProgress;
             if (hold)
             {
-                var bar = new Rect(r.x, r.yMax + 8f, pw, 18f); Fill(bar, new Color(0.03f, 0.04f, 0.05f, 0.85f));
-                Fill(new Rect(bar.x, bar.y, bar.width, 2f), Amber); Fill(new Rect(bar.x, bar.yMax - 2f, bar.width, 2f), Amber); Fill(new Rect(bar.x, bar.y, 2f, bar.height), Amber); Fill(new Rect(bar.xMax - 2f, bar.y, 2f, bar.height), Amber);
-                if (hp > 0f) Fill(new Rect(bar.x + 4f, bar.y + 4f, (bar.width - 8f) * hp, bar.height - 8f), Color.Lerp(Amber, Green, Mathf.SmoothStep(0f, 1f, (hp - 0.7f) / 0.3f)));
+                var bar = new Rect(r.x, r.yMax + 4f, pw, 5f); Fill(bar, new Color(0.02f, 0.025f, 0.03f, 0.6f));
+                if (hp > 0f) Fill(new Rect(bar.x, bar.y, bar.width * hp, bar.height), Color.Lerp(Amber, Green, Mathf.SmoothStep(0f, 1f, (hp - 0.7f) / 0.3f)));
+                Frame(bar, new Color(Cream.r, Cream.g, Cream.b, LineAlpha));
             }
         }
 
         private void DrawObjective(ShiftManager sm)
         {
             string obj = sm.ObjectiveText; bool timer = sm.Phase == ShiftPhase.Mine || sm.Phase == ShiftPhase.Return;
-            if (!ReferenceEquals(obj, _objSrc)) { _objSrc = obj; Measure(obj, _objS, 800f, out _objW, out _objH); }
-            float w = Mathf.Max(_objW + 44f, timer ? 300f : 260f), h = 14f + 22f + _objH + (timer ? 36f : 0f) + 12f;
-            var r = new Rect(28f, 24f, w, h); Plate(r, Cream, 1f);
-            Txt(new Rect(r.x + 22f, r.y + 10f, w, 20f), GameText.ObjectiveCaption, _capS, Amber);
-            Txt(new Rect(r.x + 22f, r.y + 30f, _objW + 4f, _objH), obj, _objS, new Color(0.96f, 0.93f, 0.84f));
+            if (!ReferenceEquals(obj, _objSrc)) { _objSrc = obj; Measure(obj, _objS, ObjMaxW, out _objW, out _objH); }
+            float w = Mathf.Max(_objW + 26f, timer ? 180f : 150f), h = 6f + 13f + _objH + (timer ? 19f : 0f) + 7f;
+            var r = new Rect(Edge, Edge, w, h); Plate(r, Amber, 1f);
+            Txt(new Rect(r.x + 13f, r.y + 6f, w - 26f, 12f), GameText.ObjectiveCaption, _capS, new Color(Cream.r, Cream.g, Cream.b, 0.5f));
+            Txt(new Rect(r.x + 13f, r.y + 19f, _objW + 4f, _objH), obj, _objS, Cream);
             if (!timer) return;
             int sec = Mathf.CeilToInt(sm.TimeLeft); if (sec != _timerSec) { _timerSec = sec; _timerStr = GameText.Reactor(ShiftManager.FormatTime(sec)); }
             bool low = sm.TimeLeft < 90f;
-            Txt(new Rect(r.x + 22f, r.y + 30f + _objH + 8f, w, 30f), _timerStr, _timerS, low ? new Color(1f, 0.3f + 0.2f * Mathf.Sin(_t * 8f), 0.2f) : Amber);
+            Txt(new Rect(r.x + 13f, r.y + 19f + _objH + 3f, w - 26f, 16f), _timerStr, _timerS, low ? new Color(Red.r, 0.3f + 0.2f * Mathf.Sin(_t * 8f), 0.2f) : Amber);
         }
 
         private void DrawTorchAndStamina(float H)
         {
             if (flashlight == null) return;
             bool stam = player != null && player.Stamina01 < 0.99f;
-            Plate(new Rect(24f, H - 100f, 196f, stam ? 68f : 52f), Amber, 0.85f);
-            Txt(new Rect(42f, H - 96f, 170f, 20f), GameText.TorchLabel, _capS, new Color(0.95f, 0.88f, 0.6f));
-            Fill(new Rect(42f, H - 72f, 160f, 10f), new Color(0, 0, 0, 0.6f));
-            Fill(new Rect(43f, H - 71f, 158f * flashlight.Charge01, 8f), flashlight.IsOn ? new Color(1f, 0.85f, 0.4f) : new Color(0.62f, 0.56f, 0.38f));
+            const float w = 128f, barW = w - 24f; float h = stam ? 35f : 28f, x = Edge + 12f, y = H - Bottom - h;
+            Plate(new Rect(Edge, y, w, h), Amber, 0.85f);
+            Txt(new Rect(x, y + 5f, barW, 12f), GameText.TorchLabel, _capS, new Color(Cream.r, Cream.g, Cream.b, 0.55f));
+            Fill(new Rect(x, y + 19f, barW, 4f), new Color(0, 0, 0, 0.55f));
+            Fill(new Rect(x, y + 19f, barW * flashlight.Charge01, 4f), flashlight.IsOn ? new Color(0.86f, 0.70f, 0.36f) : new Color(0.50f, 0.45f, 0.33f));
             if (!stam) return;
-            Fill(new Rect(42f, H - 52f, 160f, 8f), new Color(0, 0, 0, 0.6f));
-            Fill(new Rect(43f, H - 51f, 158f * player.Stamina01, 6f), new Color(0.6f, 0.82f, 0.95f));
+            Fill(new Rect(x, y + 26f, barW, 3f), new Color(0, 0, 0, 0.55f));
+            Fill(new Rect(x, y + 26f, barW * player.Stamina01, 3f), new Color(0.52f, 0.68f, 0.78f));
         }
 
         private void DrawMessage(float W)
         {
             if (!_curActive) return;
             float a = Mathf.Clamp01(Mathf.Min(_curT / 0.2f, (_cur.Seconds - _curT) / 0.45f));
-            float maxW = Mathf.Min(MsgMaxW, W - 80f);
+            float maxW = Mathf.Min(MsgMaxW, W - 2f * Edge);
             if (!ReferenceEquals(_msgSrc, _cur.Text) || _msgW != maxW)
             {
-                _msgSrc = _cur.Text; _msgW = maxW; float tw; Measure(_cur.Text, _msgS, maxW - 56f, out tw, out _msgH); _msgTextW = tw;
+                _msgSrc = _cur.Text; _msgW = maxW; float tw; Measure(_cur.Text, _msgS, maxW - 28f, out tw, out _msgH); _msgTextW = tw;
             }
-            float w = _msgTextW + 56f, h = _msgH + 28f; var r = new Rect((W - w) / 2f, MsgY, w, h);
+            float w = _msgTextW + 28f, h = _msgH + 14f; var r = new Rect((W - w) / 2f, MsgY, w, h);
             var tone = ToneColor(_cur.Tone); Plate(r, tone, a);
-            Txt(new Rect(r.x + 28f, r.y + 14f, _msgTextW + 4f, _msgH), _cur.Text, _msgS, new Color(Cream.r, Cream.g, Cream.b, a));
+            Txt(new Rect(r.x + 14f, r.y + 7f, _msgTextW + 2f, _msgH), _cur.Text, _msgS, new Color(Cream.r, Cream.g, Cream.b, a));
         }
 
         private void DrawHint(Camera cam, float sc, float W, float H)
@@ -302,16 +317,21 @@ namespace Ward0.Gameplay
             var hd = _hints; if (hd == null || !HintDirector.HintsEnabled) return;
             DrawMarkers(cam, sc, W, H, hd);
             if (hd.Text.Length == 0) return;
-            float pw = Mathf.Min(HintMaxW, W - 80f), badgeW = 96f, inner = pw - badgeW - 56f;
-            if (!ReferenceEquals(_hintSrc, hd.Text) || _hintW != pw) { _hintSrc = hd.Text; _hintW = pw; _hintH = _hintS.CalcHeight(C(hd.Text), inner); }
-            float ph = Mathf.Max(66f, _hintH + 24f), age = Time.unscaledTime - hd.ChangedAt, a = Mathf.Clamp01(age / 0.25f);
-            var r = new Rect((W - pw) / 2f, H - 112f - ph, pw, ph); var tone = ToneColor(hd.Tone);
-            Plate(r, tone, a, Mathf.Clamp01(1f - age / 0.9f) * 0.2f);
+            // one low strip that hugs its content: [step label | hint text ... [H] Hide], sitting on the bottom safe margin
             string label = hd.StepLabel.Length > 0 ? hd.StepLabel : GameText.HintCaption;
-            Txt(new Rect(r.x + 14f, r.y, badgeW, ph), label, _badgeS, new Color(Amber.r, Amber.g, Amber.b, a));
-            Fill(new Rect(r.x + badgeW + 18f, r.y + 12f, 2f, ph - 24f), new Color(1f, 1f, 1f, 0.18f * a));
-            Txt(new Rect(r.x + badgeW + 34f, r.y, inner, ph), hd.Text, _hintS, new Color(Cream.r, Cream.g, Cream.b, a));
-            Txt(new Rect(r.xMax - 240f, r.yMax + 3f, 240f, 20f), GameText.HintHideNote, _noteS, new Color(0.85f, 0.82f, 0.72f, 0.7f * a));
+            if (!ReferenceEquals(_hintLabelSrc, label)) { _hintLabelSrc = label; _hintLabelW = _badgeS.CalcSize(C(label)).x; }
+            if (_hintNoteW < 0f) _hintNoteW = _noteS.CalcSize(C(GameText.HintHideNote)).x;
+            float chrome = 12f + _hintLabelW + 19f + 16f + _hintNoteW + 10f;
+            float inner = Mathf.Max(160f, Mathf.Min(HintMaxW, W * HintMaxFrac) - chrome);
+            if (!ReferenceEquals(_hintSrc, hd.Text) || _hintW != inner) { _hintSrc = hd.Text; _hintW = inner; Measure(hd.Text, _hintS, inner, out _hintTextW, out _hintH); }
+            float pw = chrome + _hintTextW, ph = Mathf.Max(30f, _hintH + 12f), age = Time.unscaledTime - hd.ChangedAt, a = Mathf.Clamp01(age / 0.25f);
+            var r = new Rect((W - pw) / 2f, H - Bottom - ph, pw, ph); var tone = ToneColor(hd.Tone); _hintTop = r.y;
+            Plate(r, tone, a, Mathf.Clamp01(1f - age / 0.9f) * 0.2f);
+            float x = r.x + 12f;
+            Txt(new Rect(x, r.y, _hintLabelW + 2f, ph), label, _badgeS, new Color(Amber.r, Amber.g, Amber.b, a)); x += _hintLabelW + 9f;
+            Fill(new Rect(x, r.y + 8f, _px, ph - 16f), new Color(Cream.r, Cream.g, Cream.b, LineAlpha * a)); x += 10f;
+            Txt(new Rect(x, r.y, _hintTextW + 2f, ph), hd.Text, _hintS, new Color(Cream.r, Cream.g, Cream.b, a));
+            Txt(new Rect(r.xMax - 10f - _hintNoteW, r.y, _hintNoteW + 2f, ph), GameText.HintHideNote, _noteS, new Color(Cream.r, Cream.g, Cream.b, 0.45f * a));
         }
 
         /// <summary>Pulsing rings on the desk controls to use next; an elevator waypoint (label + distance) in the Descent and Return phases. Off-screen targets get an edge arrow.</summary>
@@ -331,33 +351,34 @@ namespace Ward0.Gameplay
             if (behind) { x = W - x; y = H - y; }
             bool on = !behind && x > 24f && x < W - 24f && y > 24f && y < H - 24f;
             float pulse = 0.5f + 0.5f * Mathf.Sin(_t * 5f);
-            var col = new Color(Amber.r, Amber.g, Amber.b, 0.55f + 0.45f * pulse);
+            var col = new Color(Amber.r, Amber.g, Amber.b, 0.4f + 0.4f * pulse);
             if (on)
             {
-                float s = 54f + 12f * pulse; GUI.color = col; GUI.DrawTexture(new Rect(x - s / 2f, y - s / 2f, s, s), _ring);
+                float s = 34f + 7f * pulse; GUI.color = col; GUI.DrawTexture(new Rect(x - s / 2f, y - s / 2f, s, s), _ring);
             }
             else
             {
-                float dx = x - W / 2f, dy = y - H / 2f, k = Mathf.Min((W / 2f - 70f) / Mathf.Max(Mathf.Abs(dx), 0.01f), (H / 2f - 70f) / Mathf.Max(Mathf.Abs(dy), 0.01f));
+                float dx = x - W / 2f, dy = y - H / 2f, k = Mathf.Min((W / 2f - 48f) / Mathf.Max(Mathf.Abs(dx), 0.01f), (H / 2f - 48f) / Mathf.Max(Mathf.Abs(dy), 0.01f));
                 x = W / 2f + dx * k; y = H / 2f + dy * k;
                 var saved = GUI.matrix; GUIUtility.RotateAroundPivot(Mathf.Atan2(dx, -dy) * Mathf.Rad2Deg, new Vector2(x, y));
-                GUI.color = col; GUI.DrawTexture(new Rect(x - 24f, y - 24f, 48f, 48f), _arrow); GUI.matrix = saved;
+                GUI.color = col; GUI.DrawTexture(new Rect(x - 15f, y - 15f, 30f, 30f), _arrow); GUI.matrix = saved;
             }
             if (!waypoint) return;
             int metres = Mathf.RoundToInt(dist); if (metres != _wpMeters) { _wpMeters = metres; _wpLabel = GameText.Waypoint(GameText.WaypointElevator, metres); }
-            float lw = _wpS.CalcSize(C(_wpLabel)).x + 36f, lh = 36f;
-            float lx = Mathf.Clamp(x - lw / 2f, 12f, W - lw - 12f), ly = on ? y - 27f - lh - 4f : (y < H / 2f ? y + 34f : y - 34f - lh);
-            var r = new Rect(lx, ly, lw, lh); Plate(r, Amber, 0.95f); Txt(new Rect(r.x + 6f, r.y, lw, lh), _wpLabel, _wpS, Amber);
+            float lw = _wpS.CalcSize(C(_wpLabel)).x + 20f, lh = 22f;
+            float lx = Mathf.Clamp(x - lw / 2f, Edge, W - lw - Edge), ly = on ? y - 18f - lh - 3f : (y < H / 2f ? y + 21f : y - 21f - lh);
+            var r = new Rect(lx, ly, lw, lh); Plate(r, Amber, 0.9f); Txt(new Rect(r.x + 1f, r.y, lw, lh), _wpLabel, _wpS, Amber);
         }
 
         private void DrawControlsHint(float W, float H)
         {
             if (_t >= 14f) return;
-            float a = Mathf.Clamp01((14f - _t) / 2f) * Mathf.Clamp01(_t / 0.6f), maxW = W - 80f;
-            if (!ReferenceEquals(_ctrlSrc, GameText.ControlsHint) || _ctrlW != maxW) { _ctrlSrc = GameText.ControlsHint; _ctrlW = maxW; _ctrlH = _ctrlS.CalcHeight(C(GameText.ControlsHint), maxW - 48f); }
-            float tw = Mathf.Min(maxW - 48f, _ctrlS.CalcSize(C(GameText.ControlsHint)).x + 4f), w = tw + 48f, h = _ctrlH + 18f;
-            var r = new Rect((W - w) / 2f, H - 28f - h, w, h); Plate(r, Cream, 0.85f * a);
-            Txt(new Rect(r.x + 24f, r.y + 9f, tw, _ctrlH), GameText.ControlsHint, _ctrlS, new Color(0.9f, 0.88f, 0.8f, a));
+            float a = Mathf.Clamp01((14f - _t) / 2f) * Mathf.Clamp01(_t / 0.6f), maxW = Mathf.Min(W - 2f * Edge, W * 0.62f);
+            if (!ReferenceEquals(_ctrlSrc, GameText.ControlsHint) || _ctrlW != maxW) { _ctrlSrc = GameText.ControlsHint; _ctrlW = maxW; _ctrlH = _ctrlS.CalcHeight(C(GameText.ControlsHint), maxW - 24f); }
+            float tw = Mathf.Min(maxW - 24f, _ctrlS.CalcSize(C(GameText.ControlsHint)).x + 4f), w = tw + 24f, h = _ctrlH + 10f;
+            // stacks just above the hint strip (or on the bottom margin when no hint is showing)
+            var r = new Rect((W - w) / 2f, _hintTop - (_hintTop < H - Bottom ? 6f : 0f) - h, w, h); Plate(r, Cream, 0.85f * a);
+            Txt(new Rect(r.x + 12f, r.y + 5f, tw, _ctrlH), GameText.ControlsHint, _ctrlS, new Color(Cream.r, Cream.g, Cream.b, 0.8f * a));
         }
 
         private void DrawEnd(float W, float H)

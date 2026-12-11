@@ -33,24 +33,8 @@ namespace Ward0.EditorTools
             new[] { "10", "Amina_Diallo", "Amina Diallo", "Malzeme ve sayım" },
         };
 
-        static readonly Color[] UniformTints =
-        {
-            new Color(0.10f, 0.14f, 0.22f),
-            new Color(0.18f, 0.18f, 0.19f),
-            new Color(0.24f, 0.22f, 0.16f),
-            new Color(0.22f, 0.22f, 0.23f),
-            new Color(0.26f, 0.18f, 0.13f),
-            new Color(0.08f, 0.11f, 0.18f),
-            new Color(0.14f, 0.15f, 0.16f),
-            new Color(0.28f, 0.25f, 0.16f),
-            new Color(0.19f, 0.19f, 0.20f),
-            new Color(0.22f, 0.15f, 0.11f),
-        };
-        static readonly Color BootTint = new Color(0.12f, 0.09f, 0.07f);
-        static readonly Color SkinTint = new Color(0.85f, 0.82f, 0.80f);
-
         static string _matDir;
-        static Color _uniformTint;
+        static string _slug;
 
         [MenuItem("Ward0/Characters/Build All Imported Miners")]
         public static void BuildAll()
@@ -70,7 +54,7 @@ namespace Ward0.EditorTools
             for (int i = 0; i < Roster.Length; i++)
             {
                 var row = Roster[i];
-                var subject = BuildOne(row[0], row[1], row[2], controller, UniformTints[i], audit, out int mapped, out int renderers);
+                var subject = BuildOne(row[0], row[1], row[2], controller, audit, out int mapped, out int renderers);
                 built.Add(subject);
                 mappedTotal += mapped;
                 rendererTotal += renderers;
@@ -123,7 +107,7 @@ namespace Ward0.EditorTools
                     + ". Audit: " + auditPath + "\n" + audit);
         }
 
-        static MinerSubject BuildOne(string id, string slug, string display, RuntimeAnimatorController controller, Color uniform, StringBuilder audit, out int mapped, out int renderers)
+        static MinerSubject BuildOne(string id, string slug, string display, RuntimeAnimatorController controller, StringBuilder audit, out int mapped, out int renderers)
         {
             mapped = 0;
             renderers = 0;
@@ -136,7 +120,7 @@ namespace Ward0.EditorTools
             string art = ArtRoot + "/" + slug;
             string texDir = art + "/Textures";
             _matDir = art + "/Materials";
-            _uniformTint = uniform;
+            _slug = slug;
             EnsureFolder(art);
             EnsureFolder(texDir);
             EnsureFolder(_matDir);
@@ -264,6 +248,7 @@ namespace Ward0.EditorTools
                     var tex = TextureOf(sources[i]);
                     string matName = sources.Length == 1 ? renderer.gameObject.name : renderer.gameObject.name + "_" + i;
                     owned[i] = CreateOwnedMaterial(matName, tex, renderer.gameObject.name);
+                    if (tex == null) tex = owned[i].GetTexture("_BaseMap") as Texture2D;
                     string png = "NULL";
                     if (tex != null)
                     {
@@ -328,7 +313,7 @@ namespace Ward0.EditorTools
             }
             else if (skin)
             {
-                FinishOpaque(mat, SkinTint, 0.22f);
+                FinishOpaque(mat, Color.white, 0.22f);
             }
             else if (teeth || glasses)
             {
@@ -336,12 +321,12 @@ namespace Ward0.EditorTools
             }
             else if (boots)
             {
-                FinishOpaque(mat, BootTint, 0.15f);
+                FinishOpaque(mat, Color.white, 0.15f);
                 Matte(mat);
             }
             else if (uniform)
             {
-                FinishOpaque(mat, _uniformTint, 0.15f);
+                FinishOpaque(mat, Color.white, 0.15f);
                 Matte(mat);
             }
             else
@@ -359,6 +344,7 @@ namespace Ward0.EditorTools
                 mat.renderQueue = (int)RenderQueue.AlphaTest;
                 mat.SetFloat("_Cull", (float)CullMode.Off);
             }
+            MinerLookDev.Apply(mat, _slug, meshName);
             EditorUtility.SetDirty(mat);
             return mat;
         }

@@ -19,7 +19,7 @@ namespace Ward0.Gameplay
         // ------------------------------------------------------------ HUD labels
         public const string ObjectiveCaption = "OBJECTIVE";
         public const string HintCaption = "HINT";
-        public const string HintHideNote = "H  hide hints";
+        public const string HintHideNote = "[H] Hide";
         public const string HintsOn = "Hints on. Press H to hide them.";
         public const string HintsOff = "Hints off. Press H to turn them back on.";
         public const string KeyInteract = "E";

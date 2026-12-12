@@ -22,7 +22,9 @@ namespace Ward0.Gameplay
         /// <summary>One bar: smoothed fill, trailing ghost behind a drop, opacity, and how long it has been at rest.</summary>
         private struct Meter { public float Shown, Ghost, Alpha, Calm; public bool Ready; }
 
-        /// <summary>Where the optional HUD font is looked up in the editor when the field is left empty.</summary>
+        /// <summary>Resources path of the HUD font (Resources/Fonts/HudMono.ttf). Loaded when the field is left empty; works in the editor and in a build.</summary>
+        public const string HudFontResource = "Fonts/HudMono";
+        /// <summary>Earlier location of the font, still honoured in the editor. A font left here is not included in a build.</summary>
         public const string HudFontPath = "Assets/_Project/Art/Fonts/HudMono.ttf";
 
         private const float MinScale = 0.8f;         // never render the UI smaller than this (smallest Game view stays readable)
@@ -73,7 +75,7 @@ namespace Ward0.Gameplay
         [SerializeField] private bool autoFadeSanityWhenStable = false;
 
         [Header("Font")]
-        [Tooltip("Optional HUD font. Left empty, the editor looks for Art/Fonts/HudMono.ttf; a build needs it assigned here.")]
+        [Tooltip("Optional HUD font. Left empty, Resources/Fonts/HudMono.ttf is used (editor and build); without it the default GUI font.")]
         [SerializeField] private Font hudFont;
 
         private float _fade = 1f, _flash; private Color _flashColor = Color.red;
@@ -165,6 +167,7 @@ namespace Ward0.Gameplay
 
         private void Awake()
         {
+            if (hudFont == null) hudFont = Resources.Load<Font>(HudFontResource);
 #if UNITY_EDITOR
             if (hudFont == null) hudFont = UnityEditor.AssetDatabase.LoadAssetAtPath<Font>(HudFontPath);
 #endif

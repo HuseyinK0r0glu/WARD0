@@ -40,11 +40,35 @@ namespace Ward0.EditorTools
             "Nisan_Korkmaz", "Samuel_Okoye", "Mei_Chen", "Ibrahim_Kaya", "Amina_Diallo",
         };
 
+        // Roster order: the hair tone wanted on screen (sRGB), not a raw multiplier. HairTint divides it by the tone of
+        // the bound map, so a pale blonde map and a near-black one both land on the tone named here.
         static readonly Color[] Hair =
         {
-            new Color(0.24f, 0.23f, 0.22f), new Color(0.18f, 0.12f, 0.09f), new Color(0.22f, 0.16f, 0.11f), new Color(0.09f, 0.09f, 0.09f), new Color(0.14f, 0.10f, 0.08f),
-            new Color(0.28f, 0.22f, 0.15f), new Color(0.07f, 0.07f, 0.07f), new Color(0.08f, 0.08f, 0.09f), new Color(0.26f, 0.24f, 0.22f), new Color(0.07f, 0.07f, 0.07f),
+            new Color(0.36f, 0.35f, 0.33f),     // Rauf: grizzled grey
+            new Color(0.24f, 0.15f, 0.10f),     // Ece: dark chestnut
+            new Color(0.34f, 0.25f, 0.16f),     // Mert: light brown
+            new Color(0.13f, 0.115f, 0.105f),   // Hakan: brown-black
+            new Color(0.20f, 0.14f, 0.10f),     // Leyla: dark brown
+            new Color(0.38f, 0.29f, 0.19f),     // Nisan: dark blonde
+            new Color(0.085f, 0.075f, 0.07f),   // Samuel: natural black
+            new Color(0.10f, 0.10f, 0.115f),    // Mei: cool black
+            new Color(0.42f, 0.41f, 0.39f),     // Ibrahim: grey, lighter than Rauf
+            new Color(0.09f, 0.08f, 0.075f),    // Amina: natural black
         };
+
+        // Mean colour (sRGB) of each hair / beard diffuse over its opaque texels, measured once from the files.
+        // Brow and lash maps are not listed: they are near black and keep a plain tint.
+        static readonly Dictionary<string, Color> HairMapTone = new Dictionary<string, Color>
+        {
+            { "elvs_grumphair.png", new Color(0.591f, 0.429f, 0.359f) }, { "BeardViking.png", new Color(0.391f, 0.341f, 0.282f) },
+            { "ponytail01_diffuse.png", new Color(0.372f, 0.255f, 0.180f) }, { "short_messy_diff.png", new Color(0.678f, 0.617f, 0.545f) },
+            { "darkmaggiehair.png", new Color(0.132f, 0.118f, 0.115f) }, { "elvs_beard1_longscruffy3_diffuse.png", new Color(0.560f, 0.396f, 0.329f) },
+            { "bunstex12.png", new Color(0.832f, 0.716f, 0.583f) }, { "bob02_diffuse.png", new Color(0.653f, 0.626f, 0.575f) },
+            { "afro_diffuse.png", new Color(0.081f, 0.038f, 0.037f) }, { "brown.png", new Color(0.196f, 0.038f, 0.000f) },
+            { "braid01_diffuse.png", new Color(0.127f, 0.103f, 0.086f) }, { "short01_diffuse.png", new Color(0.119f, 0.119f, 0.119f) },
+            { "MoustacheViking.png", new Color(0.336f, 0.301f, 0.255f) }, { "mh_cornrowstex1.png", new Color(0.273f, 0.207f, 0.196f) },
+        };
+        const float MaxHairGain = 12f;   // linear; the darkest map (short01) needs about 11 to read as grey
 
         // Each character's own MPFB skin diffuse, as linked inside its FBX.
         static readonly string[] SkinMaps =
@@ -72,13 +96,14 @@ namespace Ward0.EditorTools
             "eye_blue_light.png", "eye_brown_dark.png", "eye_brown_dark.png", "eye_grey.png", "eye_brown_dark.png",
         };
 
+        // Five tones spread in value (dark to light) and temperature (cool to warm) so they separate behind the dark glass.
         static readonly Color[] Uniforms =
         {
-            new Color(0.24f, 0.29f, 0.36f),   // navy
-            new Color(0.26f, 0.27f, 0.28f),   // charcoal
-            new Color(0.29f, 0.31f, 0.25f),   // dark khaki
-            new Color(0.31f, 0.33f, 0.35f),   // slate
-            new Color(0.32f, 0.28f, 0.25f),   // brown grey
+            new Color(0.22f, 0.27f, 0.35f),    // dark slate navy (cool, dark)
+            new Color(0.21f, 0.21f, 0.225f),   // anthracite (neutral, darkest)
+            new Color(0.35f, 0.37f, 0.27f),    // faded olive khaki (warm green, mid)
+            new Color(0.45f, 0.44f, 0.41f),    // dusty stone grey (neutral, lightest)
+            new Color(0.35f, 0.28f, 0.22f),    // dark earth brown (warm, mid-dark)
         };
 
         static readonly Color Skin = new Color(0.76f, 0.72f, 0.70f);
@@ -195,9 +220,40 @@ namespace Ward0.EditorTools
             }
             else if (hair)
             {
-                BindBaseMap(mat, slug, HairMap(meshName));
-                SetSurface(mat, Hair[index], HairSmoothness);
+                string map = HairMap(meshName);
+                BindBaseMap(mat, slug, map);
+                SetSurface(mat, HairTint(index, map), HairSmoothness);
+                if (low.Contains("afro")) MatteHair(mat);
             }
+        }
+
+        /// <summary>Multiplier that brings the bound hair map to the character's tone. Unlisted maps get the tone as a plain tint.</summary>
+        static Color HairTint(int index, string map)
+        {
+            Color want = Hair[index];
+            if (map == null || !HairMapTone.TryGetValue(map, out Color tone)) return want;
+            return new Color(HairGain(want.r, tone.r), HairGain(want.g, tone.g), HairGain(want.b, tone.b), 1f);
+        }
+
+        // Worked out in linear light, stored as the sRGB value the material expects. Above 1 for maps darker than the tone.
+        static float HairGain(float want, float tone)
+        {
+            if (tone < 0.02f) return 1f;   // the map has nothing in this channel (brown.png has no blue): no gain can add it
+            float gain = Mathf.GammaToLinearSpace(want) / Mathf.Max(Mathf.GammaToLinearSpace(tone), 0.0005f);
+            return Mathf.LinearToGammaSpace(Mathf.Min(gain, MaxHairGain));
+        }
+
+        /// <summary>
+        /// The afro is near-black, double-sided cutout cards with no normal map. Under the cell's rim light its diffuse is
+        /// almost nothing, so specular and probe reflections on cards facing every way showed as grey patches.
+        /// Both are switched off; the cutout and its threshold are untouched.
+        /// </summary>
+        static void MatteHair(Material mat)
+        {
+            mat.SetFloat("_SpecularHighlights", 0f);
+            mat.EnableKeyword("_SPECULARHIGHLIGHTS_OFF");
+            mat.SetFloat("_EnvironmentReflections", 0f);
+            mat.EnableKeyword("_ENVIRONMENTREFLECTIONS_OFF");
         }
 
         /// <summary>

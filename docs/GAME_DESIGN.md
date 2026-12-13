@@ -96,7 +96,7 @@ The deck calls these two sources *guilt* (permanent) and *gas* (temporary). Cros
 - **Miners:** Outlast-inspired Mixamo rigs for blood draws and FOV patrols.
 - **Character direction (built):** realistic-proportion miners generated in code (`CharacterKit`, `CharacterTex`; menu `Ward0 > Characters`) with a Mixamo-named skinned rig, 3 LODs (cell miner ~16k / 4k / 1k tris, patrol ~8k / 3.5k / 1k) and PBR sets (albedo, normal, metallic-smoothness, emission). References: dirty reflective-banded jumpsuit (navy / orange / olive / khaki variants, hard hat, harness, respirator) and the infected look (veined grey-purple skin with a dim emission mask for the future UV shader, bloodshot glowing eyes). One prefab holds all variants; `MinerVariant` picks the look deterministically per spawn and infection swaps the skin and eye materials at runtime. Patrol enemy is a hunched variant on the same rig. Licence: everything is procedurally generated in this repo, no third-party content. To use real models later (e.g. Meshy), keep the bone names and the `MinerSubject`/`PatrolEnemy` hooks.
 - **No red eye glow (decided):** the `EyeGlow` head light stays off for every miner, including the ambush. Infection has to be found with the desk tests, not read off the face. The vein glow and its pulse are likewise off in the cell and only flare on the ambush (`MinerVariant`: `showInfectionCuesDuringTriage`, `showInfectionCuesOnAmbush`).
-- **Diegetic feedback:** physical CRT scanners plus URP vignette, sway and 3D whispers — no flat HUD.
+- **Diegetic feedback:** physical CRT scanners, URP vignette, camera sway and spatial audio.
 - **Smart asset pipeline:** combine existing modular mine and bio-scanner packs with custom shaders.
 
 ## 9. Market Context
@@ -147,7 +147,7 @@ Built entirely from the procedural props via **Ward0 > Build Game Map** (order: 
 - Reactor timer (default 600 s), 3 holds-to-repair that make noise, patrols that scale 1 -> 3 with each repair, corridor collapses that force new routes.
 - Patrols: authored graph walk (no NavMesh); detection by FOV + line of sight; faster in light / sprinting, slower crouched or behind cover; noise (sprint, repairs, doors) draws them. A full detection meter is fatal. They spawn and despawn out of your view.
 - Darkness: roughly a quarter of tunnel lamps are off and the spurs are unlit; the torch has a limited battery.
-- Dual sanity: permanent baseline + temporary gas decay (gas chamber and spur C). Sanity tiers add vignette, grain, chromatic aberration, sway, whispers, slower movement.
+- Dual sanity: permanent baseline + temporary gas decay (gas chamber and spur C). Sanity tiers add vignette, grain, chromatic aberration, sway, heartbeat and slower movement.
 - Stamina limits sprinting; crouch + hide zones behind minecarts.
 
 ### Controls

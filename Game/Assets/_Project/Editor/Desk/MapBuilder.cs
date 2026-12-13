@@ -593,7 +593,7 @@ namespace Ward0.EditorTools
             camRoot.AddComponent<AudioListener>(); var ac = camRoot.AddComponent<UniversalAdditionalCameraData>(); ac.renderPostProcessing = true; ac.antialiasing = AntialiasingMode.SubpixelMorphologicalAntiAliasing; ac.antialiasingQuality = AntialiasingQuality.Medium;
             var pc = player.AddComponent<PlayerController>(); SetRef(pc, "cameraRoot", camRoot.transform);
             var inter = camRoot.AddComponent<Interactor>(); SetRef(inter, "player", pc);
-            var torch = G("Torch", camRoot.transform, new Vector3(0.12f, -0.1f, 0.15f)); var sl = torch.AddComponent<Light>(); sl.type = LightType.Spot; sl.spotAngle = 62f; sl.innerSpotAngle = 28f; sl.range = 22f; sl.intensity = 26f; sl.color = new Color(1f, 0.93f, 0.8f); sl.shadows = LightShadows.Soft; sl.enabled = false;
+            var torch = G("Torch", camRoot.transform, new Vector3(0.12f, -0.1f, 0.15f)); var sl = torch.AddComponent<Light>(); sl.type = LightType.Spot; sl.spotAngle = 62f; sl.innerSpotAngle = 28f; sl.range = FlashlightController.BeamRange; sl.intensity = 26f; sl.color = new Color(1f, 0.93f, 0.8f); sl.shadows = LightShadows.Soft; sl.enabled = false;
             var fl = camRoot.AddComponent<FlashlightController>(); SetRef(fl, "beam", sl);
             var lm = player.AddComponent<LightMeter>();
             var drone = G("Ambience", player.transform, Vector3.zero).AddComponent<AudioSource>(); drone.clip = ProceduralAudio.Drone(); drone.loop = true; drone.volume = 0.3f; drone.spatialBlend = 0f; drone.playOnAwake = true;

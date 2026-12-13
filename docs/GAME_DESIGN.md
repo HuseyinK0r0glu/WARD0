@@ -133,7 +133,7 @@ Built entirely from the procedural props via **Ward0 > Build Game Map** (order: 
 ### Shift flow
 1. **Triage (3 miners):** power the desk, run X-ray / bioscan / analysis (infected miners show anomalous scans and swing the gauge needles into the red), then CLEAR (toggle) or INCINERATE (lever). Clear an infected miner = fatal ambush. Incinerate a healthy one = permanent sanity loss.
 2. **Breakdown:** alarm; the elevator (cage on the west side of the booth, call button inside) unlocks. Before that the call button refuses and says how many miners are left to process.
-3. **Mine:** repair 3 systems (hold E, loud) inside the reactor timer. Every layout reserves a guaranteed safe cave-in for breaker A. In the gas chamber, the original passage disappears behind solid rock and a perpendicular passage opens on another wall. Both events occur at full steam occlusion. The room, camera and player stay in place. A graph check keeps all chambers and the elevator reachable in every repair order, and completed repairs survive zone streaming.
+3. **Mine:** repair 3 systems (hold E, loud) inside the reactor timer. Every layout reserves a guaranteed safe cave-in for breaker A. In the gas chamber, the original passage disappears behind solid rock and a perpendicular passage opens on another wall. Both events occur while dense gray steam fully covers the view. The room, camera and player stay in place. A graph check keeps all chambers and the elevator reachable in every repair order, and completed repairs survive zone streaming.
 4. **Return** to the lower elevator to finish the shift.
 
 ### On-screen text and hints

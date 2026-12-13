@@ -7,7 +7,7 @@ namespace Ward0.Gameplay
 {
     /// <summary>
     /// Dense steam that blinds the player. While the view is fully occluded <see cref="Peak"/> fires, which is where
-    /// the corridor swap happens. <see cref="Occlusion"/> reports how white-out the camera currently is.
+    /// the corridor swap happens. <see cref="Occlusion"/> reports the steam opacity at the camera.
     /// </summary>
     public class SteamBurst : MonoBehaviour
     {

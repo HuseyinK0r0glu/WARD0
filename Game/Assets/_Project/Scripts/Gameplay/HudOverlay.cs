@@ -6,7 +6,7 @@ namespace Ward0.Gameplay
 {
     /// <summary>
     /// Minimal immediate-mode overlay: crosshair and prompt, torch / stamina / sanity bars, messages, optional objective and
-    /// hints, and full-screen effects (fade, steam white-out, damage flash, detection vignette). Everything diegetic lives in
+    /// hints, and full-screen effects (fade, steam, damage flash, detection vignette). Everything diegetic lives in
     /// the world; this is only feedback. All text comes from <see cref="GameText"/>.
     /// In-game elements are frameless: thin bars on a faint track and labels with a soft drop shadow, no boxes. Only the
     /// result screen and the F1 debug panel still use plates. What is shown is chosen in the "HUD Visibility" block; the
@@ -43,6 +43,7 @@ namespace Ward0.Gameplay
 
         private static readonly Color Cream = new Color(0.90f, 0.87f, 0.79f), Amber = new Color(0.84f, 0.64f, 0.30f), Red = new Color(0.92f, 0.33f, 0.28f), Green = new Color(0.48f, 0.80f, 0.55f);
         private static readonly Color Bone = new Color(0.82f, 0.80f, 0.74f), Rust = new Color(0.78f, 0.24f, 0.20f), Sage = new Color(0.60f, 0.71f, 0.69f);
+        private static readonly Color SteamTint = new Color(0.38f, 0.40f, 0.42f);
         private static readonly GUIContent Gc = new GUIContent();
         private static float _px = 1f;               // one screen pixel in GUI units, so hairlines survive the UI scale
         private static float _dim = 1f;              // opacity of the in-game elements (Label / Fill); below 1 only while the pause menu is up
@@ -389,7 +390,12 @@ namespace Ward0.Gameplay
                 GUI.color = new Color(0.9f, 0.05f, 0.02f, Mathf.Clamp01(det * 0.95f) * pulse); GUI.DrawTexture(new Rect(0, 0, W, H), _vig);
             }
             if (_flash > 0f) Fill(new Rect(0, 0, W, H), new Color(_flashColor.r, _flashColor.g, _flashColor.b, _flash * 0.55f));
-            if (cam != null) { float o = SteamBurst.Occlusion(cam.transform.position); if (o > 0.01f) Fill(new Rect(0, 0, W, H), new Color(0.82f, 0.86f, 0.88f, o)); }
+            if (cam != null)
+            {
+                float steamOpacity = SteamBurst.Occlusion(cam.transform.position);
+                if (steamOpacity > 0.01f)
+                    Fill(new Rect(0, 0, W, H), A(SteamTint, steamOpacity));
+            }
 
             // bars, crosshair, prompts and hints fade out under the pause menu; the result screen and the debug panel do not
             _dim = 1f - PauseMenuOverlay.OpenAmount;

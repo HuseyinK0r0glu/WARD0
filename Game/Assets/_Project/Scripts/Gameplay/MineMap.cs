@@ -12,12 +12,13 @@ namespace Ward0.Gameplay
         [SerializeField] private MineCorridor[] corridors;
         [SerializeField] private MineNode landing;
 
-        private readonly Dictionary<MineNode, Vector3> _authoredPositions = new();
-        private readonly Dictionary<MineNode, Quaternion> _roomRotations = new();
+        private readonly Dictionary<MineNode, (Vector3 Translation, Quaternion Rotation, MineLayout.Mouth Unused)> _rooms = new();
         private readonly HashSet<MineNode> _repaired = new();
         private MineCorridor _reserve;
         private MineCorridor _gasExit;
         private MineNode _gasRoom;
+        private MineCorridor _caveIn;
+        private MineNode _breakerRoom;
         private bool _layoutPrepared;
 
         public IReadOnlyList<MineNode> Nodes => nodes;
@@ -33,11 +34,11 @@ namespace Ward0.Gameplay
         {
             if (_layoutPrepared) return;
             _layoutPrepared = true;
-            if (nodes.Length != 6 || corridors.Length != MineLayout.Connections.Length) return;
+            if (nodes.Length != MineLayout.AuthoredRoomCount || corridors.Length != MineLayout.AuthoredConnections.Length) return;
 
             // Existing builds supply the original room scenes and the reusable cave-in gates.
-            var authored = new MineNode[nodes.Length];
-            for (int i = 0; i < authored.Length; i++)
+            var authored = new MineNode[MineLayout.RoomCount];
+            for (int i = 0; i < nodes.Length; i++)
             {
                 authored[i] = System.Array.Find(nodes, node => node != null && node.name == "Node_N" + i);
                 if (authored[i] == null) return;
@@ -45,25 +46,34 @@ namespace Ward0.Gameplay
             if (authored[0] != landing) return;
             for (int i = 0; i < corridors.Length; i++)
             {
-                var (a, b) = MineLayout.Connections[i];
+                var (a, b) = MineLayout.AuthoredConnections[i];
                 if (corridors[i] == null || corridors[i].a != authored[a] || corridors[i].b != authored[b]) return;
             }
 
             var layout = new MineLayout(seed);
+            authored[6] = CreateRoom(6, "Service Junction", authored[3]);
+            authored[7] = CreateRoom(7, "Supply Annex", authored[4]);
+            nodes = authored;
             Vector3 origin = landing.FloorPoint;
             for (int slot = 0; slot < authored.Length; slot++)
             {
                 var node = authored[layout.RoomAt[slot]];
-                _authoredPositions.Add(node, node.FloorPoint);
-                _roomRotations.Add(node, layout.Rotations[slot]);
-                node.transform.position = origin + layout.Positions[slot];
+                Vector3 destination = origin + layout.Positions[slot];
+                Quaternion rotation = layout.Rotations[slot];
+                _rooms.Add(node, (destination - rotation * node.FloorPoint, rotation, layout.UnusedMouths[slot]));
+                node.transform.position = destination;
             }
+            int authoredCount = corridors.Length;
+            System.Array.Resize(ref corridors, layout.Connections.Length);
+            for (int i = authoredCount; i < corridors.Length; i++)
+                corridors[i] = Instantiate(corridors[0], transform);
             for (int i = 0; i < corridors.Length; i++)
             {
-                var (a, b) = MineLayout.Connections[i];
+                var (a, b) = layout.Connections[i];
                 var corridor = corridors[i];
                 corridor.a = authored[layout.RoomAt[a]];
                 corridor.b = authored[layout.RoomAt[b]];
+                corridor.name = $"Corridor_{corridor.a.name}_{corridor.b.name}";
                 corridor.transform.position = corridor.Midpoint;
                 if (corridor.gate != null)
                 {
@@ -73,6 +83,8 @@ namespace Ward0.Gameplay
             }
 
             _gasRoom = authored[5];
+            _breakerRoom = authored[1];
+            _caveIn = corridors[layout.CaveInConnection];
             _reserve = corridors[layout.ReservedConnection];
             _reserve.Reserve();
             foreach (var exit in CorridorsOf(_gasRoom))
@@ -84,14 +96,19 @@ namespace Ward0.Gameplay
             LayoutSeed = seed;
         }
 
-        internal bool TryGetRoomTransform(MineNode node, out Vector3 translation, out Quaternion rotation)
+        private MineNode CreateRoom(int id, string label, MineNode source)
         {
-            translation = Vector3.zero;
-            rotation = Quaternion.identity;
-            if (!_authoredPositions.TryGetValue(node, out var authored)) return false;
-            rotation = _roomRotations[node];
-            translation = node.FloorPoint - rotation * authored;
-            return true;
+            var room = new GameObject("Node_N" + id).AddComponent<MineNode>();
+            room.transform.SetParent(transform);
+            room.transform.position = source.FloorPoint;
+            room.label = label;
+            return room;
+        }
+
+        internal bool TryGetRoom(MineNode node,
+            out (Vector3 Translation, Quaternion Rotation, MineLayout.Mouth Unused) room)
+        {
+            return _rooms.TryGetValue(node, out room);
         }
 
         internal bool IsRepaired(MineNode node) => node != null && _repaired.Contains(node);
@@ -150,19 +167,32 @@ namespace Ward0.Gameplay
                 return _gasExit;
             }
 
+            // Generated maps reserve one normal cave-in for breaker A in every repair order.
+            if (_caveIn != null)
+            {
+                if (station != _breakerRoom || _caveIn.Blocked || !CanBlock(_caveIn)) return null;
+                _caveIn.Block();
+                return _caveIn;
+            }
+
             var cands = new List<MineCorridor>();
             foreach (var c in CorridorsOf(station)) if (!c.Blocked) cands.Add(c);
             Vector3 fwd = Flat(playerForward).normalized;
             cands.Sort((x, y) => Score(x, station, fwd).CompareTo(Score(y, station, fwd)));
             foreach (var c in cands)
             {
-                if (Reachable(landing, c).Count != nodes.Length) continue;
-                if (_reserve != null && _reserve.OpensOnRepair &&
-                    Reachable(landing, c, _reserve, _gasExit).Count != nodes.Length) continue;
+                if (!CanBlock(c)) continue;
                 c.Block();
                 return c;
             }
             return null;
+        }
+
+        private bool CanBlock(MineCorridor corridor)
+        {
+            return Reachable(landing, corridor).Count == nodes.Length &&
+                (_reserve == null || !_reserve.OpensOnRepair ||
+                 Reachable(landing, corridor, _reserve, _gasExit).Count == nodes.Length);
         }
 
         private static float Score(MineCorridor c, MineNode station, Vector3 fwd)

@@ -6,6 +6,9 @@ namespace Ward0.Gameplay
     /// <summary>A tunnel between two chambers, with a cave-in gate or a solid wall where a passage shifts.</summary>
     public class MineCorridor : MonoBehaviour
     {
+        internal const float MouthOffset = 4f;
+        internal const float PassageWallDepth = 0.85f;
+
         public MineNode a, b;
         public GameObject gate;
         public bool Blocked { get; private set; }

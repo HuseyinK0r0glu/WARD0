@@ -29,6 +29,7 @@ namespace Ward0.Gameplay
             [NonSerialized] public State state;
             [NonSerialized] public float lastWanted;
             [NonSerialized] public bool positioned;
+            [NonSerialized] public Scene scene;
         }
 
         [SerializeField] private Zone[] zones;
@@ -43,6 +44,7 @@ namespace Ward0.Gameplay
         private readonly List<Zone> _wanted = new List<Zone>(8);
         private MineNode _anchor; private float _t; private bool _busy; private bool _hurry;
         private bool _prepared;
+        private Zone _loading;
 
         /// <summary>True while a load or unload is in flight.</summary>
         public bool Busy => _busy;
@@ -52,17 +54,20 @@ namespace Ward0.Gameplay
         private void Awake()
         {
             Instance = this; Application.backgroundLoadingPriority = ThreadPriority.BelowNormal;
-            foreach (var z in zones) { z.state = IsSceneLoaded(z.sceneName) ? State.Loaded : State.Unloaded; z.lastWanted = Time.time; }
-            SceneManager.sceneLoaded += ConfigureRoom;
+            foreach (var z in zones)
+            {
+                z.scene = SceneManager.GetSceneByName(z.sceneName);
+                z.state = z.scene.IsValid() && z.scene.isLoaded ? State.Loaded : State.Unloaded;
+                z.lastWanted = Time.time;
+            }
+            SceneManager.sceneLoaded += OnSceneLoaded;
         }
 
         private void OnDestroy()
         {
-            SceneManager.sceneLoaded -= ConfigureRoom;
+            SceneManager.sceneLoaded -= OnSceneLoaded;
             if (Instance == this) Instance = null;
         }
-
-        private static bool IsSceneLoaded(string n) { var s = SceneManager.GetSceneByName(n); return s.IsValid() && s.isLoaded; }
 
         private Zone Of(MineNode n) { foreach (var z in zones) if (z.node == n) return z; return null; }
 
@@ -126,19 +131,35 @@ namespace Ward0.Gameplay
         {
             if (_prepared) return;
             _prepared = true;
+            if (zones.Length != MineLayout.AuthoredRoomCount || map.Nodes.Count < MineLayout.AuthoredRoomCount) return;
+            var junction = Of(map.Nodes[3]);
+            var supply = Of(map.Nodes[4]);
+            if (junction == null || supply == null) return;
             map.PrepareLayout(Guid.NewGuid().GetHashCode());
+            if (map.LayoutSeed.HasValue)
+            {
+                // The annexes share authored scene assets, but each load receives its own handle.
+                Array.Resize(ref zones, MineLayout.RoomCount);
+                zones[6] = new Zone { sceneName = junction.sceneName, node = map.Nodes[6] };
+                zones[7] = new Zone { sceneName = supply.sceneName, node = map.Nodes[7] };
+            }
             foreach (var zone in zones)
-                if (zone.state == State.Loaded) ConfigureRoom(SceneManager.GetSceneByName(zone.sceneName), LoadSceneMode.Additive);
+                if (zone.state == State.Loaded) ConfigureRoom(zone);
+        }
+
+        private void OnSceneLoaded(Scene scene, LoadSceneMode mode)
+        {
+            if (mode != LoadSceneMode.Additive || _loading == null || scene.name != _loading.sceneName) return;
+            _loading.scene = scene;
+            ConfigureRoom(_loading);
         }
 
         // Reposition the authored room (including landmarks and its spur) before the first rendered frame.
         // Its old corridor sections were fitted to the authored grid, so tile new sections to the new neighbours.
-        private void ConfigureRoom(Scene scene, LoadSceneMode mode)
+        private void ConfigureRoom(Zone zone)
         {
-            if (mode != LoadSceneMode.Additive || map == null) return;
-            var zone = Array.Find(zones, entry => entry.sceneName == scene.name);
-            if (zone == null || zone.positioned || !map.TryGetRoomTransform(zone.node, out var translation, out var rotation)) return;
-            var roots = scene.GetRootGameObjects();
+            if (map == null || zone.positioned || !map.TryGetRoom(zone.node, out var layout)) return;
+            var roots = zone.scene.GetRootGameObjects();
             var room = Array.Find(roots, root => root.name.StartsWith("Zone_", StringComparison.Ordinal));
             if (room == null) return;
 
@@ -149,10 +170,17 @@ namespace Ward0.Gameplay
             if (oldTunnels.Count == 0) return;
 
             zone.positioned = true;
-            room.transform.SetPositionAndRotation(translation, rotation);
+            room.name = "Zone_" + zone.node.name.Substring("Node_".Length);
+            room.transform.SetPositionAndRotation(layout.Translation, layout.Rotation);
             foreach (var tunnel in oldTunnels) tunnel.gameObject.SetActive(false);
+            for (int direction = 0; direction < 4; direction++)
+            {
+                if ((layout.Unused & (MineLayout.Mouth)(1 << direction)) == 0) continue;
+                var outward = Quaternion.Euler(0, direction * 90f, 0) * Vector3.forward;
+                CreatePassageWall(room.transform, zone.node.FloorPoint, outward).name = "Unused tunnel mouth wall";
+            }
 
-            var random = new System.Random(map.LayoutSeed.GetValueOrDefault() ^ zone.sceneName[zone.sceneName.Length - 1]);
+            var random = new System.Random(map.LayoutSeed.GetValueOrDefault() ^ zone.node.name[zone.node.name.Length - 1]);
             foreach (var corridor in map.CorridorsOf(zone.node))
             {
                 var tunnelRoot = room.transform;
@@ -165,15 +193,19 @@ namespace Ward0.Gameplay
                 Vector3 delta = corridor.b.FloorPoint - start;
                 Vector3 direction = delta.normalized;
                 float length = MineTunnelSegment.SegmentLength;
-                int count = Mathf.RoundToInt((delta.magnitude - 8f) / length);
+                int count = Mathf.RoundToInt((delta.magnitude - 2f * MineCorridor.MouthOffset) / length);
                 var facing = Quaternion.LookRotation(direction);
                 for (int i = 0; i < count; i++)
                 {
                     var owner = i * 2 < count ? corridor.a : corridor.b;
                     if (owner != zone.node) continue;
-                    var position = start + direction * (4f + (i + 0.5f) * length);
+                    var position = start + direction * (MineCorridor.MouthOffset + (i + 0.5f) * length);
                     var segment = Instantiate(oldTunnels[0], position, facing, tunnelRoot);
                     segment.name = $"Generated tunnel {corridor.a.name}-{corridor.b.name} {i}";
+                    // A tiny overlap keeps raycasts from slipping between adjacent mesh colliders.
+                    var scale = segment.transform.localScale;
+                    scale.z *= 1.001f;
+                    segment.transform.localScale = scale;
                     segment.gameObject.SetActive(true);
                     segment.SetLamp(i == 0 || i == count - 1 || random.NextDouble() >= 0.28);
                 }
@@ -192,9 +224,9 @@ namespace Ward0.Gameplay
             var wall = GameObject.CreatePrimitive(PrimitiveType.Cube);
             wall.name = "Seamless passage wall";
             wall.transform.SetParent(room, false);
-            wall.transform.SetPositionAndRotation(center + 4f * outward + Vector3.up * 2.05f,
+            wall.transform.SetPositionAndRotation(center + MineCorridor.MouthOffset * outward + Vector3.up * 2.05f,
                 Quaternion.LookRotation(outward));
-            wall.transform.localScale = new Vector3(4.3f, 5.2f, 0.85f);
+            wall.transform.localScale = new Vector3(4.3f, 5.2f, MineCorridor.PassageWallDepth);
             var rock = room.Find("Geo_MineRock");
             if (rock != null && rock.TryGetComponent<MeshRenderer>(out var mesh))
                 wall.GetComponent<MeshRenderer>().sharedMaterial = mesh.sharedMaterial;
@@ -214,10 +246,13 @@ namespace Ward0.Gameplay
         private IEnumerator Load(Zone z)
         {
             _busy = true; z.state = State.Loading;
+            _loading = z;
             var op = SceneManager.LoadSceneAsync(z.sceneName, LoadSceneMode.Additive);
-            if (op == null) { z.state = State.Unloaded; _busy = false; yield break; }
+            if (op == null) { z.state = State.Unloaded; _loading = null; _busy = false; yield break; }
             yield return op;
-            z.state = State.Loaded; z.lastWanted = Time.time; _busy = false;
+            _loading = null;
+            z.state = z.scene.IsValid() && z.scene.isLoaded ? State.Loaded : State.Unloaded;
+            z.lastWanted = Time.time; _busy = false;
             ZonesChanged?.Invoke();
         }
 
@@ -225,8 +260,9 @@ namespace Ward0.Gameplay
         {
             _busy = true; z.state = State.Unloading;
             foreach (var corridor in map.CorridorsOf(z.node)) corridor.UnregisterEnd(z.node);
-            var op = SceneManager.UnloadSceneAsync(z.sceneName);
+            var op = SceneManager.UnloadSceneAsync(z.scene);
             if (op != null) yield return op;
+            z.scene = default;
             z.state = State.Unloaded; z.positioned = false; _busy = false;
             ZonesChanged?.Invoke();
             bool any = false; foreach (var o in zones) if (o.state != State.Unloaded) any = true;

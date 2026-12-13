@@ -8,6 +8,7 @@ namespace Ward0.Gameplay
     {
         internal const float MouthOffset = 4f;
         internal const float PassageWallDepth = 0.85f;
+        private const float FloorHalfWidth = 2.3f;
 
         public MineNode a, b;
         public GameObject gate;
@@ -20,6 +21,20 @@ namespace Ward0.Gameplay
 
         public MineNode Other(MineNode n) => n == a ? b : a;
         public Vector3 Midpoint => (a.FloorPoint + b.FloorPoint) * 0.5f;
+
+        internal bool ContainsPassagePosition(Vector3 position)
+        {
+            Vector3 span = b.FloorPoint - a.FloorPoint;
+            Vector3 offset = position - a.FloorPoint;
+            span.y = 0f;
+            offset.y = 0f;
+            Vector3 direction = span.normalized;
+            float along = Vector3.Dot(offset, direction);
+            float mouth = MouthOffset - PassageWallDepth * 0.5f; // Include the space filled by the new wall.
+            Vector3 across = offset - direction * along;
+            return along >= mouth && along <= span.magnitude - mouth &&
+                across.sqrMagnitude <= FloorHalfWidth * FloorHalfWidth;
+        }
 
         public void Block()
         {

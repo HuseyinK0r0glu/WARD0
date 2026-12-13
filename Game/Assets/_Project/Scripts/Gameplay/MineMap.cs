@@ -25,6 +25,7 @@ namespace Ward0.Gameplay
         public IReadOnlyList<MineCorridor> Corridors => corridors;
         public MineNode Landing => landing;
         public int? LayoutSeed { get; private set; }
+        internal event System.Action<MineCorridor> PassageVanishing;
 
         private void Awake() { Instance = this; }
 
@@ -162,6 +163,7 @@ namespace Ward0.Gameplay
                 if (streamer != null && !streamer.IsLoaded(_reserve.Other(station))) return null;
                 if (Reachable(landing, _gasExit, _reserve).Count != nodes.Length) return null;
                 _reserve.Open();
+                PassageVanishing?.Invoke(_gasExit);
                 _gasExit.Hide();
                 streamer?.RefreshGeometry();
                 return _gasExit;

@@ -29,6 +29,16 @@ namespace Ward0.Gameplay
 
         private void Awake() { if (spinner != null) _spinRest = spinner.localRotation; if (steam != null) steam.Peak += DoSwap; }
 
+        private void Start()
+        {
+            var map = MineMap.Instance;
+            if (map == null) return;
+            if (node == null) node = map.Nearest(transform.position);
+            if (map.IsRepaired(node)) FinishRepair();
+        }
+
+        private void OnDestroy() { if (steam != null) steam.Peak -= DoSwap; }
+
         public override void OnHoldProgress(float t01)
         {
             _progress = t01;
@@ -42,21 +52,39 @@ namespace Ward0.Gameplay
         public override void OnInteract(PlayerController player)
         {
             if (_done) return;
-            _done = true; _player = player;
-            foreach (var r in ledsToGreen) if (r != null && greenMat != null) r.sharedMaterial = greenMat;
+            var map = MineMap.Instance;
+            if (node == null && map != null) node = map.Nearest(transform.position);
+            if (map != null) map.RememberRepair(node);
+            FinishRepair();
+            _player = player;
             ProceduralAudio.PlayAt(ProceduralAudio.Clank(), transform.position, 1f, 30f, 0.7f);
-            if (steam != null) steam.Play(); else DoSwap();
+            if (steam != null) steam.Play(ViewPosition());
             if (ShiftManager.Instance != null) ShiftManager.Instance.OnRepairDone(this);
+        }
+
+        private void FinishRepair()
+        {
+            _done = true;
+            if (spinner != null) spinner.localRotation = _spinRest * Quaternion.AngleAxis(spinDegrees, spinAxis);
+            foreach (var r in ledsToGreen) if (r != null && greenMat != null) r.sharedMaterial = greenMat;
+        }
+
+        private Vector3 ViewPosition()
+        {
+            var camera = Camera.main;
+            return camera != null ? camera.transform.position : _player.Head;
         }
 
         private void DoSwap()
         {
-            if (_swapped || _player == null) return; _swapped = true;
+            if (_swapped || _player == null || !steam.IsOpaqueAt(ViewPosition())) return;
+            _swapped = true;
             var map = MineMap.Instance; if (map == null) return;
             if (node == null) node = map.Nearest(transform.position);   // stations live in a streamed zone scene and cannot hold a reference to the core-scene node
             if (node == null) return;
             var blocked = map.BlockRear(node, _player.transform.position, _player.transform.forward);
-            if (blocked != null) ProceduralAudio.PlayAt(ProceduralAudio.Rumble(), blocked.Midpoint + Vector3.up, 1f, 40f);
+            if (blocked != null && !blocked.Hidden)
+                ProceduralAudio.PlayAt(ProceduralAudio.Rumble(), blocked.Midpoint + Vector3.up, 1f, 40f);
             if (ShiftManager.Instance != null) ShiftManager.Instance.OnCorridorSwapped(blocked);
         }
     }

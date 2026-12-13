@@ -182,6 +182,7 @@ namespace Ward0.Gameplay
         private const string FmtBatteryTaken = "Battery taken. Torch +{0} s.";
         public const string AllRepaired = "All systems restored. Return to the elevator and go up before the reactor fails.";
         public const string CorridorCollapsed = "The tunnel behind you has collapsed. Find another way back.";
+        public const string CorridorShifted = "That passage is gone. Another one has opened.";
         public const string DoorLocked = "The door is locked.";
 
         /// <summary>Message shown on arrival in the mine.</summary>

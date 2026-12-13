@@ -389,7 +389,7 @@ namespace Ward0.Gameplay
                 GUI.color = new Color(0.9f, 0.05f, 0.02f, Mathf.Clamp01(det * 0.95f) * pulse); GUI.DrawTexture(new Rect(0, 0, W, H), _vig);
             }
             if (_flash > 0f) Fill(new Rect(0, 0, W, H), new Color(_flashColor.r, _flashColor.g, _flashColor.b, _flash * 0.55f));
-            if (cam != null) { float o = SteamBurst.Occlusion(cam.transform.position); if (o > 0.01f) Fill(new Rect(0, 0, W, H), new Color(0.82f, 0.86f, 0.88f, o * 0.98f)); }
+            if (cam != null) { float o = SteamBurst.Occlusion(cam.transform.position); if (o > 0.01f) Fill(new Rect(0, 0, W, H), new Color(0.82f, 0.86f, 0.88f, o)); }
 
             // bars, crosshair, prompts and hints fade out under the pause menu; the result screen and the debug panel do not
             _dim = 1f - PauseMenuOverlay.OpenAmount;

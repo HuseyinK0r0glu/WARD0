@@ -294,7 +294,7 @@ namespace Ward0.Gameplay
 
         public void OnCorridorSwapped(MineCorridor c)
         {
-            if (c != null) Say(GameText.CorridorCollapsed, 5f, true, HudOverlay.Tone.Warn);
+            if (c != null) Say(c.Hidden ? GameText.CorridorShifted : GameText.CorridorCollapsed, 5f, true, HudOverlay.Tone.Warn);
         }
 
         public void PlayerCaught(PatrolEnemy e)

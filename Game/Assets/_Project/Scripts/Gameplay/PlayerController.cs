@@ -140,7 +140,13 @@ namespace Ward0.Gameplay
             if (IsMoving && _cc.isGrounded && spd > 0.3f)
             {
                 _stepDist += spd * Time.deltaTime; float stride = IsSprinting ? 1.5f : (IsCrouched ? 0.9f : 1.1f);
-                if (_stepDist >= stride) { _stepDist = 0f; _steps.Step(IsSprinting ? FootstepStance.Sprint : (IsCrouched ? FootstepStance.Crouch : FootstepStance.Walk), NoiseRadius); }
+                if (_stepDist >= stride)
+                {
+                    _stepDist = 0f;
+                    var stance = IsSprinting ? FootstepStance.Sprint : (IsCrouched ? FootstepStance.Crouch : FootstepStance.Walk);
+                    float playbackGain = IsSprinting ? 0.5f : 1f;
+                    _steps.Step(stance, NoiseRadius, playbackGain);
+                }
             }
         }
 

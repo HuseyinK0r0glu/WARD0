@@ -28,7 +28,7 @@ namespace Ward0.Gameplay
         [SerializeField] private Volume volume;
 
         private Vignette _vig; private ChromaticAberration _ca; private FilmGrain _grain; private ColorAdjustments _col; private LensDistortion _lens;
-        private int _gasSources; private float _whisperT; private float _heartT;
+        private int _gasSources; private float _heartT;
 
         public float Baseline => baseline;
         public float Decay => decay;
@@ -62,18 +62,7 @@ namespace Ward0.Gameplay
         {
             if (_gasSources > 0) decay = Mathf.Min(100f, decay + gasDrainPerSecond * Time.deltaTime);
             Apply();
-            int tier = Tier;
-            if (tier >= 2 && Time.timeScale > 0f)
-            {
-                _whisperT -= Time.deltaTime;
-                if (_whisperT <= 0f)
-                {
-                    _whisperT = Random.Range(7f, 16f) / tier;
-                    var cam = Camera.main;
-                    if (cam != null) ProceduralAudio.PlayAt(ProceduralAudio.Whisper(), cam.transform.position + Random.onUnitSphere * 2.2f, 0.55f, 12f, Random.Range(0.8f, 1.1f));
-                }
-            }
-            if (tier >= 3)
+            if (Tier >= 3)
             {
                 _heartT -= Time.deltaTime;
                 if (_heartT <= 0f) { _heartT = 1.05f; ProceduralAudio.Play2D(ProceduralAudio.Heartbeat(), 0.5f); }

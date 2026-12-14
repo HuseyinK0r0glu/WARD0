@@ -7,7 +7,7 @@ namespace Ward0.Gameplay
     /// <summary>
     /// Plays the player's footsteps: detects the floor surface with one cached downward raycast, picks a non-repeating clip
     /// (FootstepProfile recordings if assigned, otherwise FootstepSynth) and plays it from a small AudioSource pool.
-    /// Loudness follows PlayerController.NoiseRadius so what patrols hear matches what the player hears.
+    /// Playback follows PlayerController.NoiseRadius, with a separate gain for the player's mix.
     /// </summary>
     [DisallowMultipleComponent]
     public class FootstepPlayer : MonoBehaviour
@@ -22,7 +22,7 @@ namespace Ward0.Gameplay
         [SerializeField] private float metalAboveY = 15f;
 
         [Header("Output")]
-        [Tooltip("Noise radius (m) that plays at full volume (the sprint radius).")]
+        [Tooltip("Noise radius (m) that reaches full volume before applying playback gain.")]
         [SerializeField] private float loudRadius = 11f;
         [Tooltip("Curve from noise radius to volume; below 1 keeps quiet steps audible without lifting sprint.")]
         [SerializeField] private float loudnessExponent = 0.8f;
@@ -54,7 +54,7 @@ namespace Ward0.Gameplay
         }
 
         /// <summary>Plays one footstep for the surface under the player. noiseRadius is PlayerController.NoiseRadius.</summary>
-        public void Step(FootstepStance stance, float noiseRadius)
+        public void Step(FootstepStance stance, float noiseRadius, float playbackGain = 1f)
         {
             _surface = Detect();
             var clip = PickClip(_surface, stance);
@@ -62,7 +62,9 @@ namespace Ward0.Gameplay
             var set = profile != null ? profile.GetStance(stance) : FootstepProfile.Defaults(stance);
             float vol = Mathf.Pow(Mathf.Clamp01(noiseRadius / loudRadius), loudnessExponent) * UnityEngine.Random.Range(set.volumeMin, set.volumeMax);
             var src = NextVoice();
-            src.clip = clip; src.volume = Mathf.Clamp01(vol); src.pitch = UnityEngine.Random.Range(set.pitchMin, set.pitchMax);
+            src.clip = clip;
+            src.volume = Mathf.Clamp01(vol) * Mathf.Clamp01(playbackGain);
+            src.pitch = UnityEngine.Random.Range(set.pitchMin, set.pitchMax);
             src.Play();
         }
 

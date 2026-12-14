@@ -38,17 +38,6 @@ namespace Ward0.Gameplay
             }, true);
         }
 
-        public static AudioClip Whisper()
-        {
-            float b = 0f, lp = 0f;
-            return Make("whisper", 1.8f, (t, i) =>
-            {
-                float n = Noise(i, 21); b += (n - b) * 0.45f; float hp = n - b; lp += (hp - lp) * 0.5f;
-                float syl = Mathf.Pow(Mathf.Abs(Mathf.Sin(t * 5.1f * 3.14159f)), 1.5f) * Mathf.Sin(t / 1.8f * 3.14159f);
-                return lp * syl * 1.4f;
-            });
-        }
-
         public static AudioClip Hiss()
         {
             float b = 0f;
@@ -105,7 +94,7 @@ namespace Ward0.Gameplay
         /// <summary>Generates every synthesised clip once, one per frame, so none of them hitches the frame it is first heard in.</summary>
         public static IEnumerator PrewarmRoutine()
         {
-            var all = new System.Func<AudioClip>[] { Drone, Beep, Clank, Hiss, Rumble, Alarm, Whoosh, Growl, Whisper, Heartbeat, () => Step(0), () => Step(1), () => Step(2) };
+            var all = new System.Func<AudioClip>[] { Drone, Beep, Clank, Hiss, Rumble, Alarm, Whoosh, Growl, Heartbeat, () => Step(0), () => Step(1), () => Step(2) };
             foreach (var make in all) { make(); yield return null; }
         }
 

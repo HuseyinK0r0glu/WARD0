@@ -23,6 +23,7 @@ namespace Ward0.Gameplay
         [SerializeField] private Transform hips, chest, head, legL, legR, kneeL, kneeR, forearmL, forearmR;
 
         private MineMap _map; private PlayerController _player; private MineNode _from, _to; private int _turn;
+        private MineCorridor _route;
         private float _pause, _detect, _look, _growlCool, _unseenFor, _noticed, _anim;
         private bool _caught; private float _gait; private Vector3 _hipsBase;
         private Vector3 _heading = Vector3.forward;
@@ -36,7 +37,7 @@ namespace Ward0.Gameplay
         public void Init(MineMap map, PlayerController player, MineNode start, int turnSeed)
         {
             _map = map; _player = player; _from = start; _turn = turnSeed; transform.position = start.FloorPoint;
-            _to = null; _pause = 0.3f; _detect = 0f;
+            _to = null; _route = null; _pause = 0.3f; _detect = 0f;
             var look = GetComponent<MinerVariant>(); if (look != null) look.Apply(true, turnSeed);
         }
 
@@ -78,8 +79,14 @@ namespace Ward0.Gameplay
                 return;
             }
             if (_to == null) { PickNext(); return; }
+            if (_route != null && _route.Blocked)
+            {
+                var here = transform.position;
+                _to = (here - _from.FloorPoint).sqrMagnitude <= (here - _to.FloorPoint).sqrMagnitude ? _from : _to;
+                _route = null;
+            }
             var target = _to.FloorPoint; var dir = Flat(target - transform.position);
-            if (dir.magnitude < 0.25f) { _from = _to; _to = null; _pause = Random.Range(1.2f, 2.4f); _look = 0f; return; }
+            if (dir.magnitude < 0.25f) { _from = _to; _to = null; _route = null; _pause = Random.Range(1.2f, 2.4f); _look = 0f; return; }
             _heading = dir.normalized;
             transform.forward = Vector3.Slerp(transform.forward, _heading, Time.deltaTime * 6f);
             float sp = walkSpeed * (1f + 0.35f * Mathf.Clamp01(_detect));
@@ -98,8 +105,8 @@ namespace Ward0.Gameplay
                 if (opts.Count == 1 || Vector3.Dot(d, fwd) > -0.7f) good.Add(c);
             }
             if (good.Count == 0) good = opts;
-            var pick = good[(_turn++) % good.Count];
-            _to = pick.Other(_from);
+            _route = good[(_turn++) % good.Count];
+            _to = _route.Other(_from);
         }
 
         private void Detect()

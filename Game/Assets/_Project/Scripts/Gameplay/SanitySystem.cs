@@ -29,34 +29,56 @@ namespace Ward0.Gameplay
 
         private Vignette _vig; private ChromaticAberration _ca; private FilmGrain _grain; private ColorAdjustments _col; private LensDistortion _lens;
         private int _gasSources; private float _whisperT; private float _heartT;
+        private float _endingDistressOverride = -1f;
 
         public float Baseline => baseline;
         public float Decay => decay;
         public float Effective => Mathf.Clamp(baseline - decay, 0f, 100f);
-        public bool InGas => _gasSources > 0;
-        public int Tier => Effective < tier3 ? 3 : (Effective < tier2 ? 2 : (Effective < tier1 ? 1 : 0));
+        public bool InGas => _gasSources > 0 || _endingDistressOverride > 0.01f;
+        public int Tier => _endingDistressOverride >= 0f
+            ? (_endingDistressOverride >= 0.75f ? 3 : (_endingDistressOverride >= 0.50f ? 2 : (_endingDistressOverride >= 0.25f ? 1 : 0)))
+            : (Effective < tier3 ? 3 : (Effective < tier2 ? 2 : (Effective < tier1 ? 1 : 0)));
         /// <summary>Effective sanity (0-100) below which tier 1 / 2 / 3 starts. Read by the HUD to place the bar's segment breaks.</summary>
         public float Tier1Threshold => tier1;
         public float Tier2Threshold => tier2;
         public float Tier3Threshold => tier3;
         /// <summary>0 (fine) .. 1 (broken)</summary>
-        public float Distress => 1f - Effective / 100f;
+        public float Distress => _endingDistressOverride >= 0f ? Mathf.Clamp01(_endingDistressOverride) : (1f - Effective / 100f);
 
         private void Awake()
         {
             Instance = this;
+            ApplyDifficulty(RunSaveStore.GetDifficulty());
             if (volume != null && volume.profile != null)
             {
                 volume.profile.TryGet(out _vig); volume.profile.TryGet(out _ca); volume.profile.TryGet(out _grain); volume.profile.TryGet(out _col); volume.profile.TryGet(out _lens);
             }
         }
 
+        public void ApplyDifficulty(GameDifficulty difficulty)
+        {
+            gasDrainPerSecond = RunSaveStore.GetGasDecayPerSecond(difficulty);
+            incinerateInnocentLoss = RunSaveStore.GetWrongfulBurnPenalty(difficulty);
+        }
+
+        public void RestorePermanentBaseline(float savedBaseline)
+        {
+            baseline = Mathf.Clamp(savedBaseline, 0f, 100f);
+            decay = 0f;
+            _gasSources = 0;
+            _endingDistressOverride = -1f;
+        }
+
         public void EnterGas() => _gasSources++;
         public void ExitGas() => _gasSources = Mathf.Max(0, _gasSources - 1);
         public void LoseBaseline(float amount) { baseline = Mathf.Max(0f, baseline - amount); }
         public void PunishInnocentIncineration() => LoseBaseline(incinerateInnocentLoss);
-        /// <summary>Called when the player returns to the safe booth: temporary decay is cleared.</summary>
+        /// <summary>Called when the player returns to the safe booth: temporary decay is cleared while permanent baseline persists across shifts.</summary>
         public void ClearTemporaryDecay() { decay = 0f; _gasSources = 0; }
+        /// <summary>Called only when starting a full new run (not between shifts): restores permanent baseline to 100.</summary>
+        public void ResetFullRun() { baseline = 100f; decay = 0f; _gasSources = 0; _endingDistressOverride = -1f; }
+        /// <summary>Drives URP gas/sanity distortion smoothly toward Tier 3 during the Trial 074 ending without altering baseline sanity.</summary>
+        public void SetEndingDistressRamp(float t01) { _endingDistressOverride = Mathf.Clamp01(t01); }
 
         private void Update()
         {

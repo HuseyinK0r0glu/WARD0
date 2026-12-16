@@ -1,0 +1,209 @@
+{
+  "schemaVersion": "1.0",
+  "descentPlan": {
+    "descent1Summary": "After Shift 1 (3 repairs). Surfaces early relationship context and occupational false-positive evidence (5 notes).",
+    "descent2Summary": "After Shift 2 (3 repairs). Surfaces cover-up documents and the truth of Field Trial 074 prior to the low-quota Shift 3 finale (5 notes)."
+  },
+  "notes": [
+    {
+      "id": "note_01_rauf_report",
+      "pairId": "pair_01",
+      "descent": 1,
+      "descentIndex": 1,
+      "location": "Shaft Head",
+      "mineLocation": "Shaft Head",
+      "title": "TORN GAS LOG — SHAFT HEAD",
+      "author": "Rauf Demir",
+      "linkedCharacters": [
+        "rauf_demir",
+        "leyla_karaca"
+      ],
+      "relatedCharacterIds": [
+        "rauf_demir",
+        "leyla_karaca"
+      ],
+      "body": "Seam 4 pressure spike logged at 02:10. Foreman R. Demir signed off to keep the shift running until quota clears. Do not forward to Medical Compliance.",
+      "gameplayHint": "Rauf hid the initial leak. He and Leyla do not trust each other."
+    },
+    {
+      "id": "note_02_ece_letter",
+      "pairId": "pair_02",
+      "descent": 1,
+      "descentIndex": 1,
+      "location": "Blasting Vein",
+      "mineLocation": "Blasting Vein",
+      "title": "PINNED NOTE — GEOLOGY BOARD",
+      "author": "Ece Yilmaz",
+      "linkedCharacters": [
+        "ece_yilmaz",
+        "mert_aslan"
+      ],
+      "relatedCharacterIds": [
+        "ece_yilmaz",
+        "mert_aslan"
+      ],
+      "body": "Mert—after everything you pulled last month, I didn't expect you to listen to me, but Seam 4 is a pressurized neurotoxin pocket. If you blow that wall, I swear I'll make sure they lock you in the chute. —Ece",
+      "gameplayHint": "Ece and Mert have bitter personal and work hostility. Treat their accusations with caution."
+    },
+    {
+      "id": "note_03_hakan_nisan_locker",
+      "pairId": "pair_03",
+      "descent": 1,
+      "descentIndex": 1,
+      "location": "Breaker Hall",
+      "mineLocation": "Breaker Hall",
+      "title": "STICKY NOTE — BREAKER CABINET",
+      "author": "Hakan Sonmez",
+      "linkedCharacters": [
+        "hakan_sonmez",
+        "nisan_korkmaz"
+      ],
+      "relatedCharacterIds": [
+        "hakan_sonmez",
+        "nisan_korkmaz"
+      ],
+      "body": "Nisan—left my thermal vest on the hook for you, shaft draft is brutal tonight. Stay off Panel 4 until I kill the main bus, I'm not carrying you to infirmary again. —Hakan",
+      "gameplayHint": "Hakan and Nisan are close allies who protect each other. Hakan works in freezing drafts; Panel 4 is hazardous."
+    },
+    {
+      "id": "note_04_samuel_pump_log",
+      "pairId": "pair_04",
+      "descent": 1,
+      "descentIndex": 1,
+      "location": "Pump Chamber",
+      "mineLocation": "Pump Chamber",
+      "title": "WATER-STAINED SHIFT LOG",
+      "author": "Samuel Okoye",
+      "linkedCharacters": [
+        "samuel_okoye",
+        "mei_chen"
+      ],
+      "relatedCharacterIds": [
+        "samuel_okoye",
+        "mei_chen"
+      ],
+      "body": "03:40 — Sump flooded past waist level. Runoff temp near freezing. S. Okoye stayed in the pit to crank Valve 3 shut manually. Hypothermia risk noted.",
+      "gameplayHint": "Confirms Samuel's low Thermal reading can be legitimate hypothermia."
+    },
+    {
+      "id": "note_05_ibrahim_crate",
+      "pairId": "pair_05",
+      "descent": 1,
+      "descentIndex": 1,
+      "location": "Materials Depot",
+      "mineLocation": "Materials Depot",
+      "title": "DEFECTIVE FILTER MANIFEST",
+      "author": "Ibrahim Kaya",
+      "linkedCharacters": [
+        "ibrahim_kaya",
+        "amina_diallo"
+      ],
+      "relatedCharacterIds": [
+        "ibrahim_kaya",
+        "amina_diallo"
+      ],
+      "body": "Twelve respirator crates arrived with broken factory seals. Half the cartridges are empty shells. Management signed the delivery anyway. —I. Kaya",
+      "gameplayHint": "The filter failure wasn't an accident. Ibrahim's paranoia is grounded."
+    },
+    {
+      "id": "note_06_leyla_audit",
+      "pairId": "pair_01",
+      "descent": 2,
+      "descentIndex": 2,
+      "location": "Control Corridor",
+      "mineLocation": "Control Corridor",
+      "title": "RED-SEAL COMPLIANCE ADDENDUM",
+      "author": "Leyla Karaca",
+      "linkedCharacters": [
+        "leyla_karaca",
+        "rauf_demir"
+      ],
+      "relatedCharacterIds": [
+        "leyla_karaca",
+        "rauf_demir"
+      ],
+      "body": "Rauf didn't bury the gas report alone. Surface Ops threatened his crew's pensions if he halted Seam 4. Taking this file straight past Checkpoint 7—if they let me through.",
+      "gameplayHint": "Surface Ops forced the cover-up. Leyla is running on stimulants and fear."
+    },
+    {
+      "id": "note_07_mert_blast_order",
+      "pairId": "pair_02",
+      "descent": 2,
+      "descentIndex": 2,
+      "location": "Blasting Vein",
+      "mineLocation": "Blasting Vein",
+      "title": "OVERRIDE ORDER — SEAM 4",
+      "author": "Surface Ops",
+      "linkedCharacters": [
+        "mert_aslan",
+        "ece_yilmaz"
+      ],
+      "relatedCharacterIds": [
+        "mert_aslan",
+        "ece_yilmaz"
+      ],
+      "body": "FROM: SURFACE OPS // TO: M. ASLAN. Ignore Geology halt request. Detonate Seam 4 on schedule. Bonus hazard pay approved upon breach.",
+      "gameplayHint": "Operations deliberately ordered Mert to breach the toxic pocket."
+    },
+    {
+      "id": "note_08_nisan_panel_log",
+      "pairId": "pair_03",
+      "descent": 2,
+      "descentIndex": 2,
+      "location": "Breaker Hall",
+      "mineLocation": "Breaker Hall",
+      "title": "WIRING SCHEMATIC MARGIN NOTE",
+      "author": "Nisan Korkmaz",
+      "linkedCharacters": [
+        "nisan_korkmaz",
+        "hakan_sonmez"
+      ],
+      "relatedCharacterIds": [
+        "nisan_korkmaz",
+        "hakan_sonmez"
+      ],
+      "body": "Hakan—look at Junction B. Checkpoint 7's booth ventilation and bulkhead locks aren't wired to local power. There's a remote kill-relay going straight up to Surface Control. Why would a triage booth need an external gas valve?",
+      "gameplayHint": "Foreshadows the Checkpoint 7 trap and Trial 074 ending."
+    },
+    {
+      "id": "note_09_mei_chalk_map",
+      "pairId": "pair_04",
+      "descent": 2,
+      "descentIndex": 2,
+      "location": "Rail Spur",
+      "mineLocation": "Rail Spur",
+      "title": "SCRAP PAPER BY CHALK MARK",
+      "author": "Mei Chen",
+      "linkedCharacters": [
+        "mei_chen",
+        "samuel_okoye"
+      ],
+      "relatedCharacterIds": [
+        "mei_chen",
+        "samuel_okoye"
+      ],
+      "body": "Samuel gave me his lamp when the spur went dark. Marked the return path in chalk. Behind us, Bulkhead C sealed on its own—someone upstairs is funneling us one by one.",
+      "gameplayHint": "Confirms Samuel & Mei's crisis bond and that the evacuation is being controlled from above."
+    },
+    {
+      "id": "note_10_amina_roster",
+      "pairId": "pair_05",
+      "descent": 2,
+      "descentIndex": 2,
+      "location": "Headcount Post",
+      "mineLocation": "Headcount Post",
+      "title": "SCRUBBED ROSTER & CRATE STENCIL",
+      "author": "Amina Diallo",
+      "linkedCharacters": [
+        "amina_diallo",
+        "ibrahim_kaya"
+      ],
+      "relatedCharacterIds": [
+        "amina_diallo",
+        "ibrahim_kaya"
+      ],
+      "body": "Shift 7: 10 miners entered. 3 names already erased from Surface HR. Found a stencil under the paint on the new bio-scanner crate: 'FIELD TRIAL 074 — DIAGNOSTIC COMPLIANCE & CONTAINMENT'. This isn't a rescue.",
+      "gameplayHint": "Reveals the full truth of WARD 0 and Field Trial 074 right before Shift 3."
+    }
+  ]
+}

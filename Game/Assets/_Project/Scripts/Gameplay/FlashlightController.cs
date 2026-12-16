@@ -21,7 +21,7 @@ namespace Ward0.Gameplay
 
         private void Update()
         {
-            if (PauseMenuOverlay.IsPaused) return;
+            if (PauseMenuOverlay.IsPaused || MainMenuOverlay.IsOpen || WakeUpIntroSequence.IsPlaying || NarrativeDocumentOverlay.IsOpen || EndingSequenceController.IsEndingActive) return;
             var kb = Keyboard.current; if (kb == null) return;
             if (kb.fKey.wasPressedThisFrame && _charge > 0f) { _on = !_on; ProceduralAudio.Play2D(ProceduralAudio.Beep(), 0.15f); }
             if (_on && _charge > 0f)

@@ -1,0 +1,105 @@
+{
+  "schemaVersion": "1.0",
+  "id": "mert_aslan",
+  "fullName": "Mert Aslan",
+  "role": "Blasting",
+  "pairId": "pair_02",
+  "partnerId": "ece_yilmaz",
+  "mineLocation": "Blasting Vein",
+  "relationshipType": "Personal_Hatred",
+  "relationshipBias": {
+    "warnBias": 0.15,
+    "defendBias": 0.0
+  },
+  "fixedFalsePositives": [
+    "XRay",
+    "Blood"
+  ],
+  "falsePositiveReason": "Blasting dust inhalation combined with carbon monoxide exposure.",
+  "mineNoteId": "note_07_mert_blast_order",
+  "mineNoteHook": "Blasting execution log showing Mert fired charges despite Ece's safety warning.",
+  "voiceDirection": "Early 30s male, casual, mildly cocky, colloquial street-edge cadence; turns hard and defensive when cornered.",
+  "dossier": {
+    "id": "W0-027",
+    "role": "BLASTING SPECIALIST",
+    "sector": "SEAM 4 — BLASTING VEIN",
+    "medFlag": "ELEVATED BLOOD CO / BLAST DUST INHALATION",
+    "note": "TWO SAFETY CITATIONS ON FILE. HIGH QUOTA OUTPUT."
+  },
+  "dialogueSlots": [
+    {
+      "slot": "Intro_Healthy",
+      "slotId": "intro_healthy",
+      "audioId": "mert_aslan_intro_healthy",
+      "audioPath": "Resources/NarrativeAudio/Dialogue/mert_aslan/Intro_Healthy.wav",
+      "text": "Relax, doc, I'm fine. Yeah, my chest is full of rock dust and my blood's half carbon monoxide—comes with setting charges all night. Doesn't mean I'm one of those things.",
+      "suggestedTestHint": "Steadily explains that heavy blast dust and CO fumes always skew his X-Ray and Blood readings."
+    },
+    {
+      "slot": "Intro_Infected",
+      "slotId": "intro_infected",
+      "audioId": "mert_aslan_intro_infected",
+      "audioPath": "Resources/NarrativeAudio/Dialogue/mert_aslan/Intro_Infected.wav",
+      "text": "Man, it's freezing in this booth... or maybe that's just me. Whatever. Run your check, grab your little reading, and stop looking at me like I'm gonna jump the glass.",
+      "suggestedTestHint": "Combative, sweating demeanor; tries to talk the player out of running Thermal or UV."
+    },
+    {
+      "slot": "Forward_Defend",
+      "slotId": "forward_defend",
+      "audioId": "mert_aslan_forward_defend",
+      "audioPath": "Resources/NarrativeAudio/Dialogue/mert_aslan/Forward_Defend.wav",
+      "text": "Look, Ece hates my guts right now, fair enough—but she broke a sample vial all over her sleeve down in Seam Four. If her suit lights up under UV, that's just rock juice.",
+      "suggestedTestHint": "Grudgingly mentions Ece spilled sample acid on her skin (UV trap) and says to check her X-Ray or Thermal cleanly."
+    },
+    {
+      "slot": "Forward_Warn",
+      "slotId": "forward_warn",
+      "audioId": "mert_aslan_forward_warn",
+      "audioPath": "Resources/NarrativeAudio/Dialogue/mert_aslan/Forward_Warn.wav",
+      "text": "Watch out for Ece. She stood right by the cracked vent taking readings without flinching. Didn't cough once, just stared at the rock wall like she wasn't even breathing.",
+      "suggestedTestHint": "Venomously claims Ece's skin marks are not from reagents and pushes the player to pair UV with Thermal or X-Ray."
+    },
+    {
+      "slot": "Backward_PartnerCleared",
+      "slotId": "backward_partner_cleared",
+      "audioId": "mert_aslan_backward_partner_cleared",
+      "audioPath": "Resources/NarrativeAudio/Dialogue/mert_aslan/Backward_PartnerCleared.wav",
+      "text": "Ece already passed? Bet she told you I blew the tunnel on purpose, huh? Classic. Go ahead, run the scan.",
+      "suggestedTestHint": "Bitter scoff upon learning Ece Yilmaz was cleared."
+    },
+    {
+      "slot": "Backward_PartnerIncinerated",
+      "slotId": "backward_partner_incinerated",
+      "audioId": "mert_aslan_backward_partner_incinerated",
+      "audioPath": "Resources/NarrativeAudio/Dialogue/mert_aslan/Backward_PartnerIncinerated.wav",
+      "text": "Hold up... Ece was right ahead of me. Where's Ece? ...Oh, man. Oh, shit—you roasted her, didn't you?!",
+      "suggestedTestHint": "Jarred, defensive reaction upon learning Ece Yilmaz was incinerated."
+    },
+    {
+      "slot": "Test_Reaction",
+      "slotId": "test_reaction",
+      "audioId": "mert_aslan_test_reaction",
+      "audioPath": "Resources/NarrativeAudio/Dialogue/mert_aslan/Test_Reaction.wav",
+      "text": "Hey, cold hands, doc—give a guy a heads-up before you poke around.",
+      "suggestedTestHint": "Short gruff reaction when Thermal or UV scanner is pointed at him."
+    },
+    {
+      "slot": "Burn_Protest",
+      "slotId": "burn_protest",
+      "audioId": "mert_aslan_burn_protest",
+      "audioPath": "Resources/NarrativeAudio/Dialogue/mert_aslan/Burn_Protest.wav",
+      "text": "Whoa—HEY! That's the red handle! It's just blasting fumes, man! STOP!",
+      "actingDirection": "Sudden shock and frantic denial as the warning beeps escalate.",
+      "suggestedTestHint": "Pre-ignition 2.5s countdown plea before flames trigger."
+    },
+    {
+      "slot": "Burn_Scream",
+      "slotId": "burn_scream",
+      "audioId": "mert_aslan_burn_scream",
+      "audioPath": "Resources/NarrativeAudio/Dialogue/mert_aslan/Burn_Scream.wav",
+      "text": "LET ME OUT—AAARGH!",
+      "actingDirection": "Raw, desperate scream as ignition hits.",
+      "suggestedTestHint": "Ignition scream triggered at t=2.50s when incinerator flames fire."
+    }
+  ]
+}

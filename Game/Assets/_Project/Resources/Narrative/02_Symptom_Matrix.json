@@ -1,0 +1,195 @@
+{
+  "schemaVersion": "1.0",
+  "devices": [
+    {
+      "id": "XRay",
+      "displayName": "Chest X-Ray",
+      "domain": "Pulmonary & structural tissue imaging"
+    },
+    {
+      "id": "Thermal",
+      "displayName": "Thermal Scanner",
+      "domain": "Core and peripheral temperature anomaly"
+    },
+    {
+      "id": "UV",
+      "displayName": "UV Lamp",
+      "domain": "Dermal lesions, chemical residue, and subcutaneous reaction"
+    },
+    {
+      "id": "ECG",
+      "displayName": "ECG Monitor",
+      "domain": "Cardiac rhythm and autonomic nervous stress"
+    },
+    {
+      "id": "Blood",
+      "displayName": "Blood Analyzer",
+      "domain": "Hematologic markers, toxins, and gas binding"
+    }
+  ],
+  "evaluationRules": {
+    "healthyFormula": "positiveDevices = character.fixedFalsePositives",
+    "infectedFormula": "positiveDevices = union(character.fixedFalsePositives, assignedSyndrome.positiveDevices)",
+    "deterministicGuarantee": true,
+    "notes": "No healthy miner's fixedFalsePositives satisfies any syndrome's definitiveRuleDevices."
+  },
+  "syndromes": [
+    {
+      "id": "Syndrome_ThermalCollapse",
+      "typeIndex": 1,
+      "displayName": "Thermal Collapse",
+      "positiveDevices": [
+        "Thermal",
+        "UV",
+        "ECG"
+      ],
+      "definitiveRuleDevices": [
+        "Thermal",
+        "UV"
+      ],
+      "definitiveRuleDescription": "If Thermal and UV are both positive, the subject is 100% INFECTED.",
+      "introducedInShift": 1,
+      "radioRuleId": "radio_s1_rule_thermal_uv"
+    },
+    {
+      "id": "Syndrome_RespNeuro",
+      "typeIndex": 2,
+      "displayName": "Respiratory / Neurological",
+      "positiveDevices": [
+        "XRay",
+        "UV",
+        "ECG"
+      ],
+      "definitiveRuleDevices": [
+        "XRay",
+        "UV"
+      ],
+      "definitiveRuleDescription": "If XRay and UV are both positive, the subject is 100% INFECTED.",
+      "introducedInShift": 2,
+      "radioRuleId": "radio_s2_rule_resp_neuro"
+    },
+    {
+      "id": "Syndrome_Hematologic",
+      "typeIndex": 3,
+      "displayName": "Hematologic Collapse",
+      "positiveDevices": [
+        "XRay",
+        "Blood",
+        "Thermal"
+      ],
+      "definitiveRuleDevices": [
+        "XRay",
+        "Blood",
+        "Thermal"
+      ],
+      "definitiveRuleDescription": "If XRay, Blood, and Thermal are all positive, the subject is 100% INFECTED. XRay + Blood alone is inconclusive because healthy Mert Aslan presents both.",
+      "introducedInShift": 3,
+      "radioRuleId": "radio_s3_rule_hematologic_and_power"
+    }
+  ],
+  "fixedFalsePositiveTraps": [
+    {
+      "characterId": "rauf_demir",
+      "fullName": "Rauf Demir",
+      "pairId": "pair_01",
+      "fixedFalsePositives": [
+        "XRay"
+      ],
+      "trapCount": 1,
+      "reason": "Chronic silicosis from long-term mine dust exposure."
+    },
+    {
+      "characterId": "leyla_karaca",
+      "fullName": "Leyla Karaca",
+      "pairId": "pair_01",
+      "fixedFalsePositives": [
+        "ECG"
+      ],
+      "trapCount": 1,
+      "reason": "Stimulant usage and severe sleep deprivation."
+    },
+    {
+      "characterId": "ece_yilmaz",
+      "fullName": "Ece Yilmaz",
+      "pairId": "pair_02",
+      "fixedFalsePositives": [
+        "UV"
+      ],
+      "trapCount": 1,
+      "reason": "Dermal irritation caused by geological sample chemicals."
+    },
+    {
+      "characterId": "mert_aslan",
+      "fullName": "Mert Aslan",
+      "pairId": "pair_02",
+      "fixedFalsePositives": [
+        "XRay",
+        "Blood"
+      ],
+      "trapCount": 2,
+      "reason": "Blasting dust inhalation combined with carbon monoxide exposure."
+    },
+    {
+      "characterId": "hakan_sonmez",
+      "fullName": "Hakan Sonmez",
+      "pairId": "pair_03",
+      "fixedFalsePositives": [
+        "Thermal"
+      ],
+      "trapCount": 1,
+      "reason": "Cold elevator shaft drafts causing reduced surface body temperature."
+    },
+    {
+      "characterId": "nisan_korkmaz",
+      "fullName": "Nisan Korkmaz",
+      "pairId": "pair_03",
+      "fixedFalsePositives": [
+        "ECG",
+        "UV"
+      ],
+      "trapCount": 2,
+      "reason": "Breaker panel electrical shock causing cardiac palpitations and mild arc-flash burns."
+    },
+    {
+      "characterId": "samuel_okoye",
+      "fullName": "Samuel Okoye",
+      "pairId": "pair_04",
+      "fixedFalsePositives": [
+        "Thermal"
+      ],
+      "trapCount": 1,
+      "reason": "Extended immersion in freezing pump water causing mild hypothermia onset."
+    },
+    {
+      "characterId": "mei_chen",
+      "fullName": "Mei Chen",
+      "pairId": "pair_04",
+      "fixedFalsePositives": [
+        "UV"
+      ],
+      "trapCount": 1,
+      "reason": "Rail grease, rust residue, and fine wire abrasions on skin."
+    },
+    {
+      "characterId": "ibrahim_kaya",
+      "fullName": "Ibrahim Kaya",
+      "pairId": "pair_05",
+      "fixedFalsePositives": [
+        "Blood",
+        "UV"
+      ],
+      "trapCount": 2,
+      "reason": "Contact with leaking industrial coolant and solvent."
+    },
+    {
+      "characterId": "amina_diallo",
+      "fullName": "Amina Diallo",
+      "pairId": "pair_05",
+      "fixedFalsePositives": [
+        "ECG"
+      ],
+      "trapCount": 1,
+      "reason": "Severe claustrophobia and acute panic attacks."
+    }
+  ]
+}

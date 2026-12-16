@@ -18,5 +18,12 @@ namespace Ward0.Gameplay
             Blocked = true;
             if (gate != null) gate.SetActive(true);
         }
+
+        public void Unblock()
+        {
+            if (!Blocked) return;
+            Blocked = false;
+            if (gate != null) gate.SetActive(false);
+        }
     }
 }

@@ -1,0 +1,104 @@
+{
+  "schemaVersion": "1.0",
+  "id": "amina_diallo",
+  "fullName": "Amina Diallo",
+  "role": "Headcount",
+  "pairId": "pair_05",
+  "partnerId": "ibrahim_kaya",
+  "mineLocation": "Materials Depot & Headcount Post",
+  "relationshipType": "Shared_Paranoia",
+  "relationshipBias": {
+    "warnBias": 0.0,
+    "defendBias": 0.1
+  },
+  "fixedFalsePositives": [
+    "ECG"
+  ],
+  "falsePositiveReason": "Severe claustrophobia and acute panic attacks.",
+  "mineNoteId": "note_10_amina_roster",
+  "mineNoteHook": "Hand-annotated shift headcount roster warning that 3 names were erased from the official list.",
+  "voiceDirection": "Early 30s female, orderly, articulate, fixated on numbers and names; voice trembles and slips into rhythmic counting as stress spikes.",
+  "dossier": {
+    "id": "W0-058",
+    "role": "SHIFT HEADCOUNT CLERK",
+    "sector": "MATERIALS DEPOT / CHECK-IN",
+    "medFlag": "ACUTE CLAUSTROPHOBIA / PANIC TACHYCARDIA",
+    "note": "REPORTED 3 DELETED NAMES FROM SHIFT ROSTER."
+  },
+  "dialogueSlots": [
+    {
+      "slot": "Intro_Healthy",
+      "slotId": "intro_healthy",
+      "audioId": "amina_diallo_intro_healthy",
+      "audioPath": "Resources/NarrativeAudio/Dialogue/amina_diallo/Intro_Healthy.wav",
+      "text": "Ten went down on shift seven. Ten. Now three names are scrubbed from the manifest, and I'm locked in a glass box—so yes, my heart rate is spiking. Check anything except the ECG.",
+      "suggestedTestHint": "Breathily admits she suffers acute claustrophobic panic in lockdown, explaining her elevated ECG."
+    },
+    {
+      "slot": "Intro_Infected",
+      "slotId": "intro_infected",
+      "audioId": "amina_diallo_intro_infected",
+      "audioPath": "Resources/NarrativeAudio/Dialogue/amina_diallo/Intro_Infected.wav",
+      "text": "One, two, three... no, wait, I already counted the lower spur. Why is the glass humming? Please—just log my number and open the bulkhead. I can't stay in here.",
+      "suggestedTestHint": "Hypervigilant, frantic speech about erased names; avoids answering Thermal or UV scan prompts."
+    },
+    {
+      "slot": "Forward_Defend",
+      "slotId": "forward_defend",
+      "audioId": "amina_diallo_forward_defend",
+      "audioPath": "Resources/NarrativeAudio/Dialogue/amina_diallo/Forward_Defend.wav",
+      "text": "If Ibrahim comes next, don't jump at his blood panel or UV. He pulled broken filter crates out of a spilled coolant tank to prove they were sabotaged. Check his lungs and temp—he's clean.",
+      "suggestedTestHint": "Defends Ibrahim's leaking solvent spill (Blood + UV trap) and begs the player to check his Thermal or X-Ray."
+    },
+    {
+      "slot": "Forward_Warn",
+      "slotId": "forward_warn",
+      "audioId": "amina_diallo_forward_warn",
+      "audioPath": "Resources/NarrativeAudio/Dialogue/amina_diallo/Forward_Warn.wav",
+      "text": "Ibrahim isn't thinking straight. He breathed straight from a ruptured depot line, and when I checked him off the list, his chest sounded wet and his hands were freezing. Test his lungs and temp.",
+      "suggestedTestHint": "Frightened warning that Ibrahim handled defective filters too long; urges checking his Thermal and X-Ray."
+    },
+    {
+      "slot": "Backward_PartnerCleared",
+      "slotId": "backward_partner_cleared",
+      "audioId": "amina_diallo_backward_partner_cleared",
+      "audioPath": "Resources/NarrativeAudio/Dialogue/amina_diallo/Backward_PartnerCleared.wav",
+      "text": "Ibrahim cleared—good, that's one witness still breathing. Keep my tally accurate, technician.",
+      "suggestedTestHint": "Anxious relief upon learning Ibrahim Kaya was cleared."
+    },
+    {
+      "slot": "Backward_PartnerIncinerated",
+      "slotId": "backward_partner_incinerated",
+      "audioId": "amina_diallo_backward_partner_incinerated",
+      "audioPath": "Resources/NarrativeAudio/Dialogue/amina_diallo/Backward_PartnerIncinerated.wav",
+      "text": "Ibrahim's dead? ...Nine. Now eight. You're helping them empty the roster, aren't you?",
+      "suggestedTestHint": "Terrified, spiraling reaction upon learning Ibrahim Kaya was incinerated."
+    },
+    {
+      "slot": "Test_Reaction",
+      "slotId": "test_reaction",
+      "audioId": "amina_diallo_test_reaction",
+      "audioPath": "Resources/NarrativeAudio/Dialogue/amina_diallo/Test_Reaction.wav",
+      "text": "Please hurry—the air in this cell feels thin.",
+      "suggestedTestHint": "Short panicked breath or plea for space when Thermal scanner or UV lamp comes close."
+    },
+    {
+      "slot": "Burn_Protest",
+      "slotId": "burn_protest",
+      "audioId": "amina_diallo_burn_protest",
+      "audioPath": "Resources/NarrativeAudio/Dialogue/amina_diallo/Burn_Protest.wav",
+      "text": "No—it's just panic! Count the roster! Three names are missing—STOP!",
+      "actingDirection": "Rapid, hyperventilating plea accelerating with the warning beeps.",
+      "suggestedTestHint": "Pre-ignition 2.5s countdown plea before flames trigger."
+    },
+    {
+      "slot": "Burn_Scream",
+      "slotId": "burn_scream",
+      "audioId": "amina_diallo_burn_scream",
+      "audioPath": "Resources/NarrativeAudio/Dialogue/amina_diallo/Burn_Scream.wav",
+      "text": "PLEASE—AAAHH!",
+      "actingDirection": "Terrified scream as the flames ignite.",
+      "suggestedTestHint": "Ignition scream triggered at t=2.50s when incinerator flames fire."
+    }
+  ]
+}

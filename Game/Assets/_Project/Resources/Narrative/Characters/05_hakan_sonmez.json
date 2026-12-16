@@ -1,0 +1,104 @@
+{
+  "schemaVersion": "1.0",
+  "id": "hakan_sonmez",
+  "fullName": "Hakan Sonmez",
+  "role": "Elevators",
+  "pairId": "pair_03",
+  "partnerId": "nisan_korkmaz",
+  "mineLocation": "Breaker Hall & Elevator Shaft",
+  "relationshipType": "Close_Allies",
+  "relationshipBias": {
+    "warnBias": 0.0,
+    "defendBias": 0.15
+  },
+  "fixedFalsePositives": [
+    "Thermal"
+  ],
+  "falsePositiveReason": "Cold elevator shaft drafts causing reduced surface body temperature.",
+  "mineNoteId": "note_03_hakan_nisan_locker",
+  "mineNoteHook": "Note of banter and mutual cover-up left inside the Breaker Hall fuse cabinet.",
+  "voiceDirection": "Late 40s male, warm yet tired mid-register voice with dry humor; under stress the joking tone vanishes completely into protective seriousness.",
+  "dossier": {
+    "id": "W0-031",
+    "role": "ELEVATOR TECHNICIAN (11 YRS)",
+    "sector": "BREAKER HALL / MAIN LIFT",
+    "medFlag": "CHRONIC COLD EXPOSURE (OPEN SHAFT DRAFT)",
+    "note": "RECOMMENDED N. KORKMAZ FOR HIRE."
+  },
+  "dialogueSlots": [
+    {
+      "slot": "Intro_Healthy",
+      "slotId": "intro_healthy",
+      "audioId": "hakan_sonmez_intro_healthy",
+      "audioPath": "Resources/NarrativeAudio/Dialogue/hakan_sonmez/Intro_Healthy.wav",
+      "text": "Look, kid, the lift shaft runs like a meat locker—thirty knots of cold air straight down my collar. So yeah, my skin's gonna read cold. Still got a pulse, though, last I checked.",
+      "suggestedTestHint": "Calmly remarks that standing in the elevator shaft draft always drops his Thermal scan."
+    },
+    {
+      "slot": "Intro_Infected",
+      "slotId": "intro_infected",
+      "audioId": "hakan_sonmez_intro_infected",
+      "audioPath": "Resources/NarrativeAudio/Dialogue/hakan_sonmez/Intro_Infected.wav",
+      "text": "Wire's holding, brakes are holding—only thing slipping is your schedule. No jokes today, alright? Run the glass, hit the green switch, let me sit down.",
+      "suggestedTestHint": "Restless, stammering delivery; repeats shaft-cold excuses too quickly to avoid UV checks."
+    },
+    {
+      "slot": "Forward_Defend",
+      "slotId": "forward_defend",
+      "audioId": "hakan_sonmez_forward_defend",
+      "audioPath": "Resources/NarrativeAudio/Dialogue/hakan_sonmez/Forward_Defend.wav",
+      "text": "If Nisan comes up after me, cut her some slack. She took a nasty breaker arc off Panel Four—burned her forearm and rattled her ticker. Her heart and skin are gonna look messy, doesn't mean the seam got her.",
+      "suggestedTestHint": "Protects Nisan by explaining her breaker shock (ECG + UV) and urges the player to check Thermal or X-Ray before judging."
+    },
+    {
+      "slot": "Forward_Warn",
+      "slotId": "forward_warn",
+      "audioId": "hakan_sonmez_forward_warn",
+      "audioPath": "Resources/NarrativeAudio/Dialogue/hakan_sonmez/Forward_Warn.wav",
+      "text": "I hate saying this, kid, really do—but Nisan wasn't herself at the breaker box. Wasn't even breathing hard, just staring at the ceiling coughing gray dust, and her fingers were ice. Check her lungs or temp.",
+      "suggestedTestHint": "Worriedly warns that Nisan looked wrong after the panel fault and tells the player to test her Thermal or X-Ray."
+    },
+    {
+      "slot": "Backward_PartnerCleared",
+      "slotId": "backward_partner_cleared",
+      "audioId": "hakan_sonmez_backward_partner_cleared",
+      "audioPath": "Resources/NarrativeAudio/Dialogue/hakan_sonmez/Backward_PartnerCleared.wav",
+      "text": "Nisan got through okay? Good. Kid's smarter than half the engineers upstairs—just needed someone to keep an eye on her.",
+      "suggestedTestHint": "Visible relief upon hearing Nisan Korkmaz was cleared."
+    },
+    {
+      "slot": "Backward_PartnerIncinerated",
+      "slotId": "backward_partner_incinerated",
+      "audioId": "hakan_sonmez_backward_partner_incinerated",
+      "audioPath": "Resources/NarrativeAudio/Dialogue/hakan_sonmez/Backward_PartnerIncinerated.wav",
+      "text": "Hold on... that grate's still glowing. Tell me that wasn't Nisan. ...Kid, she's twenty-four. She just got shocked by a breaker panel.",
+      "suggestedTestHint": "Devastated, furious outburst upon hearing Nisan Korkmaz was incinerated."
+    },
+    {
+      "slot": "Test_Reaction",
+      "slotId": "test_reaction",
+      "audioId": "hakan_sonmez_test_reaction",
+      "audioPath": "Resources/NarrativeAudio/Dialogue/hakan_sonmez/Test_Reaction.wav",
+      "text": "Alright, alright, don't cook me with that thing—I'm standing still.",
+      "suggestedTestHint": "Short shivering or muttered comment when Thermal or UV device is used on him."
+    },
+    {
+      "slot": "Burn_Protest",
+      "slotId": "burn_protest",
+      "audioId": "hakan_sonmez_burn_protest",
+      "audioPath": "Resources/NarrativeAudio/Dialogue/hakan_sonmez/Burn_Protest.wav",
+      "text": "Hey—wait a minute! Kid, it's just the draft! Check my skin—NO! DON'T PULL—",
+      "actingDirection": "Loses his calm fatherly tone, shouting in stunned disbelief.",
+      "suggestedTestHint": "Pre-ignition 2.5s countdown plea before flames trigger."
+    },
+    {
+      "slot": "Burn_Scream",
+      "slotId": "burn_scream",
+      "audioId": "hakan_sonmez_burn_scream",
+      "audioPath": "Resources/NarrativeAudio/Dialogue/hakan_sonmez/Burn_Scream.wav",
+      "text": "STOP THE VENT—AAARGH!",
+      "actingDirection": "Agonized ignition scream cut short by the incinerator roar.",
+      "suggestedTestHint": "Ignition scream triggered at t=2.50s when incinerator flames fire."
+    }
+  ]
+}

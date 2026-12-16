@@ -1,0 +1,104 @@
+{
+  "schemaVersion": "1.0",
+  "id": "ece_yilmaz",
+  "fullName": "Ece Yilmaz",
+  "role": "Geology",
+  "pairId": "pair_02",
+  "partnerId": "mert_aslan",
+  "mineLocation": "Blasting Vein",
+  "relationshipType": "Personal_Hatred",
+  "relationshipBias": {
+    "warnBias": 0.15,
+    "defendBias": 0.0
+  },
+  "fixedFalsePositives": [
+    "UV"
+  ],
+  "falsePositiveReason": "Dermal irritation caused by geological sample chemicals.",
+  "mineNoteId": "note_02_ece_letter",
+  "mineNoteHook": "Angry note pinned on the geology board revealing Ece's personal betrayal by Mert.",
+  "voiceDirection": "Late 20s female, sharp, impatient, faintly sarcastic; anger sits right on the edge of her voice.",
+  "dossier": {
+    "id": "W0-022",
+    "role": "SENIOR GEOLOGIST",
+    "sector": "SEAM 4 — BLASTING VEIN",
+    "medFlag": "MINOR REAGENT DERMATITIS (HANDS / COVERALL)",
+    "note": "DRILLING HALT REQUEST DENIED BY OPS."
+  },
+  "dialogueSlots": [
+    {
+      "slot": "Intro_Healthy",
+      "slotId": "intro_healthy",
+      "audioId": "ece_yilmaz_intro_healthy",
+      "audioPath": "Resources/NarrativeAudio/Dialogue/ece_yilmaz/Intro_Healthy.wav",
+      "text": "Yeah, I'm covered in tracer dye—core tube snapped when the genius in blasting blew Seam Four. It glows under UV, okay? Doesn't mean I'm rotting.",
+      "suggestedTestHint": "Calmly explains that reagent splash from core samples will light up the UV lamp."
+    },
+    {
+      "slot": "Intro_Infected",
+      "slotId": "intro_infected",
+      "audioId": "ece_yilmaz_intro_infected",
+      "audioPath": "Resources/NarrativeAudio/Dialogue/ece_yilmaz/Intro_Infected.wav",
+      "text": "Look, I told management that pocket was pressurized, nobody listened, and now I'm standing here like lab meat. Just point your little toys and let me out.",
+      "suggestedTestHint": "Agitated, evasive tone; blames facility air quality when pressed for secondary scans."
+    },
+    {
+      "slot": "Forward_Defend",
+      "slotId": "forward_defend",
+      "audioId": "ece_yilmaz_forward_defend",
+      "audioPath": "Resources/NarrativeAudio/Dialogue/ece_yilmaz/Forward_Defend.wav",
+      "text": "If Mert walks in here, trust me, I'd love to see him sweat—but he was right behind the charge. His lungs and blood always read filthy with blasting fumes. Check his temp before you get trigger-happy.",
+      "suggestedTestHint": "Bitterly admits Mert's blasting dust and CO will trip X-Ray and Blood, telling the player to verify Thermal before deciding."
+    },
+    {
+      "slot": "Forward_Warn",
+      "slotId": "forward_warn",
+      "audioId": "ece_yilmaz_forward_warn",
+      "audioPath": "Resources/NarrativeAudio/Dialogue/ece_yilmaz/Forward_Warn.wav",
+      "text": "Mert blew straight into the yellow seam and didn't even grab his mask. Last I saw him, he was freezing cold and clawing at his own neck. Don't buy his act.",
+      "suggestedTestHint": "Hostile warning urging the player to run Thermal and UV on Mert rather than buying his blasting-dust excuse."
+    },
+    {
+      "slot": "Backward_PartnerCleared",
+      "slotId": "backward_partner_cleared",
+      "audioId": "ece_yilmaz_backward_partner_cleared",
+      "audioPath": "Resources/NarrativeAudio/Dialogue/ece_yilmaz/Backward_PartnerCleared.wav",
+      "text": "Of course Mert walked right out. Always lands on his feet, doesn't he? Just get me through before I have to share an elevator with him.",
+      "suggestedTestHint": "Resentful reaction to hearing Mert Aslan was cleared."
+    },
+    {
+      "slot": "Backward_PartnerIncinerated",
+      "slotId": "backward_partner_incinerated",
+      "audioId": "ece_yilmaz_backward_partner_incinerated",
+      "audioPath": "Resources/NarrativeAudio/Dialogue/ece_yilmaz/Backward_PartnerIncinerated.wav",
+      "text": "Wait... is that ash on the grate? You actually pulled it on Mert? ...Jesus. I hated the guy, I didn't—look, just scan me.",
+      "suggestedTestHint": "Cold, shaken silence-breaking reaction to hearing Mert Aslan was incinerated."
+    },
+    {
+      "slot": "Test_Reaction",
+      "slotId": "test_reaction",
+      "audioId": "ece_yilmaz_test_reaction",
+      "audioPath": "Resources/NarrativeAudio/Dialogue/ece_yilmaz/Test_Reaction.wav",
+      "text": "Whoa, easy—you're practically shoving that thing into my face.",
+      "suggestedTestHint": "Short flinch or sharp comment when UV lamp or Thermal scanner passes over her."
+    },
+    {
+      "slot": "Burn_Protest",
+      "slotId": "burn_protest",
+      "audioId": "ece_yilmaz_burn_protest",
+      "audioPath": "Resources/NarrativeAudio/Dialogue/ece_yilmaz/Burn_Protest.wav",
+      "text": "No—NO, it's tracer dye! I TOLD YOU! Open the hatch!",
+      "actingDirection": "Furious, panicked realization hammering against the lockdown.",
+      "suggestedTestHint": "Pre-ignition 2.5s countdown plea before flames trigger."
+    },
+    {
+      "slot": "Burn_Scream",
+      "slotId": "burn_scream",
+      "audioId": "ece_yilmaz_burn_scream",
+      "audioPath": "Resources/NarrativeAudio/Dialogue/ece_yilmaz/Burn_Scream.wav",
+      "text": "PLEASE—AAAHH!",
+      "actingDirection": "Muffled terror erupting as the flames ignite.",
+      "suggestedTestHint": "Ignition scream triggered at t=2.50s when incinerator flames fire."
+    }
+  ]
+}

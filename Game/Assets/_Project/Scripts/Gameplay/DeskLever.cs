@@ -11,7 +11,8 @@ namespace Ward0.Gameplay
         {
             var sm = ShiftManager.Instance; if (sm == null) return;
             if (!sm.CanSubmitVerdict) { sm.ExplainNoVerdict(); return; }
-            controller.PullLever(() => sm.SubmitVerdict(true));
+            sm.ReserveVerdictLock();
+            controller.PullLever(() => sm.SubmitVerdict(true, true));
         }
     }
 }

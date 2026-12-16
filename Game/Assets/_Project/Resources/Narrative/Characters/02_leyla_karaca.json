@@ -1,0 +1,104 @@
+{
+  "schemaVersion": "1.0",
+  "id": "leyla_karaca",
+  "fullName": "Leyla Karaca",
+  "role": "Medical / Security",
+  "pairId": "pair_01",
+  "partnerId": "rauf_demir",
+  "mineLocation": "Shaft Head (Control Corridor)",
+  "relationshipType": "Hostile_Distrust",
+  "relationshipBias": {
+    "warnBias": 0.15,
+    "defendBias": 0.0
+  },
+  "fixedFalsePositives": [
+    "ECG"
+  ],
+  "falsePositiveReason": "Stimulant usage and severe sleep deprivation.",
+  "mineNoteId": "note_06_leyla_audit",
+  "mineNoteHook": "Whistleblower margin note written by Leyla Karaca on the concealed gas leak report.",
+  "voiceDirection": "Late 30s female, cold, crisp clinical diction; speeds up under panic while clinging to procedural terminology.",
+  "dossier": {
+    "id": "W0-014",
+    "role": "MEDICAL & COMPLIANCE",
+    "sector": "SHAFT HEAD / CONTROL CORRIDOR",
+    "medFlag": "ELEVATED RESTING HR (STIMULANT USE LOGGED)",
+    "note": "FILED RED-SEAL GAS AUDIT 72 HRS AGO."
+  },
+  "dialogueSlots": [
+    {
+      "slot": "Intro_Healthy",
+      "slotId": "intro_healthy",
+      "audioId": "leyla_karaca_intro_healthy",
+      "audioPath": "Resources/NarrativeAudio/Dialogue/leyla_karaca/Intro_Healthy.wav",
+      "text": "Karaca, Medical Compliance. Log my arrival time. I've been awake thirty-six hours on amp-tabs, so expect a high heart rate—nothing else should flag.",
+      "suggestedTestHint": "Matter-of-factly discloses stimulant tablets and double-shift fatigue explaining her ECG reading."
+    },
+    {
+      "slot": "Intro_Infected",
+      "slotId": "intro_infected",
+      "audioId": "leyla_karaca_intro_infected",
+      "audioPath": "Resources/NarrativeAudio/Dialogue/leyla_karaca/Intro_Infected.wav",
+      "text": "Skip the small talk and run the baseline. You're already behind protocol. If this booth's ventilation failed, we're both contaminated—just clear the latch.",
+      "suggestedTestHint": "Clipped, paranoid medical-security demeanor; deflects questions about temperature or skin lesions."
+    },
+    {
+      "slot": "Forward_Defend",
+      "slotId": "forward_defend",
+      "audioId": "leyla_karaca_forward_defend",
+      "audioPath": "Resources/NarrativeAudio/Dialogue/leyla_karaca/Forward_Defend.wav",
+      "text": "Demir's lungs are going to light up your X-Ray—they've looked like chalk since twenty-twenty-four. I'm no fan of his, but don't burn a man over old scar tissue without checking his skin.",
+      "suggestedTestHint": "Reluctantly notes Rauf's X-Ray always flags silicosis; advises checking his UV or Thermal before jumping to conclusions."
+    },
+    {
+      "slot": "Forward_Warn",
+      "slotId": "forward_warn",
+      "audioId": "leyla_karaca_forward_warn",
+      "audioPath": "Resources/NarrativeAudio/Dialogue/leyla_karaca/Forward_Warn.wav",
+      "text": "Don't let Demir bully you through the glass. He was coughing dry at the elevator, and when I checked his wrist, there wasn't any warmth in it. Run thermal first.",
+      "suggestedTestHint": "Accuses Rauf of covering up the first leak and urges the player to run UV and Blood or Thermal alongside his X-Ray."
+    },
+    {
+      "slot": "Backward_PartnerCleared",
+      "slotId": "backward_partner_cleared",
+      "audioId": "leyla_karaca_backward_partner_cleared",
+      "audioPath": "Resources/NarrativeAudio/Dialogue/leyla_karaca/Backward_PartnerCleared.wav",
+      "text": "You cleared Demir? Interesting. Tell Dispatch I'll need a secure line the second I'm out of this cell.",
+      "suggestedTestHint": "Sharp disbelief upon learning Rauf Demir was cleared."
+    },
+    {
+      "slot": "Backward_PartnerIncinerated",
+      "slotId": "backward_partner_incinerated",
+      "audioId": "leyla_karaca_backward_partner_incinerated",
+      "audioPath": "Resources/NarrativeAudio/Dialogue/leyla_karaca/Backward_PartnerIncinerated.wav",
+      "text": "The chute's still hot. That was Demir, wasn't it? ...Log the telemetry properly. I don't want that pinned on my audit.",
+      "suggestedTestHint": "Tense, sobering reaction upon learning Rauf Demir was incinerated."
+    },
+    {
+      "slot": "Test_Reaction",
+      "slotId": "test_reaction",
+      "audioId": "leyla_karaca_test_reaction",
+      "audioPath": "Resources/NarrativeAudio/Dialogue/leyla_karaca/Test_Reaction.wav",
+      "text": "Keep the emitter steady. You're skewing the baseline if you rush it.",
+      "suggestedTestHint": "Short professional-turned-tense remark when Thermal or UV hardware is aimed at her."
+    },
+    {
+      "slot": "Burn_Protest",
+      "slotId": "burn_protest",
+      "audioId": "leyla_karaca_burn_protest",
+      "audioPath": "Resources/NarrativeAudio/Dialogue/leyla_karaca/Burn_Protest.wav",
+      "text": "Wait—you misread the panel! Check my compliance ID! Technician—STOP!",
+      "actingDirection": "Initial shock clinging to protocol before panic breaks through.",
+      "suggestedTestHint": "Pre-ignition 2.5s countdown plea before flames trigger."
+    },
+    {
+      "slot": "Burn_Scream",
+      "slotId": "burn_scream",
+      "audioId": "leyla_karaca_burn_scream",
+      "audioPath": "Resources/NarrativeAudio/Dialogue/leyla_karaca/Burn_Scream.wav",
+      "text": "DON'T—AHHH!",
+      "actingDirection": "Complete breakdown of composure into a sharp ignition scream.",
+      "suggestedTestHint": "Ignition scream triggered at t=2.50s when incinerator flames fire."
+    }
+  ]
+}

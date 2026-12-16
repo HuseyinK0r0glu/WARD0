@@ -74,7 +74,9 @@ namespace Ward0.Gameplay
         private void Update()
         {
             var kb = Keyboard.current;
-            if (AllowToggleKey && !PauseMenuOverlay.IsPaused && kb != null && kb.hKey.wasPressedThisFrame)
+            if (AllowToggleKey && !PauseMenuOverlay.IsPaused && !MainMenuOverlay.IsOpen && !WakeUpIntroSequence.IsPlaying
+                && !NarrativeDocumentOverlay.IsOpen && !EndingSequenceController.IsEndingActive
+                && kb != null && kb.hKey.wasPressedThisFrame)
             {
                 HintsEnabled = !HintsEnabled; ChosenByUser = true; _key = -1;
                 if (ShiftManager.Instance != null) ShiftManager.Instance.Say(HintsEnabled ? GameText.HintsOn : GameText.HintsOff, 2.5f);

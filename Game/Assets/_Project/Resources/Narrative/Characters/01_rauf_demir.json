@@ -1,0 +1,104 @@
+{
+  "schemaVersion": "1.0",
+  "id": "rauf_demir",
+  "fullName": "Rauf Demir",
+  "role": "Foreman",
+  "pairId": "pair_01",
+  "partnerId": "leyla_karaca",
+  "mineLocation": "Shaft Head",
+  "relationshipType": "Hostile_Distrust",
+  "relationshipBias": {
+    "warnBias": 0.15,
+    "defendBias": 0.0
+  },
+  "fixedFalsePositives": [
+    "XRay"
+  ],
+  "falsePositiveReason": "Chronic silicosis from long-term mine dust exposure.",
+  "mineNoteId": "note_01_rauf_report",
+  "mineNoteHook": "Initial gas leak report signed and concealed by Rauf Demir at Shaft Head.",
+  "voiceDirection": "50s male, raspy yet sturdy baritone, short clipped breaths, near-commanding foreman cadence.",
+  "dossier": {
+    "id": "W0-011",
+    "role": "SHIFT FOREMAN (19 YRS)",
+    "sector": "MAIN SHAFT HEAD",
+    "medFlag": "CHRONIC STAGE-2 SILICOSIS (2024 X-RAY)",
+    "note": "REFUSED SURFACE TRANSFER TWICE."
+  },
+  "dialogueSlots": [
+    {
+      "slot": "Intro_Healthy",
+      "slotId": "intro_healthy",
+      "audioId": "rauf_demir_intro_healthy",
+      "audioPath": "Resources/NarrativeAudio/Dialogue/rauf_demir/Intro_Healthy.wav",
+      "text": "Twenty years on this seam and I'm still waiting in glass boxes. Run your screens, kid. Yeah, my chest sounds like wet gravel—that's coal dust, not whatever's down there.",
+      "suggestedTestHint": "Calmly attributes any chest X-Ray shadowing to years of silicosis dust."
+    },
+    {
+      "slot": "Intro_Infected",
+      "slotId": "intro_infected",
+      "audioId": "rauf_demir_intro_infected",
+      "audioPath": "Resources/NarrativeAudio/Dialogue/rauf_demir/Intro_Infected.wav",
+      "text": "Don't waste my time staring through the pane. I sealed the lower bulkhead myself. Check the board, stamp the sheet, and open the door—my crew's still waiting.",
+      "suggestedTestHint": "Overly defensive foreman tone; tries to rush past UV and Thermal checks."
+    },
+    {
+      "slot": "Forward_Defend",
+      "slotId": "forward_defend",
+      "audioId": "rauf_demir_forward_defend",
+      "audioPath": "Resources/NarrativeAudio/Dialogue/rauf_demir/Forward_Defend.wav",
+      "text": "If Karaca comes up next, don't let her pulse spook you. Woman's been running on black coffee and spite for thirty hours straight. She's wound tight, not sick.",
+      "suggestedTestHint": "Directs player not to panic over Leyla's ECG monitor reading; suggests verifying her with UV or Thermal instead."
+    },
+    {
+      "slot": "Forward_Warn",
+      "slotId": "forward_warn",
+      "audioId": "rauf_demir_forward_warn",
+      "audioPath": "Resources/NarrativeAudio/Dialogue/rauf_demir/Forward_Warn.wav",
+      "text": "Watch Karaca when she gets here. Handed me a clipboard at the shaft head—her fingers felt like cold pipe iron, and she kept tucking her collar up.",
+      "suggestedTestHint": "Warns that Leyla is hiding symptoms behind stimulant excuses; urges player to check her with UV and Thermal."
+    },
+    {
+      "slot": "Backward_PartnerCleared",
+      "slotId": "backward_partner_cleared",
+      "audioId": "rauf_demir_backward_partner_cleared",
+      "audioPath": "Resources/NarrativeAudio/Dialogue/rauf_demir/Backward_PartnerCleared.wav",
+      "text": "Karaca made it through? Good. She can file her precious report upstairs—long as she leaves my name off the casualty list.",
+      "suggestedTestHint": "Cold, guarded reaction to hearing Leyla Karaca was cleared through the checkpoint."
+    },
+    {
+      "slot": "Backward_PartnerIncinerated",
+      "slotId": "backward_partner_incinerated",
+      "audioId": "rauf_demir_backward_partner_incinerated",
+      "audioPath": "Resources/NarrativeAudio/Dialogue/rauf_demir/Backward_PartnerIncinerated.wav",
+      "text": "Smell that? Don't tell me you burned Karaca. We didn't see eye to eye, kid, but she followed every damn rule in the book.",
+      "suggestedTestHint": "Grim, uneasy reaction to hearing Leyla Karaca was incinerated."
+    },
+    {
+      "slot": "Test_Reaction",
+      "slotId": "test_reaction",
+      "audioId": "rauf_demir_test_reaction",
+      "audioPath": "Resources/NarrativeAudio/Dialogue/rauf_demir/Test_Reaction.wav",
+      "text": "Careful with that thing—shine it in my eyes and we're gonna have a problem.",
+      "suggestedTestHint": "Short irritated reaction when Thermal scanner or UV lamp is held up to him."
+    },
+    {
+      "slot": "Burn_Protest",
+      "slotId": "burn_protest",
+      "audioId": "rauf_demir_burn_protest",
+      "audioPath": "Resources/NarrativeAudio/Dialogue/rauf_demir/Burn_Protest.wav",
+      "text": "Hey—WAIT! Check the 2024 file! It's just dust—STOP THE VALVE!",
+      "actingDirection": "Starts stern and urgent, snapping into disbelief as the priming alarm sounds.",
+      "suggestedTestHint": "Pre-ignition 2.5s countdown plea before flames trigger."
+    },
+    {
+      "slot": "Burn_Scream",
+      "slotId": "burn_scream",
+      "audioId": "rauf_demir_burn_scream",
+      "audioPath": "Resources/NarrativeAudio/Dialogue/rauf_demir/Burn_Scream.wav",
+      "text": "GODDAMN IT, NO—AAARGH!",
+      "actingDirection": "Raw ignition scream cut off by roaring heat.",
+      "suggestedTestHint": "Ignition scream triggered at t=2.50s when incinerator flames fire."
+    }
+  ]
+}

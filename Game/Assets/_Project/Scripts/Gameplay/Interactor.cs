@@ -20,6 +20,12 @@ namespace Ward0.Gameplay
         private void Update()
         {
             if (PauseMenuOverlay.IsPaused) return;
+            if (MainMenuOverlay.IsOpen || WakeUpIntroSequence.IsPlaying || NarrativeDocumentOverlay.IsOpen || NarrativeDocumentOverlay.ClosedFrame == Time.frameCount || EndingSequenceController.IsEndingActive)
+            {
+                CancelHold();
+                _focus = null;
+                return;
+            }
             if (player != null && player.Frozen) { CancelHold(); _focus = null; return; }
             _focus = null;
             if (Physics.Raycast(transform.position, transform.forward, out var hit, range, Physics.DefaultRaycastLayers, QueryTriggerInteraction.Ignore))

@@ -12,11 +12,40 @@ namespace Ward0.Gameplay
         [SerializeField] private MineCorridor[] corridors;
         [SerializeField] private MineNode landing;
 
+        [Header("Corridor Seed (Driven by RunSeedManager Unless Overridden)")]
+        [Tooltip("Enable to lock a manual corridor swap seed instead of using RunSeedManager.CorridorSeed.")]
+        [SerializeField] private bool useManualCorridorSeed = false;
+        [SerializeField] private int manualCorridorSeed = 20261109;
+
+        private int _corridorSeed = 20261109;
+        private int _swapCount;
+
         public IReadOnlyList<MineNode> Nodes => nodes;
         public IReadOnlyList<MineCorridor> Corridors => corridors;
         public MineNode Landing => landing;
+        public int ActiveCorridorSeed => useManualCorridorSeed ? manualCorridorSeed : _corridorSeed;
 
         private void Awake() { Instance = this; }
+
+        private void Start()
+        {
+            if (RunSeedManager.Instance != null) SetCorridorSeed(RunSeedManager.Instance.CorridorSeed);
+        }
+
+        /// <summary>Applies the derived CorridorSeed from <see cref="RunSeedManager"/> (honours manual debug override).</summary>
+        public void SetCorridorSeed(int seed)
+        {
+            _corridorSeed = seed == 0 ? 1 : seed;
+        }
+
+        /// <summary>Reopens all sealed corridors and resets swap index for the next mine descent.</summary>
+        public void ResetAllCorridors()
+        {
+            _swapCount = 0;
+            if (corridors == null) return;
+            for (int i = 0; i < corridors.Length; i++)
+                if (corridors[i] != null) corridors[i].Unblock();
+        }
 
         public MineNode Nearest(Vector3 p)
         {
@@ -47,15 +76,33 @@ namespace Ward0.Gameplay
             return false;
         }
 
-        /// <summary>Seals the corridor that is most "behind" the player, as long as the station can still reach the landing.</summary>
+        /// <summary>
+        /// Seals a corridor behind the player using deterministic seeded tie-breaking from <see cref="ActiveCorridorSeed"/>,
+        /// always guaranteeing the station remains connected to the landing.
+        /// </summary>
         public MineCorridor BlockRear(MineNode station, Vector3 playerPos, Vector3 playerForward)
         {
             var cands = new List<MineCorridor>();
             foreach (var c in CorridorsOf(station)) if (!c.Blocked) cands.Add(c);
             Vector3 fwd = Flat(playerForward).normalized;
-            cands.Sort((x, y) => Score(x, station, fwd, playerPos).CompareTo(Score(y, station, fwd, playerPos)));
+            int stepSeed = RunSeedManager.DeriveSubSeed(ActiveCorridorSeed, (uint)(_swapCount + 1));
+            var rng = new System.Random(stepSeed);
+            var seededJitter = new Dictionary<MineCorridor, float>(cands.Count);
+            for (int i = 0; i < cands.Count; i++) seededJitter[cands[i]] = (float)(rng.NextDouble() * 0.35);
+
+            cands.Sort((x, y) =>
+            {
+                float sx = Score(x, station, fwd, playerPos) + seededJitter[x];
+                float sy = Score(y, station, fwd, playerPos) + seededJitter[y];
+                return sx.CompareTo(sy);
+            });
             foreach (var c in cands)
-                if (Connected(station, landing, c)) { c.Block(); return c; }
+                if (Connected(station, landing, c))
+                {
+                    _swapCount++;
+                    c.Block();
+                    return c;
+                }
             return null;
         }
 

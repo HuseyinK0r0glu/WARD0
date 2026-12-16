@@ -38,15 +38,25 @@ namespace Ward0.Gameplay
         private struct Breach { public Transform Glass; public Vector3 Point, Out, Along; public Vector2 Size; public float SillY; }
 
         private Animator _anim; private MinerSubtleLook _gaze;
+        private MinerDiagnosticProfile _diagnosticProfile;
+        private MinerUVReveal _uvReveal;
 
         public bool Infected => _infected;
         public bool IsReady { get; private set; }
+        public MinerDiagnosticProfile DiagnosticProfile => GetDiagnosticProfile();
+
+        public MinerDiagnosticProfile GetDiagnosticProfile()
+        {
+            if (_diagnosticProfile == null) _diagnosticProfile = GetComponent<MinerDiagnosticProfile>();
+            return _diagnosticProfile;
+        }
 
         public void Setup(bool infected, Transform glass)
         {
             _infected = infected; _glass = glass; _home = transform.position; _mutterT = Random.Range(2f, 5f);
             int index = _spawned++;
             var look = GetComponent<MinerVariant>(); if (look != null) look.Apply(infected, index);
+            EnsureDiagnosticInfrastructure(infected, index);
             if (useExternalAnimator)
             {
                 FaceGlass(glass);
@@ -89,6 +99,29 @@ namespace Ward0.Gameplay
         }
 
         private IEnumerator Ready() { yield return new WaitForSeconds(1.2f); IsReady = true; }
+
+        /// <summary>
+        /// Ensures every spawned miner has a deterministic <see cref="MinerDiagnosticProfile"/>, a zero-duplication
+        /// <see cref="MinerUVReveal"/> overlay (100% invisible when UV is off), and a non-blocking trigger capsule
+        /// so handheld Thermal spherecasts reliably lock onto imported prefabs without altering physics or look-dev.
+        /// </summary>
+        private void EnsureDiagnosticInfrastructure(bool infected, int spawnIndex)
+        {
+            _diagnosticProfile = GetComponent<MinerDiagnosticProfile>();
+            if (_diagnosticProfile == null) _diagnosticProfile = gameObject.AddComponent<MinerDiagnosticProfile>();
+            if (!_diagnosticProfile.IsInitialized) _diagnosticProfile.InitializeDeterministicFallback(infected, spawnIndex);
+
+            _uvReveal = MinerUVReveal.Attach(gameObject, _diagnosticProfile);
+
+            if (GetComponentInChildren<Collider>(true) == null)
+            {
+                var capsule = gameObject.AddComponent<CapsuleCollider>();
+                capsule.isTrigger = true;
+                capsule.center = new Vector3(0f, 0.90f, 0f);
+                capsule.height = 1.75f;
+                capsule.radius = 0.32f;
+            }
+        }
 
         /// <summary>
         /// No two miners breathe in step: the idle clip starts at a per-miner phase and runs at a slightly different speed

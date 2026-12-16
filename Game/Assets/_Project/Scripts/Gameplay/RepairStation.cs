@@ -20,6 +20,7 @@ namespace Ward0.Gameplay
 
         private string _promptRepair, _promptDone;
         private float _progress; private bool _done, _swapped; private PlayerController _player; private float _clankT; private Quaternion _spinRest;
+        private Material[] _origLedMats;
 
         public bool IsDone => _done;
         public string StationName => stationName;
@@ -27,7 +28,32 @@ namespace Ward0.Gameplay
         public override float HoldSeconds => _done ? 0f : repairSeconds;
         public override string Prompt => _done ? (_promptDone ?? (_promptDone = GameText.PromptRepaired(stationName))) : (_promptRepair ?? (_promptRepair = GameText.PromptRepair(stationName)));
 
-        private void Awake() { if (spinner != null) _spinRest = spinner.localRotation; if (steam != null) steam.Peak += DoSwap; }
+        private void Awake()
+        {
+            if (spinner != null) _spinRest = spinner.localRotation;
+            if (ledsToGreen != null && ledsToGreen.Length > 0)
+            {
+                _origLedMats = new Material[ledsToGreen.Length];
+                for (int i = 0; i < ledsToGreen.Length; i++)
+                    if (ledsToGreen[i] != null) _origLedMats[i] = ledsToGreen[i].sharedMaterial;
+            }
+            if (steam != null) steam.Peak += DoSwap;
+        }
+
+        /// <summary>Resets a repair station cleanly if its zone stayed loaded between Descent 1 and Descent 2.</summary>
+        public void ResetForNextDescent()
+        {
+            _done = false;
+            _swapped = false;
+            _progress = 0f;
+            _player = null;
+            if (spinner != null) spinner.localRotation = _spinRest;
+            if (ledsToGreen != null && _origLedMats != null)
+            {
+                for (int i = 0; i < ledsToGreen.Length && i < _origLedMats.Length; i++)
+                    if (ledsToGreen[i] != null && _origLedMats[i] != null) ledsToGreen[i].sharedMaterial = _origLedMats[i];
+            }
+        }
 
         public override void OnHoldProgress(float t01)
         {

@@ -20,25 +20,57 @@ namespace Ward0.Gameplay
         private bool _power, _xrayOn, _bioOn, _analysing, _analysed;
         private MinerSubject _subject;
         private Quaternion _nr, _na, _nc; private float _needleK; private float _leverLock;
+        private DeskToggle[] _toggles;
 
         private void Start()
         {
             _xray = desk.XRayScreen; _bio = desk.BioscanScreen;
             _xrayMat = _xray.material; _bioMat = _bio.material;
             _nr = needleRadiation.localRotation; _na = needleAir.localRotation; _nc = needleContainment.localRotation;
+            _toggles = GetComponentsInChildren<DeskToggle>(true);
             for (int i = 0; i < 8; i++) desk.SetStatusLed(i, false);
             Refresh();
         }
 
-        public void SetSubject(MinerSubject s) { _subject = s; _analysed = false; _analysing = false; if (_power) { desk.SetStatusLed(5, false); desk.SetStatusLed(6, false); desk.SetStatusLed(7, false); } Refresh(); }
+        public void SetSubject(MinerSubject s)
+        {
+            _subject = s;
+            _analysed = false;
+            _analysing = false;
+            // Reset X-Ray and Bioscan/ECG toggles between miners so switches left ON never auto-spend the next miner's scan quota.
+            _xrayOn = false;
+            _bioOn = false;
+            if (_toggles != null)
+            {
+                for (int i = 0; i < _toggles.Length; i++)
+                    if (_toggles[i] != null && (_toggles[i].Role == DeskRole.XRay || _toggles[i].Role == DeskRole.Bioscan))
+                        _toggles[i].ForceOff();
+            }
+            if (_power) { desk.SetStatusLed(5, false); desk.SetStatusLed(6, false); desk.SetStatusLed(7, false); }
+            Refresh();
+        }
 
-        public void OnToggle(DeskRole role, bool on)
+        public bool OnToggle(DeskRole role, bool on)
         {
             switch (role)
             {
                 case DeskRole.Power: _power = on; desk.SetStatusLed(4, on); if (!on) { _xrayOn = _bioOn = false; } break;
-                case DeskRole.XRay: _xrayOn = on; if (on && _power) desk.SetStatusLed(5, true); break;
-                case DeskRole.Bioscan: _bioOn = on; if (on && _power) desk.SetStatusLed(5, true); break;
+                case DeskRole.XRay:
+                    if (on && _power && _subject != null && TestQuotaManager.Instance != null)
+                    {
+                        if (!TestQuotaManager.Instance.TryUseTool(DiagnosticChannel.XRay)) return false;
+                    }
+                    _xrayOn = on;
+                    if (on && _power) desk.SetStatusLed(5, true);
+                    break;
+                case DeskRole.Bioscan:
+                    if (on && _power && _subject != null && TestQuotaManager.Instance != null)
+                    {
+                        if (!TestQuotaManager.Instance.TryUseTool(DiagnosticChannel.ECG)) return false;
+                    }
+                    _bioOn = on;
+                    if (on && _power) desk.SetStatusLed(5, true);
+                    break;
                 case DeskRole.Analysis:
                     if (!on) break;
                     if (!_power) Say(GameText.DeskNoPower);
@@ -49,6 +81,7 @@ namespace Ward0.Gameplay
                 case DeskRole.Clear: if (ShiftManager.Instance != null) ShiftManager.Instance.SubmitVerdict(false); break;
             }
             Refresh();
+            return true;
         }
 
         private static void Say(string msg, float seconds = 2.5f) { if (ShiftManager.Instance != null) ShiftManager.Instance.Say(msg, seconds); }
@@ -96,8 +129,11 @@ namespace Ward0.Gameplay
         private void Refresh()
         {
             bool show = _power && _subject != null;
-            Apply(_xrayMat, show && _xrayOn, _subject != null && _subject.Infected ? xrayInfected : xrayHealthy);
-            Apply(_bioMat, show && _bioOn, _subject != null && _subject.Infected ? bioInfected : bioHealthy);
+            var profile = _subject != null ? _subject.GetDiagnosticProfile() : null;
+            bool xrayAnomalous = profile != null ? profile.XRayAnomaly : (_subject != null && _subject.Infected);
+            bool ecgAnomalous = profile != null ? profile.EcgAnomaly : (_subject != null && _subject.Infected);
+            Apply(_xrayMat, show && _xrayOn, xrayAnomalous ? xrayInfected : xrayHealthy);
+            Apply(_bioMat, show && _bioOn, ecgAnomalous ? bioInfected : bioHealthy);
         }
 
         private static void Apply(Material m, bool on, Texture tex)
@@ -109,14 +145,29 @@ namespace Ward0.Gameplay
 
         private void Update()
         {
-            // gauge needles: rest by default, swing into the red when an infected miner has been analysed
-            float target = (_analysed && _subject != null && _subject.Infected) ? 1f : 0f;
+            // Gauge needles reflect unlocked desk diagnostics (X-Ray / ECG) rather than leaking hidden ground truth.
+            bool deskAnomaly = false;
+            if (_analysed && _subject != null)
+            {
+                var profile = _subject.GetDiagnosticProfile();
+                if (profile != null)
+                {
+                    var q = TestQuotaManager.Instance;
+                    bool xrayChecked = _xrayOn || (q != null && q.HasUsedTool(DiagnosticChannel.XRay));
+                    bool ecgChecked = _bioOn || (q != null && q.HasUsedTool(DiagnosticChannel.ECG));
+                    deskAnomaly = (xrayChecked && profile.XRayAnomaly) || (ecgChecked && profile.EcgAnomaly);
+                }
+                else
+                {
+                    deskAnomaly = _subject.Infected;
+                }
+            }
+            float target = deskAnomaly ? 1f : 0f;
             _needleK = Mathf.MoveTowards(_needleK, target, Time.deltaTime * 0.6f);
             float jitter = (_needleK > 0.5f) ? Mathf.Sin(Time.time * 31f) * 2.5f : 0f;
             needleRadiation.localRotation = _nr * Quaternion.Euler(0, 0, -_needleK * 78f + jitter);
             needleAir.localRotation = _na * Quaternion.Euler(0, 0, -_needleK * 52f - jitter);
             needleContainment.localRotation = _nc * Quaternion.Euler(0, 0, -_needleK * 55f + jitter);
-            if (_analysed && _subject != null && !_subject.Infected) { }
         }
     }
 }

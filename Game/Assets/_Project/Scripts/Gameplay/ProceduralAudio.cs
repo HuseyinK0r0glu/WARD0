@@ -75,6 +75,24 @@ namespace Ward0.Gameplay
             return Make("beep", 0.35f, (t, i) => Mathf.Sign(Mathf.Sin(t * 880f * 6.2832f)) * 0.3f * Mathf.Clamp01((0.35f - t) * 10f) * Mathf.Clamp01(t * 200f));
         }
 
+        /// <summary>
+        /// Escalating industrial pre-ignition warning beep (steps 0..3: 880 Hz -> 930 Hz -> 985 Hz -> 1040 Hz)
+        /// synthesized via <see cref="AudioClip.Create"/>.
+        /// </summary>
+        public static AudioClip IncineratorWarningBeep(int stepIndex)
+        {
+            int idx = Mathf.Clamp(stepIndex, 0, 3);
+            float[] freqs = { 880f, 930f, 985f, 1040f };
+            float hz = freqs[idx];
+            const float dur = 0.16f;
+            return Make("inc_warn_" + idx, dur, (t, i) =>
+            {
+                float env = Mathf.Clamp01(t * 140f) * Mathf.Clamp01((dur - t) * 28f);
+                float tone = Mathf.Sin(t * hz * 6.2832f) * 0.72f + Mathf.Sign(Mathf.Sin(t * hz * 6.2832f)) * 0.18f;
+                return tone * env * 0.36f;
+            });
+        }
+
         public static AudioClip Alarm()
         {
             return Make("alarm", 2f, (t, i) => { float f = 520f + 260f * Mathf.Sin(t * 3.14159f); return Mathf.Sign(Mathf.Sin(t * f * 6.2832f)) * 0.22f * Mathf.Clamp01((2f - t) * 4f); });
@@ -105,7 +123,7 @@ namespace Ward0.Gameplay
         /// <summary>Generates every synthesised clip once, one per frame, so none of them hitches the frame it is first heard in.</summary>
         public static IEnumerator PrewarmRoutine()
         {
-            var all = new System.Func<AudioClip>[] { Drone, Beep, Clank, Hiss, Rumble, Alarm, Whoosh, Growl, Whisper, Heartbeat, () => Step(0), () => Step(1), () => Step(2) };
+            var all = new System.Func<AudioClip>[] { Drone, Beep, Clank, Hiss, Rumble, Alarm, Whoosh, Growl, Whisper, Heartbeat, () => IncineratorWarningBeep(0), () => IncineratorWarningBeep(1), () => IncineratorWarningBeep(2), () => IncineratorWarningBeep(3), () => Step(0), () => Step(1), () => Step(2) };
             foreach (var make in all) { make(); yield return null; }
         }
 

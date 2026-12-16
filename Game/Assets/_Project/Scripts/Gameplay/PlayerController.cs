@@ -51,9 +51,9 @@ namespace Ward0.Gameplay
 
         private void Awake()
         {
-            _cc = GetComponent<CharacterController>(); _steps = GetComponent<FootstepPlayer>(); if (_steps == null) _steps = gameObject.AddComponent<FootstepPlayer>(); _body = GetComponent<PlayerBody>(); if (_body == null) _body = gameObject.AddComponent<PlayerBody>(); _stamina = maxStamina; _camY = standHeight - 0.15f;
+            _cc = GetComponent<CharacterController>(); _steps = GetComponent<FootstepPlayer>(); if (_steps == null) _steps = gameObject.AddComponent<FootstepPlayer>(); _body = GetComponent<PlayerBody>(); if (_body == null) _body = gameObject.AddComponent<PlayerBody>(); if (GetComponent<HandheldToolController>() == null) gameObject.AddComponent<HandheldToolController>(); _stamina = maxStamina; _camY = standHeight - 0.15f;
             _yaw = transform.eulerAngles.y;
-            Cursor.lockState = CursorLockMode.Locked; Cursor.visible = false;
+            if (!MainMenuOverlay.IsOpen) { Cursor.lockState = CursorLockMode.Locked; Cursor.visible = false; }
         }
 
         public void Teleport(Vector3 pos, float yaw)
@@ -65,8 +65,8 @@ namespace Ward0.Gameplay
         {
             var kb = Keyboard.current; var mouse = Mouse.current;
             if (kb == null || mouse == null) return;
-            if (PauseMenuOverlay.IsPaused) return;
-            if (kb.escapeKey.wasPressedThisFrame) { Cursor.lockState = CursorLockMode.None; Cursor.visible = true; }
+            if (MainMenuOverlay.IsOpen || WakeUpIntroSequence.IsPlaying || PauseMenuOverlay.IsPaused || NarrativeDocumentOverlay.IsOpen || EndingSequenceController.IsEndingActive) return;
+            if (kb.escapeKey.wasPressedThisFrame && NarrativeDocumentOverlay.ClosedFrame != Time.frameCount) { Cursor.lockState = CursorLockMode.None; Cursor.visible = true; }
             if (Cursor.lockState != CursorLockMode.Locked && mouse.leftButton.wasPressedThisFrame && !Frozen) { Cursor.lockState = CursorLockMode.Locked; Cursor.visible = false; }
 
             var san = SanitySystem.Instance; int tier = san != null ? san.Tier : 0;

@@ -56,6 +56,12 @@ namespace Ward0.Gameplay
         private float _lin, _vis, _sinceOpen, _cardV, _ctrlV, _viewT; private int _view;
         private int _sel = -1, _confirm = -1, _drag = -1; private bool _selByMouse; private float _confirmT; private Vector2 _lastMouse;
         private float _savedTimeScale = 1f; private CursorLockMode _savedLock; private bool _savedCursor;
+        // right-hand narrative card tabs (0 = Shift Log, 1 = Notes, 2 = Dossier)
+        private int _cardTab = 0;
+        private int _expandedMineNote = -1;
+        private float _notesScroll = 0f;
+        private readonly Rect[] _tabRects = new Rect[3];
+        private readonly List<Rect> _mineNoteRects = new List<Rect>(10);
 
         // settings
         private float _master = 1f, _amb = DefaultAmbience, _sens = 1f; private string _masterStr = "", _ambStr = "", _sensStr = "";
@@ -110,7 +116,7 @@ namespace Ward0.Gameplay
 
         private void BuildRows()
         {
-            _rootRows = _menuScene >= 0 ? new[] { RootRow.Resume, RootRow.Restart, RootRow.Settings, RootRow.MainMenu, RootRow.Quit } : new[] { RootRow.Resume, RootRow.Restart, RootRow.Settings, RootRow.Quit };
+            _rootRows = new[] { RootRow.Resume, RootRow.Restart, RootRow.Settings, RootRow.MainMenu, RootRow.Quit };
             // the sensitivity slider is only offered when there is a look script to drive
             _setRows = _player != null ? new[] { SetRow.Master, SetRow.Ambience, SetRow.Sensitivity, SetRow.Hints, SetRow.Back } : new[] { SetRow.Master, SetRow.Ambience, SetRow.Hints, SetRow.Back };
             _rootHover = new float[_rootRows.Length]; _setHover = new float[_setRows.Length];
@@ -166,6 +172,9 @@ namespace Ward0.Gameplay
 
         private bool CanOpen()
         {
+            if (MainMenuOverlay.IsOpen || WakeUpIntroSequence.IsPlaying) return false;
+            if (NarrativeDocumentOverlay.IsOpen || NarrativeDocumentOverlay.ClosedFrame == Time.frameCount) return false;
+            if (EndingSequenceController.IsEndingActive) return false;
             if (_hud != null && (_hud.ResultScreenVisible || _hud.DebugPanelVisible || _hud.TransitionActive)) return false;
             var sm = ShiftManager.Instance;
             return sm == null || sm.Phase < ShiftPhase.Complete;
@@ -173,6 +182,7 @@ namespace Ward0.Gameplay
 
         private void Open()
         {
+            LoadSettings();
             _savedTimeScale = Time.timeScale; _savedLock = Cursor.lockState; _savedCursor = Cursor.visible;
             Time.timeScale = 0f; Cursor.lockState = CursorLockMode.None; Cursor.visible = true;
             IsPaused = true; _unpauseLate = false; _opening = true; _openFrame = Time.frameCount;
@@ -225,16 +235,48 @@ namespace Ward0.Gameplay
                     return;
                 }
                 if (moved) { if (hit >= 0) { _sel = hit; _selByMouse = true; } else if (_selByMouse) _sel = -1; }
-                if (mouse.leftButton.wasPressedThisFrame && hit >= 0)
+                if (mouse.leftButton.wasPressedThisFrame)
                 {
-                    _sel = hit; _selByMouse = true;
-                    if (_view == 1 && IsSlider(_setRows[hit])) { _drag = hit; Sfx(_clickClip, 0.7f); SetSlider(hit, Mathf.InverseLerp(_pad, _pw - _pad, mp.x), true); }
-                    else Activate(hit);
-                    return;
+                    // Check right-hand card tab clicks (SHIFT LOG / NOTES / DOSSIER)
+                    for (int t = 0; t < _tabRects.Length; t++)
+                    {
+                        if (_tabRects[t].width > 1f && _tabRects[t].Contains(mp))
+                        {
+                            if (_cardTab != t) { _cardTab = t; _notesScroll = 0f; Sfx(_clickClip, 0.7f); }
+                            return;
+                        }
+                    }
+                    // Check expandable collected Mine Note clicks inside NOTES tab
+                    if (_cardTab == 1)
+                    {
+                        for (int m = 0; m < _mineNoteRects.Count; m++)
+                        {
+                            if (_mineNoteRects[m].Contains(mp))
+                            {
+                                _expandedMineNote = _expandedMineNote == m ? -1 : m;
+                                Sfx(_clickClip, 0.65f);
+                                return;
+                            }
+                        }
+                    }
+                    if (hit >= 0)
+                    {
+                        _sel = hit; _selByMouse = true;
+                        if (_view == 1 && IsSlider(_setRows[hit])) { _drag = hit; Sfx(_clickClip, 0.7f); SetSlider(hit, Mathf.InverseLerp(_pad, _pw - _pad, mp.x), true); }
+                        else Activate(hit);
+                        return;
+                    }
+                }
+                if (_cardTab == 1)
+                {
+                    float wheel = mouse.scroll.ReadValue().y;
+                    if (Mathf.Abs(wheel) > 0.01f)
+                        _notesScroll = Mathf.Max(0f, _notesScroll - Mathf.Sign(wheel) * 34f * _s);
                 }
             }
             if (kb != null)
             {
+                if (kb.tabKey.wasPressedThisFrame) { _cardTab = (_cardTab + 1) % 3; _notesScroll = 0f; Sfx(_clickClip, 0.65f); }
                 if (kb.downArrowKey.wasPressedThisFrame || kb.sKey.wasPressedThisFrame) { _sel = _sel < 0 ? 0 : (_sel + 1) % n; _selByMouse = false; }
                 if (kb.upArrowKey.wasPressedThisFrame || kb.wKey.wasPressedThisFrame) { _sel = _sel < 0 ? n - 1 : (_sel + n - 1) % n; _selByMouse = false; }
                 int dir = (kb.rightArrowKey.wasPressedThisFrame || kb.dKey.wasPressedThisFrame ? 1 : 0) - (kb.leftArrowKey.wasPressedThisFrame || kb.aKey.wasPressedThisFrame ? 1 : 0);
@@ -263,8 +305,21 @@ namespace Ward0.Gameplay
             {
                 case RootRow.Resume: Close(); break;
                 case RootRow.Settings: SetView(1); break;
-                case RootRow.Restart: { Sfx(_clickClip); Release(); var sc = SceneManager.GetActiveScene(); if (sc.buildIndex >= 0) SceneManager.LoadScene(sc.buildIndex); else SceneManager.LoadScene(sc.name); break; }
-                case RootRow.MainMenu: Sfx(_clickClip); Release(); SceneManager.LoadScene(_menuScene); break;
+                case RootRow.Restart: { Sfx(_clickClip); RunSaveStore.Clear(); MainMenuOverlay.SkipMenuOnNextLoad = true; if (NarrativeLogStore.Instance != null) NarrativeLogStore.Instance.ResetFullRun(); if (SanitySystem.Instance != null) SanitySystem.Instance.ResetFullRun(); Release(); var sc = SceneManager.GetActiveScene(); if (sc.buildIndex >= 0) SceneManager.LoadScene(sc.buildIndex); else SceneManager.LoadScene(sc.name); break; }
+                case RootRow.MainMenu:
+                    {
+                        Sfx(_clickClip);
+                        MainMenuOverlay.SkipMenuOnNextLoad = false;
+                        Release();
+                        if (_menuScene >= 0) SceneManager.LoadScene(_menuScene);
+                        else
+                        {
+                            var sc = SceneManager.GetActiveScene();
+                            if (sc.buildIndex >= 0) SceneManager.LoadScene(sc.buildIndex);
+                            else SceneManager.LoadScene(sc.name);
+                        }
+                        break;
+                    }
                 case RootRow.Quit:
                     Release();
 #if UNITY_EDITOR
@@ -607,10 +662,16 @@ namespace Ward0.Gameplay
             return _doneTrim[stage];
         }
 
-        /// <summary>The worn shift slip, top right. Laid out twice per frame (measure, then draw) so the card hugs its content. Returns its bottom edge.</summary>
+        /// <summary>
+        /// The worn right-hand card with three tabs (SHIFT LOG / NOTES / DOSSIER). Laid out cleanly so it hugs its content
+        /// up to the safe viewport height. Returns its bottom edge.
+        /// </summary>
         private float DrawShiftLog(float x, float y)
         {
-            float s = _s, h = LogContent(x, y, false);
+            float s = _s;
+            float maxCardH = Mathf.Max(260f * s, _H - _my * 2f);
+            float rawH = _cardTab == 0 ? LogContent(x, y, false) : (_cardTab == 1 ? NotesContent(x, y, false, maxCardH) : DossierContent(x, y, false));
+            float h = Mathf.Min(rawH, maxCardH);
             for (int k = 3; k >= 1; k--) Fill(x - k * 3f * s, y - k * 2f * s + 5f * s, _cw + k * 6f * s, h + k * 4f * s, Shade, 0.085f);
             Fill(x, y, _cw, h, CardCol);
             Tiled(_paper, new Rect(x, y, _cw, h), 256f * 1.25f * s, new Color(1f, 1f, 1f, 1f), PaperAlpha);
@@ -619,17 +680,49 @@ namespace Ward0.Gameplay
             float t = Mathf.Round(7f * s);
             Hair(x, y, t, 1f, Amber, 0.50f); Hair(x, y, 1f, t, Amber, 0.50f); Hair(x + _cw - t, y, t, 1f, Amber, 0.50f); Hair(x + _cw - 1f, y, 1f, t, Amber, 0.50f);
             Hair(x, y + h - 1f, t, 1f, Line, 0.28f); Hair(x, y + h - t, 1f, t, Line, 0.28f); Hair(x + _cw - t, y + h - 1f, t, 1f, Line, 0.28f); Hair(x + _cw - 1f, y + h - t, 1f, t, Line, 0.28f);
-            LogContent(x, y, true);
+
+            if (_cardTab == 0) LogContent(x, y, true);
+            else if (_cardTab == 1) NotesContent(x, y, true, h);
+            else DossierContent(x, y, true);
             return y + h;
+        }
+
+        private float DrawCardTabs(float ix, float cy, float iw, bool draw)
+        {
+            float s = _s;
+            int notesCount = NarrativeLogStore.Instance != null ? NarrativeLogStore.Instance.TotalNotesCount : 0;
+            string[] labels = { GameText.PauseLogTitle, "NOTES (" + notesCount + ")", "DOSSIER" };
+            float tabH = _statS.lineHeight + 8f * s;
+            float tx = ix;
+            float gap = 12f * s;
+
+            for (int i = 0; i < 3; i++)
+            {
+                bool active = _cardTab == i;
+                float tw = _statS.CalcSize(C(labels[i])).x + 12f * s;
+                if (draw)
+                {
+                    _tabRects[i] = new Rect(tx - 4f * s, cy - 3f * s, tw + 4f * s, tabH + 4f * s);
+                    Text(new Rect(tx, cy, tw + 4f, _statS.lineHeight + 2f), labels[i], _statS, active ? Amber : Second, active ? 0.96f : 0.48f);
+                    if (active) Hair(tx, cy + _statS.lineHeight + 4f * s, tw - 6f * s, 2f, Amber, 0.85f);
+                }
+                tx += tw + gap;
+            }
+            cy += tabH + 4f * s;
+            if (draw) Hair(ix, cy, iw, 1f, Line, 0.15f);
+            return cy + 12f * s;
         }
 
         private float LogContent(float x, float y, bool draw)
         {
             float s = _s, ix = x + 22f * s, iw = _cw - 44f * s, cy = y + 18f * s, tx = ix + 14f * s, tw = iw - 14f * s, sq = Mathf.Round(5f * s);
-            if (draw) { Tracked(ix, cy, GameText.PauseLogTitle, _logTitleS, 0.16f, Main, 0.88f); Tracked(ix + iw, cy + 2f * s, GameText.PauseLogStamp, _stampS, 0.10f, Amber, 0.58f, true); }
+            cy = DrawCardTabs(ix, cy, iw, draw);
+            var seedMgr = RunSeedManager.Instance;
+            string stamp = seedMgr != null ? ("SEED " + seedMgr.MasterSeed) : GameText.PauseLogStamp;
+            if (draw) { Tracked(ix, cy, GameText.PauseLogTitle, _logTitleS, 0.16f, Main, 0.88f); TextRight(ix + iw, cy + 2f * s, stamp, _stampS, Amber, 0.58f); }
             cy += _logTitleS.lineHeight + 9f * s;
-            if (draw) Hair(ix, cy, iw, 1f, Line, 0.15f);
-            cy += 13f * s;
+            if (draw) Hair(ix, cy, iw, 1f, Line, 0.13f);
+            cy += 11f * s;
 
             int stage = _hud != null ? _hud.StageIndex : -1;
             for (int i = 0; i < stage; i++)                // finished stages: dim, struck through
@@ -694,6 +787,157 @@ namespace Ward0.Gameplay
                 cy += nh;
             }
             return cy + 18f * s - y;
+        }
+
+        /// <summary>Pause NOTES tab: Dispatch protocol rules + clickable/expandable collected Mine Notes.</summary>
+        private float NotesContent(float x, float y, bool draw, float cardHeight)
+        {
+            float s = _s, ix = x + 22f * s, iw = _cw - 44f * s, cy = y + 18f * s;
+            cy = DrawCardTabs(ix, cy, iw, draw);
+            float bodyTop = cy;
+            float maxBottom = y + cardHeight - 16f * s;
+            if (draw) _mineNoteRects.Clear();
+
+            var store = NarrativeLogStore.Instance;
+            float scrollY = draw ? _notesScroll : 0f;
+            float cursor = bodyTop - scrollY;
+
+            // --- Section 1: Dispatch Protocols
+            if (draw && cursor >= bodyTop - 2f && cursor + _statS.lineHeight <= maxBottom)
+                Tracked(ix, cursor, "DISPATCH PROTOCOLS", _statS, 0.14f, Amber, 0.86f);
+            cursor += _statS.lineHeight + 8f * s;
+
+            if (store == null || store.UnlockedProtocols.Count == 0)
+            {
+                string none = "No Dispatch rules logged yet.";
+                float nh = _hintS.CalcHeight(C(none), iw);
+                if (draw && cursor >= bodyTop - 2f && cursor + nh <= maxBottom)
+                    Text(new Rect(ix, cursor, iw, nh + 2f), none, _hintS, Second, 0.48f);
+                cursor += nh + 12f * s;
+            }
+            else
+            {
+                for (int i = 0; i < store.UnlockedProtocols.Count; i++)
+                {
+                    string line = "• " + store.UnlockedProtocols[i].Summary;
+                    float lh = _hintS.CalcHeight(C(line), iw);
+                    if (draw && cursor >= bodyTop - 2f && cursor + lh <= maxBottom)
+                        Text(new Rect(ix, cursor, iw, lh + 2f), line, _hintS, Main, 0.84f);
+                    cursor += lh + 7f * s;
+                }
+                cursor += 6f * s;
+            }
+
+            if (draw && cursor >= bodyTop && cursor <= maxBottom) Hair(ix, cursor, iw, 1f, Line, 0.14f);
+            cursor += 12f * s;
+
+            // --- Section 2: Collected Mine Notes
+            if (draw && cursor >= bodyTop - 2f && cursor + _statS.lineHeight <= maxBottom)
+                Tracked(ix, cursor, "MINE NOTES", _statS, 0.14f, Amber, 0.86f);
+            cursor += _statS.lineHeight + 8f * s;
+
+            if (store == null || store.CollectedMineNotes.Count == 0)
+            {
+                string empty = "No mine notes collected yet.";
+                float eh = _hintS.CalcHeight(C(empty), iw);
+                if (draw && cursor >= bodyTop - 2f && cursor + eh <= maxBottom)
+                    Text(new Rect(ix, cursor, iw, eh + 2f), empty, _hintS, Second, 0.48f);
+                cursor += eh + 10f * s;
+            }
+            else
+            {
+                for (int i = 0; i < store.CollectedMineNotes.Count; i++)
+                {
+                    var n = store.CollectedMineNotes[i];
+                    bool expanded = _expandedMineNote == i;
+                    string prefix = expanded ? "[-] " : "[+] ";
+                    string title = prefix + (!string.IsNullOrEmpty(n.title) ? n.title : n.id);
+                    float th = _valS.CalcHeight(C(title), iw);
+                    if (draw)
+                    {
+                        var r = new Rect(ix, cursor, iw, th + 4f * s);
+                        if (cursor >= bodyTop - 2f && cursor + th <= maxBottom)
+                        {
+                            Text(r, title, _valS, expanded ? Amber : Main, 0.90f);
+                            _mineNoteRects.Add(r);
+                        }
+                        else
+                        {
+                            _mineNoteRects.Add(Rect.zero);
+                        }
+                    }
+                    cursor += th + 5f * s;
+
+                    if (expanded)
+                    {
+                        string meta = (n.author ?? "") + "  //  " + (!string.IsNullOrEmpty(n.location) ? n.location : n.mineLocation);
+                        float mh = _statS.CalcHeight(C(meta), iw - 10f * s);
+                        if (draw && cursor >= bodyTop - 2f && cursor + mh <= maxBottom)
+                            Text(new Rect(ix + 10f * s, cursor, iw - 10f * s, mh + 2f), meta, _statS, Second, 0.62f);
+                        cursor += mh + 4f * s;
+
+                        string body = n.body ?? "";
+                        float bh = _hintS.CalcHeight(C(body), iw - 10f * s);
+                        if (draw && cursor >= bodyTop - 2f && cursor + bh <= maxBottom)
+                        {
+                            Hair(ix + 3f * s, cursor, 1f, bh, Amber, 0.45f);
+                            Text(new Rect(ix + 10f * s, cursor, iw - 10f * s, bh + 4f), body, _hintS, Main, 0.86f);
+                        }
+                        cursor += bh + 10f * s;
+                    }
+                }
+            }
+
+            float totalH = (cursor + scrollY) + 18f * s - y;
+            if (draw)
+            {
+                float overflow = Mathf.Max(0f, totalH - cardHeight);
+                _notesScroll = Mathf.Clamp(_notesScroll, 0f, overflow);
+            }
+            return totalH;
+        }
+
+        /// <summary>Pause DOSSIER tab: displays the current Cell A miner's personnel card.</summary>
+        private float DossierContent(float x, float y, bool draw)
+        {
+            float s = _s, ix = x + 22f * s, iw = _cw - 44f * s, cy = y + 18f * s;
+            cy = DrawCardTabs(ix, cy, iw, draw);
+
+            var profile = NarrativeLogStore.Instance != null ? NarrativeLogStore.Instance.CurrentDossierProfile : null;
+            if (profile == null && NarrativeRunDirector.Instance != null)
+                profile = NarrativeRunDirector.Instance.CurrentMinerProfile;
+
+            if (profile == null || profile.dossier == null)
+            {
+                string empty = "NO SUBJECT IN CELL A";
+                if (draw) Tracked(ix, cy, empty, _logTitleS, 0.12f, Second, 0.60f);
+                cy += _logTitleS.lineHeight + 10f * s;
+                return cy + 18f * s - y;
+            }
+
+            var d = profile.dossier;
+            string nameStr = (profile.fullName ?? "").ToUpperInvariant();
+            if (draw) Tracked(ix, cy, nameStr, _logTitleS, 0.12f, Main, 0.94f);
+            cy += _logTitleS.lineHeight + 10f * s;
+
+            cy = DossierPauseRow(ix, cy, iw, "ID", d.id, Main, draw);
+            cy = DossierPauseRow(ix, cy, iw, "ROLE", d.role, Main, draw);
+            cy = DossierPauseRow(ix, cy, iw, "SECTOR", d.sector, Second, draw);
+            cy = DossierPauseRow(ix, cy, iw, "MED FLAG", d.medFlag, Amber, draw);
+            cy = DossierPauseRow(ix, cy, iw, "NOTE", d.note, Second, draw);
+
+            return cy + 16f * s - y;
+        }
+
+        private float DossierPauseRow(float ix, float cy, float iw, string key, string val, Color col, bool draw)
+        {
+            float s = _s;
+            if (draw) Tracked(ix, cy, key, _statS, 0.14f, Second, 0.55f);
+            cy += _statS.lineHeight + 2f * s;
+            string v = string.IsNullOrEmpty(val) ? "-" : val;
+            float vh = _hintS.CalcHeight(C(v), iw);
+            if (draw) Text(new Rect(ix, cy, iw, vh + 2f), v, _hintS, col, 0.90f);
+            return cy + vh + 9f * s;
         }
 
         /// <summary>Same colour language as the HUD sanity bar: sage (stable), amber (strained), toward rust (low), rust (critical).</summary>

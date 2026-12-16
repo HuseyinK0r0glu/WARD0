@@ -174,8 +174,9 @@ namespace Ward0.Gameplay
             MakeVignette(); _ring = MakeShape(true); _arrow = MakeShape(false);
             HintDirector.Configure(showStepHintsByDefault, allowHintToggleKey);
             _hints = HintDirector.Create(interactor, player); _hints.transform.SetParent(transform, false);
-            // the pause menu rides on the HUD object, so the generated scene needs no extra wiring (explicit null test: ?? skips Unity's destroyed-object check)
+            // the pause menu and main menu ride on the HUD object, so the generated scene needs no extra wiring (explicit null test: ?? skips Unity's destroyed-object check)
             if (GetComponent<PauseMenuOverlay>() == null) gameObject.AddComponent<PauseMenuOverlay>();
+            MainMenuOverlay.EnsureInstance(gameObject);
         }
 
         private void OnDestroy() { if (_vig != null) Destroy(_vig); if (_ring != null) Destroy(_ring); if (_arrow != null) Destroy(_arrow); }
@@ -212,7 +213,8 @@ namespace Ward0.Gameplay
             float dt = Time.deltaTime;
             _t += dt; if (_flash > 0f) _flash = Mathf.MoveTowards(_flash, 0f, dt * 0.8f);
             if (_end) _endT += dt;
-            if (!PauseMenuOverlay.IsPaused && UnityEngine.InputSystem.Keyboard.current != null && UnityEngine.InputSystem.Keyboard.current.f1Key.wasPressedThisFrame) _debug = !_debug;
+            if (!PauseMenuOverlay.IsPaused && !MainMenuOverlay.IsOpen && !WakeUpIntroSequence.IsPlaying
+                && UnityEngine.InputSystem.Keyboard.current != null && UnityEngine.InputSystem.Keyboard.current.f1Key.wasPressedThisFrame) _debug = !_debug;
             if (_curActive)
             {
                 _curT += dt; bool done = _curT >= _cur.Seconds;
@@ -391,12 +393,15 @@ namespace Ward0.Gameplay
             if (_flash > 0f) Fill(new Rect(0, 0, W, H), new Color(_flashColor.r, _flashColor.g, _flashColor.b, _flash * 0.55f));
             if (cam != null) { float o = SteamBurst.Occlusion(cam.transform.position); if (o > 0.01f) Fill(new Rect(0, 0, W, H), new Color(0.82f, 0.86f, 0.88f, o * 0.98f)); }
 
-            // bars, crosshair, prompts and hints fade out under the pause menu; the result screen and the debug panel do not
+            // bars, crosshair, prompts and hints fade out under the pause menu; hidden completely during Main Menu and Wake-Up intro
             _dim = 1f - PauseMenuOverlay.OpenAmount;
-            if (!_end && sm != null && _dim > 0.01f)
+            if (!_end && sm != null && _dim > 0.01f
+                && !MainMenuOverlay.IsOpen && !WakeUpIntroSequence.IsPlaying
+                && !NarrativeDocumentOverlay.IsOpen && !EndingSequenceController.IsEndingActive)
             {
                 DrawCrosshairAndPrompt(W, H);
                 DrawObjective(sm);
+                DrawTriageQuota(sm, W, H);
                 DrawStaminaAndTorch(H);
                 DrawSanity(W, H);
                 DrawMessage(W);
@@ -413,8 +418,14 @@ namespace Ward0.Gameplay
             if (_debug && sm != null)
             {
                 var s = SanitySystem.Instance;
-                string d = "phase " + sm.Phase + "\nsanity " + (s != null ? s.Effective.ToString("0") + " (base " + s.Baseline.ToString("0") + ", decay " + s.Decay.ToString("0") + ", tier " + s.Tier + ")" : "-") + "\nlight " + LightMeter.Level.ToString("0.00") + "  hidden " + (player != null && player.IsHidden) + "\ndetect " + PatrolEnemy.MaxDetection.ToString("0.00");
-                Plate(new Rect(W - Edge - 400f, Edge, 400f, 70f), Amber, 1f); Txt(new Rect(W - Edge - 388f, Edge + 6f, 380f, 60f), d, _dbgS, Amber);
+                var q = TestQuotaManager.Instance;
+                var seed = RunSeedManager.Instance;
+                string d = "phase " + sm.Phase + "  shift " + sm.CurrentShiftNumber + "/" + sm.TotalShifts + "  seed " + (seed != null ? seed.MasterSeed.ToString() : "-")
+                    + "\nsanity " + (s != null ? s.Effective.ToString("0") + " (base " + s.Baseline.ToString("0") + ", decay " + s.Decay.ToString("0") + ", tier " + s.Tier + ")" : "-")
+                    + (q != null && q.HasActiveMiner ? "  scans " + q.RemainingQuota + "/" + q.MaxQuota : "")
+                    + "\nlight " + LightMeter.Level.ToString("0.00") + "  hidden " + (player != null && player.IsHidden)
+                    + "\ndetect " + PatrolEnemy.MaxDetection.ToString("0.00");
+                Plate(new Rect(W - Edge - 420f, Edge + 24f, 420f, 74f), Amber, 1f); Txt(new Rect(W - Edge - 408f, Edge + 30f, 400f, 64f), d, _dbgS, Amber);
             }
             GUI.matrix = m; GUI.color = Color.white;
         }
@@ -474,6 +485,29 @@ namespace Ward0.Gameplay
             if (!showReactorTimer || !TimerRuns(sm)) return;
             bool low = sm.TimeLeft < 90f;
             Label(new Rect(Edge, y, 240f, 16f), TimerText(sm), _timerS, low ? A(Rust, 0.75f + 0.25f * Mathf.Sin(_t * 8f)) : A(Amber, 0.9f));
+        }
+
+        /// <summary>
+        /// Minimal frameless triage-only scan quota indicator (top-right) and brief depleted warning.
+        /// Hidden automatically during Descent, Mine, Return, Complete, and Failed phases.
+        /// </summary>
+        private void DrawTriageQuota(ShiftManager sm, float W, float H)
+        {
+            if (sm == null || sm.Phase != ShiftPhase.Triage) return;
+            var q = TestQuotaManager.Instance;
+            if (q == null || !q.HasActiveMiner) return;
+
+            int rem = q.RemainingQuota;
+            int max = q.MaxQuota;
+            Color col = rem <= 0 ? A(Rust, 0.88f) : (rem == 1 ? A(Amber, 0.90f) : A(Bone, 0.78f));
+            string txt = GameText.ScansRemaining(rem, max);
+            Label(new Rect(W - Edge - 180f, Edge, 180f, 16f), txt, _capRS, col);
+
+            float blockedA = q.BlockedNoticeAlpha;
+            if (blockedA > 0.01f)
+            {
+                Label(new Rect((W - 460f) * 0.5f, H * 0.5f + 86f, 460f, 22f), GameText.QuotaDepleted, _msgS, A(Rust, 0.92f * blockedA));
+            }
         }
 
         /// <summary>

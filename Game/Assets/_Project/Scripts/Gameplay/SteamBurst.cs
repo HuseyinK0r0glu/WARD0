@@ -7,7 +7,7 @@ namespace Ward0.Gameplay
 {
     /// <summary>
     /// Dense steam that blinds the player. While the view is fully occluded <see cref="Peak"/> fires, which is where
-    /// the corridor swap happens. <see cref="Occlusion"/> reports how white-out the camera currently is.
+    /// the corridor swap happens. <see cref="Occlusion"/> reports the steam opacity at the camera.
     /// </summary>
     public class SteamBurst : MonoBehaviour
     {
@@ -19,6 +19,7 @@ namespace Ward0.Gameplay
         [SerializeField, Range(0.2f, 0.8f)] private float peakAt = 0.42f;
 
         private float _t = -1f; private bool _peaked; private AudioSource _hiss;
+        private Vector3 _viewAtRepair;
         public event Action Peak;
         public bool IsPlaying => _t >= 0f;
 
@@ -30,16 +31,26 @@ namespace Ward0.Gameplay
             foreach (var s in Active)
             {
                 if (s == null || s._t < 0f) continue;
-                float d = Vector3.Distance(camPos, s.transform.position);
-                o = Mathf.Max(o, Mathf.Clamp01(1f - d / s.radius) * s.Envelope(s._t / s.duration));
+                o = Mathf.Max(o, s.OpacityAt(camPos));
             }
-            return Mathf.Clamp01(o * 1.25f);
+            return o;
         }
 
-        public void Play()
+        private float OpacityAt(Vector3 view)
+        {
+            float ventDistance = Vector3.Distance(view, transform.position);
+            float repairDistance = Vector3.Distance(view, _viewAtRepair) * 0.5f;
+            float proximity = Mathf.Clamp01(1f - Mathf.Min(ventDistance, repairDistance) / radius);
+            return Mathf.Clamp01(proximity * Envelope(_t / duration) * 1.25f);
+        }
+
+        internal bool IsOpaqueAt(Vector3 view) => IsPlaying && OpacityAt(view) >= 1f;
+
+        public void Play(Vector3 viewAtRepair)
         {
             if (_t >= 0f) return;
             _t = 0f; _peaked = false;
+            _viewAtRepair = viewAtRepair;
             foreach (var p in puffs) if (p != null) p.Play();
             _hiss = ProceduralAudio.PlayAt(ProceduralAudio.Hiss(), transform.position, 1f, 25f, 0.8f);
             NoiseEvents.Emit(transform.position, 18f);

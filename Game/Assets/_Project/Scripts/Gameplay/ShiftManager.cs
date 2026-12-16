@@ -137,6 +137,7 @@ namespace Ward0.Gameplay
             if (_logStore != null) _logStore.ResetFullRun();
             if (SanitySystem.Instance != null) SanitySystem.Instance.ResetFullRun();
             if (_radio != null) _radio.ResetForNewRun();
+            if (_mineNotes != null) _mineNotes.ClearSpawnedNotes();
             if (_narrative != null) _narrative.StartFreshRun();
 
             Phase = ShiftPhase.Triage;
@@ -623,11 +624,14 @@ namespace Ward0.Gameplay
                     // Return upstairs after Descent 1 or Descent 2 -> advance to Shift 2 (3 miners) or Shift 3 (4 miners, quota 2).
                     if (alarmLights != null) foreach (var l in alarmLights) if (l != null) l.enabled = false;
                     Repairs = 0;
-                    if (MineMap.Instance != null) MineMap.Instance.ResetAllCorridors();
+
+                    _narrative.AdvanceToNextShift();
+                    if (ZoneStreamer.Instance != null) ZoneStreamer.Instance.ResetForNextDescent();
+                    if (MineMap.Instance != null) MineMap.Instance.ResetForNextDescent(_narrative.CurrentShiftNumber);
+                    if (_mineNotes != null) _mineNotes.ClearSpawnedNotes();
                     foreach (var st in FindObjectsByType<RepairStation>(FindObjectsSortMode.None))
                         if (st != null) st.ResetForNextDescent();
 
-                    _narrative.AdvanceToNextShift();
                     minersToProcess = NarrativeRunDirector.GetShiftMinerCount(_narrative.CurrentShiftNumber);
                     MinersProcessed = 0;
                     Phase = ShiftPhase.Triage;
@@ -668,7 +672,7 @@ namespace Ward0.Gameplay
 
         public void OnCorridorSwapped(MineCorridor c)
         {
-            if (c != null) Say(GameText.CorridorCollapsed, 5f, true, HudOverlay.Tone.Warn);
+            if (c != null) Say(c.Hidden ? GameText.CorridorShifted : GameText.CorridorCollapsed, 5f, true, HudOverlay.Tone.Warn);
         }
 
         public void PlayerCaught(PatrolEnemy e)

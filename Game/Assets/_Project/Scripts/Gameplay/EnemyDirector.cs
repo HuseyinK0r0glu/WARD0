@@ -18,10 +18,25 @@ namespace Ward0.Gameplay
         public bool Running { get; private set; }
         public int ActiveCount => _active.Count;
 
+        private void OnEnable() { if (map != null) map.PassageVanishing += DespawnInPassage; }
+        private void OnDisable() { if (map != null) map.PassageVanishing -= DespawnInPassage; }
+
         public void SetMax(int n) { _maxActive = n; }
         public void StartPatrols(int initialMax) { Running = true; _maxActive = initialMax; _timer = 35f; }
         public void Pause() { Running = false; }
         public void StopPatrols() { Running = false; foreach (var e in _active) if (e != null) Destroy(e.gameObject); _active.Clear(); }
+
+        private void DespawnInPassage(MineCorridor corridor)
+        {
+            for (int i = _active.Count - 1; i >= 0; i--)
+            {
+                var patrol = _active[i];
+                if (patrol == null || !corridor.ContainsPassagePosition(patrol.transform.position)) continue;
+                _active.RemoveAt(i);
+                patrol.gameObject.SetActive(false);
+                Destroy(patrol.gameObject);
+            }
+        }
 
         private void Update()
         {

@@ -13,7 +13,7 @@ namespace Ward0.Gameplay
         [Tooltip("Added after aiming +Z at the glass. The imported FBX faces -Z, so this is 180.")]
         [SerializeField] private float externalFaceYawOffset;
 
-        private bool _infected; private Transform _glass; private float _t, _mutterT, _twitch;
+        private bool _infected; private Transform _glass; private float _t, _twitch;
         private Vector3 _home; private bool _leaving;
         private Material _skin; private Transform _foreL, _foreR;
         private static readonly Color VeinIdle = new Color(0.18f, 0.03f, 0.045f);
@@ -53,7 +53,7 @@ namespace Ward0.Gameplay
 
         public void Setup(bool infected, Transform glass)
         {
-            _infected = infected; _glass = glass; _home = transform.position; _mutterT = Random.Range(2f, 5f);
+            _infected = infected; _glass = glass; _home = transform.position;
             int index = _spawned++;
             var look = GetComponent<MinerVariant>(); if (look != null) look.Apply(infected, index);
             EnsureDiagnosticInfrastructure(infected, index);
@@ -166,12 +166,8 @@ namespace Ward0.Gameplay
                     else head.localRotation = Quaternion.Euler(Mathf.Sin(_t * 0.6f) * 3f, yaw, 0);
                 }
             }
-            if (_infected)
-            {
-                if (_skin != null) _skin.SetColor("_EmissionColor", VeinIdle * (0.35f + 0.3f * Mathf.Sin(_t * 5.6f) * Mathf.Sin(_t * 1.9f + 0.6f)));   // slow heartbeat throb
-                _mutterT -= Time.deltaTime;
-                if (_mutterT < 0f) { _mutterT = Random.Range(5f, 10f); ProceduralAudio.PlayAt(ProceduralAudio.Whisper(), transform.position + Vector3.up * 1.5f, 0.35f, 12f, Random.Range(0.7f, 0.95f)); }
-            }
+            if (_infected && _skin != null)
+                _skin.SetColor("_EmissionColor", VeinIdle * (0.35f + 0.3f * Mathf.Sin(_t * 5.6f) * Mathf.Sin(_t * 1.9f + 0.6f)));   // slow heartbeat throb
         }
 
         public IEnumerator Release()

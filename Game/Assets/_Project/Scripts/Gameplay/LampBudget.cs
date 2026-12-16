@@ -40,7 +40,7 @@ namespace Ward0.Gameplay
             int k = Mathf.Min(maxShadowLamps, MaxBudget), found = 0; var pp = player.position; float lim = maxDistance * maxDistance;
             for (int i = 0; k > 0 && i < _lamps.Count; i++)
             {
-                var l = _lamps[i]; if (l == null) continue;
+                var l = _lamps[i]; if (l == null || !l.isActiveAndEnabled) continue;
                 float d = (l.transform.position - pp).sqrMagnitude; if (d >= lim) continue;
                 if (found >= k && d >= _bestD[k - 1]) continue;
                 int at = found < k ? found : k - 1;

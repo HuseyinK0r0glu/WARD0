@@ -6,6 +6,8 @@ namespace Ward0.Gameplay
     /// <summary>Hand torch with a limited battery. Toggle with F. Lit areas make the player easier for patrols to spot.</summary>
     public class FlashlightController : MonoBehaviour
     {
+        public const float BeamRange = 40f;
+
         [SerializeField] private Light beam;
         [SerializeField] private float batterySeconds = 150f;
         [SerializeField] private float startSeconds = 100f;
@@ -15,7 +17,14 @@ namespace Ward0.Gameplay
         public float Charge01 => _charge / batterySeconds;
         public float ChargeSeconds => _charge;
 
-        private void Awake() { _charge = startSeconds; if (beam != null) beam.enabled = false; }
+        private void Awake()
+        {
+            _charge = startSeconds;
+            if (beam == null) return;
+
+            beam.range = BeamRange;
+            beam.enabled = false;
+        }
 
         public void AddBattery(float seconds) { _charge = Mathf.Min(batterySeconds, _charge + seconds); }
 

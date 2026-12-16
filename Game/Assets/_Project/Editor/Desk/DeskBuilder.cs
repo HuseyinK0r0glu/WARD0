@@ -637,7 +637,7 @@ namespace Ward0.EditorTools
 
             var lg = Obj("LampLight", root, p + new Vector3(0, 0.1f, 0));
             var l = lg.AddComponent<Light>();
-            l.type = LightType.Point; l.color = new Color(1f, 0.74f, 0.42f); l.intensity = 2.4f; l.range = 3.5f; l.shadows = LightShadows.Soft;
+            l.type = LightType.Point; l.color = new Color(1f, 0.74f, 0.42f); l.intensity = 2.4f; l.range = 3.5f; l.shadows = LightShadows.None;
             return l;
         }
 

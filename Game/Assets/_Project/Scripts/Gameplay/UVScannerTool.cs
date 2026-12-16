@@ -5,10 +5,11 @@ using UnityEngine.Rendering;
 namespace Ward0.Gameplay
 {
     /// <summary>
-    /// Handheld UV Inspection Light. Toggled with <c>LMB</c>, emits a muted deep violet-indigo URP
-    /// <see cref="LightType.Spot"/> beam + subtle volumetric cone feel, and broadcasts global shader
-    /// uniforms (<c>_UVLightPos</c>, <c>_UVLightDir</c>, <c>_UVLightParams</c>) every frame to drive
-    /// <c>Ward0/UVReveal</c> hidden anomalies on all 10 miners.
+    /// Handheld Vintage Mine Inspection / Wood's UV Lamp. Toggled with <c>LMB</c>, animates its physical
+    /// top mechanical toggle switch, plays a ~0.25s vintage fluorescent/UV starter double-flicker before
+    /// stabilizing, emits a muted grounded violet-indigo URP <see cref="LightType.Spot"/> beam (no neon
+    /// bloom), and broadcasts global shader uniforms (<c>_UVLightPos</c>, <c>_UVLightDir</c>,
+    /// <c>_UVLightParams</c>) every frame to drive <c>Ward0/UVReveal</c> hidden anomalies on all 10 miners.
     /// </summary>
     public class UVScannerTool : HandheldToolBase
     {
@@ -16,12 +17,15 @@ namespace Ward0.Gameplay
         private static readonly int UVLightDirId = Shader.PropertyToID("_UVLightDir");
         private static readonly int UVLightParamsId = Shader.PropertyToID("_UVLightParams");
 
+        private const float StarterDuration = 0.255f;
+
         [Header("UV Beam Settings")]
         [SerializeField] private Transform emitterAnchor;
         [SerializeField] private Renderer lensRenderer;
+        [SerializeField] private Transform toggleSwitchPivot;
         [SerializeField] private bool holdToOperate = false;
-        [SerializeField] private Color uvLightColor = new Color(0.36f, 0.14f, 0.78f);
-        [SerializeField] private float uvIntensity = 9.5f;
+        [SerializeField] private Color uvLightColor = new Color(0.32f, 0.13f, 0.66f);
+        [SerializeField] private float uvIntensity = 8.2f;
         [SerializeField] private float uvRange = 5.6f;
         [SerializeField, Range(12f, 65f)] private float outerSpotAngle = 36f;
         [SerializeField, Range(5f, 45f)] private float innerSpotAngle = 16f;
@@ -36,9 +40,15 @@ namespace Ward0.Gameplay
         private Material _coneMat;
         private bool _beamOn;
         private float _activeIntensity;
+        private bool _starterActive;
+        private float _starterTimer;
+        private float _switchAngle = -28f;
+        private bool _isSlideSwitch;
+        private Vector3 _switchRestPos;
+        private float _switchSlide01;
 
-        private static readonly Color LensOffEmission = new Color(0.05f, 0.02f, 0.12f);
-        private static readonly Color LensOnEmission = new Color(0.46f, 0.16f, 1.35f);
+        private static readonly Color LensOffEmission = new Color(0.03f, 0.015f, 0.07f);
+        private static readonly Color LensOnEmission = new Color(0.34f, 0.13f, 0.88f); // muted grounded violet, zero neon bloom
 
         public override string HeldControlHint => GameText.ToolHintUV;
         public bool IsBeamOn => _beamOn;
@@ -56,6 +66,7 @@ namespace Ward0.Gameplay
             base.Awake();
             EnsureBeamHardware();
             SetBeamState(false, false);
+            ApplySwitchPose(true);
         }
 
         private void OnEnable()
@@ -69,6 +80,7 @@ namespace Ward0.Gameplay
             if (_beamOn || _activeIntensity > 0f)
             {
                 _beamOn = false;
+                _starterActive = false;
                 _activeIntensity = 0f;
                 ApplyBeamVisuals();
                 ResetGlobalUVUniforms();
@@ -77,7 +89,6 @@ namespace Ward0.Gameplay
 
         private void HandleNewMinerCase(string characterId, int quotaLimit)
         {
-            // Automatically shut off UV when a new miner enters so previous UV state cannot leak the next miner for free.
             if (_beamOn) SetBeamState(false, false);
         }
 
@@ -88,12 +99,20 @@ namespace Ward0.Gameplay
             ResetGlobalUVUniforms();
         }
 
-        public void BindRuntimeParts(Transform nozzle, Renderer lens)
+        public void BindRuntimeParts(Transform nozzle, Renderer lens, Transform switchPivot = null, Material directLensMat = null, bool isSlideSwitch = false)
         {
             emitterAnchor = nozzle;
             lensRenderer = lens;
+            if (directLensMat != null) _lensMat = directLensMat;
+            if (switchPivot != null)
+            {
+                toggleSwitchPivot = switchPivot;
+                _isSlideSwitch = isSlideSwitch;
+                _switchRestPos = switchPivot.localPosition;
+            }
             EnsureBeamHardware();
             ApplyBeamVisuals();
+            ApplySwitchPose(true);
         }
 
         private void EnsureBeamHardware()
@@ -137,7 +156,6 @@ namespace Ward0.Gameplay
             }
         }
 
-        /// <summary>Creates a subtle translucent cone shell for an analog-industrial UV beam feel in dusty air.</summary>
         private void BuildSubtleVolumetricCone()
         {
             _coneObj = new GameObject("UVBeamCone");
@@ -147,7 +165,7 @@ namespace Ward0.Gameplay
             _coneObj.layer = IgnoreRaycastLayer;
 
             var mf = _coneObj.AddComponent<MeshFilter>();
-            mf.sharedMesh = BuildConeMesh(0.028f, Mathf.Tan(outerSpotAngle * 0.5f * Mathf.Deg2Rad) * 1.65f, 1.65f, 20);
+            mf.sharedMesh = BuildConeMesh(0.026f, Mathf.Tan(outerSpotAngle * 0.5f * Mathf.Deg2Rad) * 1.55f, 1.55f, 20);
 
             var mr = _coneObj.AddComponent<MeshRenderer>();
             var shader = Shader.Find("Universal Render Pipeline/Unlit");
@@ -163,7 +181,7 @@ namespace Ward0.Gameplay
                 _coneMat.EnableKeyword("_SURFACE_TYPE_TRANSPARENT");
                 _coneMat.SetOverrideTag("RenderType", "Transparent");
                 _coneMat.renderQueue = (int)RenderQueue.Transparent + 10;
-                _coneMat.SetColor("_BaseColor", new Color(0.32f, 0.14f, 0.72f, 0.032f));
+                _coneMat.SetColor("_BaseColor", new Color(0.28f, 0.12f, 0.62f, 0.024f));
                 mr.sharedMaterial = _coneMat;
             }
             mr.shadowCastingMode = ShadowCastingMode.Off;
@@ -212,7 +230,9 @@ namespace Ward0.Gameplay
         protected override void OnReturned()
         {
             SetBeamState(false, _beamOn);
+            _starterActive = false;
             _activeIntensity = 0f;
+            ApplySwitchPose(true);
             ResetGlobalUVUniforms();
         }
 
@@ -238,11 +258,64 @@ namespace Ward0.Gameplay
                     emitterAnchor.rotation = Quaternion.LookRotation(toAim.normalized, cam.up);
             }
 
-            float target = _beamOn ? 1f : 0f;
-            _activeIntensity = Mathf.MoveTowards(_activeIntensity, target, dt * 10f);
+            // Evaluate vintage ~0.25s fluorescent/UV starter double-flicker curve when turned ON.
+            if (_beamOn)
+            {
+                if (_starterActive)
+                {
+                    _starterTimer += dt;
+                    _activeIntensity = EvaluateStarterCurve(_starterTimer);
+                    if (_starterTimer >= StarterDuration)
+                    {
+                        _starterActive = false;
+                        _activeIntensity = 1f;
+                    }
+                }
+                else
+                {
+                    // Tiny authentic 60 Hz ballast hum modulation once stabilized.
+                    float hum = 1f + Mathf.Sin(Time.time * 47f) * 0.012f;
+                    _activeIntensity = Mathf.Clamp01(hum);
+                }
+            }
+            else
+            {
+                _starterActive = false;
+                _activeIntensity = Mathf.MoveTowards(_activeIntensity, 0f, dt * 14f);
+            }
 
+            ApplySwitchPose(false, dt);
             ApplyBeamVisuals();
             BroadcastGlobalUVUniforms();
+        }
+
+        /// <summary>
+        /// Deterministic ~0.25s vintage Wood's lamp starter envelope:
+        /// Strike #1 -> brief dark drop -> Strike #2 -> dip -> warm-up stabilize.
+        /// </summary>
+        private static float EvaluateStarterCurve(float t)
+        {
+            if (t < 0.045f) return Mathf.Lerp(0.15f, 0.72f, t / 0.045f);
+            if (t < 0.095f) return 0.06f;
+            if (t < 0.145f) return Mathf.Lerp(0.25f, 0.90f, (t - 0.095f) / 0.050f);
+            if (t < 0.185f) return 0.18f;
+            float u = Mathf.Clamp01((t - 0.185f) / (StarterDuration - 0.185f));
+            return Mathf.SmoothStep(0.32f, 1f, u);
+        }
+
+        private void ApplySwitchPose(bool instant, float dt = 0f)
+        {
+            if (toggleSwitchPivot == null) return;
+            if (_isSlideSwitch)
+            {
+                float target01 = _beamOn ? 1f : 0f;
+                _switchSlide01 = instant ? target01 : Mathf.MoveTowards(_switchSlide01, target01, dt * 12f);
+                toggleSwitchPivot.localPosition = _switchRestPos + new Vector3(0f, 0f, _switchSlide01 * 0.008f);
+                return;
+            }
+            float target = _beamOn ? 28f : -28f;
+            _switchAngle = instant ? target : Mathf.MoveTowards(_switchAngle, target, dt * 420f);
+            toggleSwitchPivot.localRotation = Quaternion.Euler(_switchAngle, 0f, 0f);
         }
 
         private void SetBeamState(bool on, bool fireEvent)
@@ -252,19 +325,37 @@ namespace Ward0.Gameplay
                 if (!TestQuotaManager.Instance.TryUseTool(DiagnosticChannel.UV))
                 {
                     _beamOn = false;
+                    _starterActive = false;
                     _activeIntensity = 0f;
                     ApplyBeamVisuals();
                     ResetGlobalUVUniforms();
                     return;
                 }
             }
+
             _beamOn = on;
-            if (!on) _activeIntensity = 0f;
+            if (on)
+            {
+                _starterActive = true;
+                _starterTimer = 0f;
+                _activeIntensity = EvaluateStarterCurve(0f);
+            }
+            else
+            {
+                _starterActive = false;
+                _activeIntensity = 0f;
+            }
+
             ApplyBeamVisuals();
             BroadcastGlobalUVUniforms();
+
             if (fireEvent)
             {
                 ProceduralAudio.Play2D(ProceduralAudio.Beep(), 0.15f);
+                if (Controller != null)
+                    Controller.TriggerRecoil(
+                        new Vector3(0f, on ? -0.006f : -0.003f, 0.007f),
+                        new Vector3(on ? -2.8f : -1.5f, 0.5f, on ? -1.4f : 1.0f));
                 OnUVToggled?.Invoke(_beamOn);
             }
         }
@@ -286,7 +377,7 @@ namespace Ward0.Gameplay
                 bool showCone = _activeIntensity > 0.02f;
                 if (_coneObj.activeSelf != showCone) _coneObj.SetActive(showCone);
                 if (_coneMat != null && showCone)
-                    _coneMat.SetColor("_BaseColor", new Color(0.32f, 0.14f, 0.72f, 0.032f * _activeIntensity));
+                    _coneMat.SetColor("_BaseColor", new Color(0.28f, 0.12f, 0.62f, 0.024f * _activeIntensity));
             }
 
             if (_lensMat != null)

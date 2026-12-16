@@ -8,6 +8,9 @@ namespace Ward0.Gameplay
 {
     public enum ShiftPhase { Triage, Descent, Mine, Return, Complete, Failed }
 
+    /// <summary>Live status of the Cell A containment interlock hardware above the observation glass.</summary>
+    public enum ContainmentInterlockState { Standby, Armed, Incinerating, Disarmed }
+
     /// <summary>
     /// Runs the whole shift: triage miners upstairs -> facility breakdown -> descend and repair three systems while
     /// patrols hunt you -> return to the elevator. Also owns win / fail handling.
@@ -48,6 +51,8 @@ namespace Ward0.Gameplay
         public string FailReason { get; private set; }
         public MinerSubject CurrentMiner { get; private set; }
         public float ElapsedMine { get; private set; }
+        public ContainmentInterlockState InterlockState { get; private set; } = ContainmentInterlockState.Standby;
+        public event System.Action<ContainmentInterlockState> OnInterlockStateChanged;
 
         private bool _busy, _verdictReserved; private float _alarmT;
         private int _objKey = -1; private string _objText = "";
@@ -86,6 +91,7 @@ namespace Ward0.Gameplay
             _ending = EndingSequenceController.EnsureInstance(gameObject);
             _mainMenu = MainMenuOverlay.EnsureInstance(gameObject);
             _wakeUp = WakeUpIntroSequence.EnsureInstance(gameObject);
+            CheckpointAtmosphereDresser.EnsureInstance(gameObject);
             RunSaveStore.ApplyStoredSettings();
             if (_narrative != null && _narrative.IsInitialized)
             {
@@ -141,6 +147,7 @@ namespace Ward0.Gameplay
             if (_narrative != null) _narrative.StartFreshRun();
 
             Phase = ShiftPhase.Triage;
+            SetInterlockState(ContainmentInterlockState.Standby);
             MinersProcessed = 0;
             Repairs = 0;
             minersToProcess = _narrative != null && _narrative.IsInitialized
@@ -371,6 +378,7 @@ namespace Ward0.Gameplay
             }
 
             if (desk != null) desk.SetSubject(CurrentMiner);
+            SetInterlockState(ContainmentInterlockState.Armed);
             _busy = false;
             Debug.Log("[Ward0] Spawned miner [Shift " + CurrentShiftNumber + "]: " + displayName + " (prefab: " + prefab.name + ", infected=" + infected + ")");
             Say(GameText.MinerArrives(MinersProcessed + 1, minersToProcess), 4f);
@@ -433,10 +441,21 @@ namespace Ward0.Gameplay
             StartCoroutine(VerdictRoutine(m, incinerate, resolvedCharId));
         }
 
+        private void SetInterlockState(ContainmentInterlockState state)
+        {
+            if (InterlockState == state) return;
+            InterlockState = state;
+            OnInterlockStateChanged?.Invoke(state);
+        }
+
         private IEnumerator VerdictRoutine(MinerSubject m, bool incinerate, string characterId)
         {
             if (!incinerate)
             {
+                // Flush any queued/active miner dialogue immediately without dropping [DISPATCH] radio broadcasts.
+                if (_subtitles != null) _subtitles.CancelMinerSpeech();
+                // Disarm containment interlock the instant CLEAR is pulled.
+                SetInterlockState(ContainmentInterlockState.Disarmed);
                 if (m.Infected)
                 {
                     if (_narrative != null && _narrative.IsInitialized) _narrative.RecordVerdict(characterId, false, true);
@@ -448,10 +467,14 @@ namespace Ward0.Gameplay
                 }
                 Say(GameText.ClearHealthy, 3f, true);
                 yield return m.Release();
+                SetInterlockState(ContainmentInterlockState.Standby);
             }
             else
             {
+                // Flush prior miner chatter right before queueing Burn_Protest -> Burn_Scream (preserving Radio broadcasts).
+                if (_subtitles != null) _subtitles.CancelMinerSpeech();
                 // 2.5-second pre-ignition warning countdown: 4 escalating beeps + gas-valve hiss + amber grate flicker + Burn_Protest at t=0.15s.
+                SetInterlockState(ContainmentInterlockState.Incinerating);
                 Say(GameText.VerdictIncinerate, 2.4f, true);
                 yield return IncinerationWarningCountdown();
 
@@ -463,6 +486,7 @@ namespace Ward0.Gameplay
                 yield return m.Burn();
                 if (incineratorFire != null) incineratorFire.Stop();
                 if (incineratorLight != null) incineratorLight.enabled = false;
+                SetInterlockState(ContainmentInterlockState.Standby);
                 if (!m.Infected)
                 {
                     if (SanitySystem.Instance != null) SanitySystem.Instance.PunishInnocentIncineration();
@@ -571,6 +595,8 @@ namespace Ward0.Gameplay
         private void StartBreakdown()
         {
             Phase = ShiftPhase.Descent; _busy = false;
+            SetInterlockState(ContainmentInterlockState.Standby);
+            if (_subtitles != null) _subtitles.CancelMinerSpeech();
             ProceduralAudio.Play2D(ProceduralAudio.Alarm(), 0.5f);
             StartCoroutine(AlarmLoop());
             Say(GameText.Breakdown(repairsNeeded), 8f, true, HudOverlay.Tone.Danger);
@@ -694,6 +720,7 @@ namespace Ward0.Gameplay
         {
             if (Phase == ShiftPhase.Failed) return;
             Phase = ShiftPhase.Failed; FailReason = reason;
+            SetInterlockState(ContainmentInterlockState.Standby);
             RunSaveStore.Clear();
             player.Frozen = true;
             if (director != null) director.Pause();

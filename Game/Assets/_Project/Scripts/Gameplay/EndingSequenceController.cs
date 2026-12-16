@@ -178,7 +178,7 @@ namespace Ward0.Gameplay
                 "DISPATCH",
                 part1,
                 part1Audio,
-                SubtitleChannel.Radio,
+                SubtitleChannel.Ending,
                 true,
                 0.30f,
                 "radio_ending_trial_074",

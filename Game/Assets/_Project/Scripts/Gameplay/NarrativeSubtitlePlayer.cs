@@ -8,7 +8,8 @@ namespace Ward0.Gameplay
     public enum SubtitleChannel
     {
         Radio = 0,
-        Miner = 1
+        Miner = 1,
+        Ending = 2
     }
 
     /// <summary>
@@ -48,7 +49,7 @@ namespace Ward0.Gameplay
         private static readonly Color ToastAmber = new Color(0.847f, 0.608f, 0.235f);
         private static readonly GUIContent Gc = new GUIContent();
 
-        private readonly Queue<SubtitleEntry> _queue = new Queue<SubtitleEntry>();
+        private readonly List<SubtitleEntry> _queue = new List<SubtitleEntry>();
         private SubtitleEntry _active;
         private float _activeElapsed;
         private float _activeDuration;
@@ -168,7 +169,7 @@ namespace Ward0.Gameplay
 
             var entry = new SubtitleEntry
             {
-                Speaker = string.IsNullOrEmpty(speaker) ? (channel == SubtitleChannel.Radio ? "DISPATCH" : "MINER") : speaker.ToUpperInvariant(),
+                Speaker = string.IsNullOrEmpty(speaker) ? (channel == SubtitleChannel.Miner ? "MINER" : "DISPATCH") : speaker.ToUpperInvariant(),
                 Text = text,
                 AudioPath = audioPath,
                 FallbackAudioId = fallbackAudioId,
@@ -180,14 +181,56 @@ namespace Ward0.Gameplay
 
             if (urgent)
             {
+                if (channel == SubtitleChannel.Miner)
+                {
+                    // Flush only miner speech so active/queued [DISPATCH] radio broadcasts are never dropped.
+                    CancelMinerSpeech();
+                    if (_active == null)
+                    {
+                        _postDelayTimer = 0f;
+                        StartEntry(entry);
+                    }
+                    else
+                    {
+                        _queue.Insert(0, entry);
+                    }
+                    return;
+                }
+
                 InterruptAll();
                 StartEntry(entry);
                 return;
             }
 
-            _queue.Enqueue(entry);
+            _queue.Add(entry);
             if (_active == null && _postDelayTimer <= 0f)
                 AdvanceQueue();
+        }
+
+        /// <summary>
+        /// Immediately cancels all queued and active <see cref="SubtitleChannel.Miner"/> speech/audio
+        /// (plus any pending arrival coroutine) without ever cancelling or dropping <see cref="SubtitleChannel.Radio"/>
+        /// or <see cref="SubtitleChannel.Ending"/> broadcasts.
+        /// </summary>
+        public void CancelMinerSpeech()
+        {
+            if (_arrivalRoutine != null) { StopCoroutine(_arrivalRoutine); _arrivalRoutine = null; }
+
+            for (int i = _queue.Count - 1; i >= 0; i--)
+            {
+                if (_queue[i] == null || _queue[i].Channel == SubtitleChannel.Miner)
+                    _queue.RemoveAt(i);
+            }
+
+            if (_active != null && _active.Channel == SubtitleChannel.Miner)
+            {
+                if (_voiceSource != null) _voiceSource.Stop();
+                _active = null;
+                _activeElapsed = 0f;
+                _activeDuration = 0f;
+                _postDelayTimer = 0f;
+                if (_queue.Count > 0) AdvanceQueue();
+            }
         }
 
         /// <summary>Stops active speech/audio and clears any pending queued lines.</summary>
@@ -231,7 +274,7 @@ namespace Ward0.Gameplay
             }
             if (!string.IsNullOrEmpty(fallbackAudioId))
             {
-                string folder = channel == SubtitleChannel.Radio ? "NarrativeAudio/Radio/" : "NarrativeAudio/Dialogue/";
+                string folder = channel == SubtitleChannel.Miner ? "NarrativeAudio/Dialogue/" : "NarrativeAudio/Radio/";
                 var clip = Resources.Load<AudioClip>(folder + fallbackAudioId);
                 if (clip != null) return clip;
             }
@@ -242,7 +285,8 @@ namespace Ward0.Gameplay
 
         private void HandleMinerCasePrepared(CharacterProfileDto profile, MinerSymptomAssignment symptom, MinerDialogueBundle bundle)
         {
-            if (_arrivalRoutine != null) { StopCoroutine(_arrivalRoutine); _arrivalRoutine = null; }
+            // Defensively flush any leftover speech from a previous miner before queueing the new miner's lines.
+            CancelMinerSpeech();
             _testReactionPlayedForMiner = false;
             _activeMinerId = profile != null ? profile.id : "";
 
@@ -366,7 +410,9 @@ namespace Ward0.Gameplay
         private void AdvanceQueue()
         {
             if (_queue.Count == 0) return;
-            StartEntry(_queue.Dequeue());
+            var next = _queue[0];
+            _queue.RemoveAt(0);
+            StartEntry(next);
         }
 
         private void StartEntry(SubtitleEntry entry)
@@ -377,7 +423,7 @@ namespace Ward0.Gameplay
             AudioClip clip = TryLoadClip(entry.AudioPath, entry.Channel, entry.FallbackAudioId);
             if (clip != null)
             {
-                var src = entry.Channel == SubtitleChannel.Radio ? _radioSource : _voiceSource;
+                var src = entry.Channel == SubtitleChannel.Miner ? _voiceSource : _radioSource;
                 if (src != null)
                 {
                     src.Stop();
@@ -390,7 +436,7 @@ namespace Ward0.Gameplay
             {
                 _activeDuration = Mathf.Clamp(entry.Text.Length / CharsPerSecond, MinSubtitleSeconds, MaxSubtitleSeconds);
                 // Subtle synthesized squelch / intercom click when voice .wav is not yet dropped in.
-                if (entry.Channel == SubtitleChannel.Radio)
+                if (entry.Channel != SubtitleChannel.Miner)
                     ProceduralAudio.Play2D(ProceduralAudio.Beep(), 0.055f);
                 else if (!entry.Urgent)
                     ProceduralAudio.Play2D(ProceduralAudio.Beep(), 0.035f);
@@ -462,16 +508,16 @@ namespace Ward0.Gameplay
             float px = 1f / sc;
 
             if (_active != null && !NarrativeDocumentOverlay.IsOpen)
-                DrawSubtitle(W, H, px, dim);
+                DrawSubtitle(W, H, sc, px, dim);
 
             if (!EndingSequenceController.IsEndingActive && !NarrativeDocumentOverlay.IsOpen)
-                DrawProtocolToast(W, H, px, dim);
+                DrawProtocolToast(W, H, sc, px, dim);
 
             GUI.matrix = saved;
             GUI.color = Color.white;
         }
 
-        private void DrawSubtitle(float W, float H, float px, float dim)
+        private void DrawSubtitle(float W, float H, float sc, float px, float dim)
         {
             float fadeIn = Mathf.Clamp01(_activeElapsed / 0.16f);
             float fadeOut = Mathf.Clamp01((_activeDuration - _activeElapsed) / 0.28f);
@@ -481,36 +527,40 @@ namespace Ward0.Gameplay
             string tag = "[" + _active.Speaker + "]";
             string body = _active.Text;
 
-            float maxW = Mathf.Min(MaxSubtitleWidth, W - 360f);
-            Gc.text = body;
-            float singleLineW = _bodyStyle.CalcSize(Gc).x + 6f;
-            float textW = Mathf.Min(maxW, Mathf.Max(220f, singleLineW));
-            float textH = _bodyStyle.CalcHeight(Gc, textW);
-
             float padX = 16f;
             float padY = 9f;
+            float safeMargin = Mathf.Max(24f, 24f / sc);
+            float maxBoxW = Mathf.Max(140f, Mathf.Min(MaxSubtitleWidth, W - safeMargin * 2f));
+            float maxTextW = Mathf.Max(100f, maxBoxW - padX * 2f);
+
+            Gc.text = body;
+            float singleLineW = _bodyStyle.CalcSize(Gc).x + 6f;
+            float textW = Mathf.Min(maxTextW, Mathf.Max(Mathf.Min(220f, maxTextW), singleLineW));
+            float textH = _bodyStyle.CalcHeight(Gc, textW);
+
             float tagH = _speakerStyle.lineHeight + 3f;
-            float boxW = textW + padX * 2f;
+            float boxW = Mathf.Min(textW + padX * 2f, W - safeMargin * 2f);
             float boxH = padY * 2f + tagH + textH;
 
-            // Sits bottom-center above STAMINA/TORCH/SANITY and above held-tool hint (H - 74), never overlapping crosshair prompt.
-            float x = Mathf.Round((W - boxW) * 0.5f);
-            float y = Mathf.Round(H - 102f - boxH);
+            // Clamped horizontally to stay inside [safeMargin, W - safeMargin] at any Game View aspect ratio.
+            float x = Mathf.Round(Mathf.Max(safeMargin, (W - boxW) * 0.5f));
+            float y = Mathf.Round(Mathf.Max(safeMargin, H - 102f - boxH));
 
             GUI.color = new Color(BackingCol.r, BackingCol.g, BackingCol.b, BackingCol.a * alpha);
             GUI.DrawTexture(new Rect(x, y, boxW, boxH), Texture2D.whiteTexture);
 
-            Color tagCol = _active.Channel == SubtitleChannel.Radio ? DispatchTag : AmberSpeaker;
+            Color tagCol = _active.Channel == SubtitleChannel.Miner ? AmberSpeaker : DispatchTag;
             GUI.color = new Color(tagCol.r, tagCol.g, tagCol.b, 0.55f * alpha);
             GUI.DrawTexture(new Rect(x, y, boxW, px), Texture2D.whiteTexture);
             GUI.color = new Color(HairlineCol.r, HairlineCol.g, HairlineCol.b, HairlineCol.a * alpha);
             GUI.DrawTexture(new Rect(x, y + boxH - px, boxW, px), Texture2D.whiteTexture);
 
-            DrawShadowedLabel(new Rect(x + padX, y + padY, textW, tagH), tag, _speakerStyle, new Color(tagCol.r, tagCol.g, tagCol.b, 0.94f * alpha), px);
-            DrawShadowedLabel(new Rect(x + padX, y + padY + tagH, textW, textH + 2f), body, _bodyStyle, new Color(CreamBody.r, CreamBody.g, CreamBody.b, 0.96f * alpha), px);
+            float innerW = Mathf.Max(60f, boxW - padX * 2f);
+            DrawShadowedLabel(new Rect(x + padX, y + padY, innerW, tagH), tag, _speakerStyle, new Color(tagCol.r, tagCol.g, tagCol.b, 0.94f * alpha), px);
+            DrawShadowedLabel(new Rect(x + padX, y + padY + tagH, innerW, textH + 2f), body, _bodyStyle, new Color(CreamBody.r, CreamBody.g, CreamBody.b, 0.96f * alpha), px);
         }
 
-        private void DrawProtocolToast(float W, float H, float px, float dim)
+        private void DrawProtocolToast(float W, float H, float sc, float px, float dim)
         {
             var store = NarrativeLogStore.Instance;
             if (store == null) return;
@@ -519,11 +569,12 @@ namespace Ward0.Gameplay
             string msg = store.ActiveToastText;
             if (string.IsNullOrEmpty(msg)) return;
 
+            float safeMargin = Mathf.Max(24f, 24f / sc);
             Gc.text = msg;
-            float tw = _toastStyle.CalcSize(Gc).x + 20f;
+            float tw = Mathf.Min(_toastStyle.CalcSize(Gc).x + 20f, Mathf.Max(120f, W - safeMargin * 2f));
             float th = _toastStyle.lineHeight + 10f;
-            float x = 24f;
-            float y = 24f;
+            float x = safeMargin;
+            float y = safeMargin;
 
             GUI.color = new Color(BackingCol.r, BackingCol.g, BackingCol.b, 0.72f * a);
             GUI.DrawTexture(new Rect(x, y, tw, th), Texture2D.whiteTexture);

@@ -512,7 +512,9 @@ namespace Ward0.Gameplay
             float blockedA = q.BlockedNoticeAlpha;
             if (blockedA > 0.01f)
             {
-                Label(new Rect((W - 460f) * 0.5f, H * 0.5f + 86f, 460f, 22f), GameText.QuotaDepleted, _msgS, A(Rust, 0.92f * blockedA));
+                float bw = Mathf.Min(460f, Mathf.Max(120f, W - 48f));
+                float bx = Mathf.Max(24f, (W - bw) * 0.5f);
+                Label(new Rect(bx, H * 0.5f + 86f, bw, 22f), GameText.QuotaDepleted, _msgS, A(Rust, 0.92f * blockedA));
             }
         }
 
@@ -578,12 +580,13 @@ namespace Ward0.Gameplay
         {
             if (!_curActive) return;
             float a = Mathf.Clamp01(Mathf.Min(_curT / 0.2f, (_cur.Seconds - _curT) / 0.45f));
-            float maxW = Mathf.Min(MsgMaxW, W - 2f * Edge);
+            float maxW = Mathf.Max(120f, Mathf.Min(MsgMaxW, W - 48f));
             if (!ReferenceEquals(_msgSrc, _cur.Text) || _msgW != maxW)
             {
-                _msgSrc = _cur.Text; _msgW = maxW; float tw; Measure(_cur.Text, _msgS, maxW, out tw, out _msgH); _msgTextW = tw;
+                _msgSrc = _cur.Text; _msgW = maxW; float tw; Measure(_cur.Text, _msgS, maxW, out tw, out _msgH); _msgTextW = Mathf.Min(tw, maxW);
             }
-            Label(new Rect((W - _msgTextW) / 2f, MsgY, _msgTextW, _msgH), _cur.Text, _msgS, ToneText(_cur.Tone, a));
+            float mx = Mathf.Max(24f, (W - _msgTextW) * 0.5f);
+            Label(new Rect(mx, MsgY, _msgTextW, _msgH), _cur.Text, _msgS, ToneText(_cur.Tone, a));
         }
 
         private void DrawHint(Camera cam, float sc, float W, float H)
@@ -595,10 +598,11 @@ namespace Ward0.Gameplay
             string label = hd.StepLabel.Length > 0 ? hd.StepLabel : GameText.HintCaption;
             if (!ReferenceEquals(_hintLabelSrc, label)) { _hintLabelSrc = label; _hintLabelW = _badgeS.CalcSize(C(label)).x; }
             float noteW = allowHintToggleKey ? 16f + _hintNoteW : 0f, chrome = _hintLabelW + 12f + noteW;
-            float inner = Mathf.Max(160f, Mathf.Min(HintMaxW, W * HintMaxFrac) - chrome);
+            float maxTotalW = Mathf.Max(160f, Mathf.Min(HintMaxW, Mathf.Min(W * HintMaxFrac, W - 48f)));
+            float inner = Mathf.Max(80f, maxTotalW - chrome);
             if (!ReferenceEquals(_hintSrc, hd.Text) || _hintW != inner) { _hintSrc = hd.Text; _hintW = inner; Measure(hd.Text, _hintS, inner, out _hintTextW, out _hintH); }
-            float pw = chrome + _hintTextW, ph = _hintH, a = Mathf.Clamp01((Time.unscaledTime - hd.ChangedAt) / 0.25f);
-            float x = (W - pw) / 2f, y = H - Bottom - ph; _hintTop = y;
+            float pw = Mathf.Min(chrome + _hintTextW, W - 48f), ph = _hintH, a = Mathf.Clamp01((Time.unscaledTime - hd.ChangedAt) / 0.25f);
+            float x = Mathf.Max(24f, (W - pw) * 0.5f), y = H - Bottom - ph; _hintTop = y;
             Label(new Rect(x, y + 2f, _hintLabelW + 2f, 18f), label, _badgeS, A(Amber, a)); x += _hintLabelW + 12f;
             Label(new Rect(x, y, _hintTextW + 2f, ph), hd.Text, _hintS, ToneText(hd.Tone, a)); x += _hintTextW + 16f;
             if (allowHintToggleKey) Label(new Rect(x, y + 5f, _hintNoteW + 2f, 14f), GameText.HintHideNote, _noteS, A(Bone, 0.4f * a));
@@ -644,10 +648,11 @@ namespace Ward0.Gameplay
         private void DrawControlsHint(float W, float H)
         {
             if (_legendA < 0.01f) return;
-            float maxW = Mathf.Min(W - 2f * Edge, W * 0.62f);
+            float maxW = Mathf.Max(120f, Mathf.Min(W - 48f, W * 0.62f));
             if (!ReferenceEquals(_ctrlSrc, GameText.ControlsHint) || _ctrlW != maxW) { _ctrlSrc = GameText.ControlsHint; _ctrlW = maxW; Measure(GameText.ControlsHint, _ctrlS, maxW, out _ctrlTextW, out _ctrlH); }
+            float cw = Mathf.Min(_ctrlTextW, W - 48f);
             float y = _hintTop - (_hintTop < H - Bottom ? 8f : 0f) - _ctrlH;
-            Label(new Rect((W - _ctrlTextW) / 2f, y, _ctrlTextW, _ctrlH), GameText.ControlsHint, _ctrlS, A(Bone, 0.7f * _legendA));
+            Label(new Rect(Mathf.Max(24f, (W - cw) * 0.5f), y, cw, _ctrlH), GameText.ControlsHint, _ctrlS, A(Bone, 0.7f * _legendA));
         }
 
         private void DrawEnd(float W, float H)

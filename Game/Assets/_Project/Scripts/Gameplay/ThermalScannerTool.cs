@@ -127,7 +127,10 @@ namespace Ward0.Gameplay
         protected override void Update()
         {
             base.Update();
-            if (_humSource != null && _humSource.isPlaying && (PauseMenuOverlay.IsPaused || !IsHeld || !_isScanning))
+            if (_humSource != null && _humSource.isPlaying
+                && (PauseMenuOverlay.IsPaused || Time.timeScale <= 0.0001f
+                    || MainMenuOverlay.IsOpen || NarrativeDocumentOverlay.IsOpen || EndingSequenceController.IsEndingActive
+                    || !IsHeld || !_isScanning))
                 StopScanHumImmediate();
         }
 
@@ -738,7 +741,7 @@ namespace Ward0.Gameplay
             if (_humSource != null)
             {
                 float wantVol = _isScanning ? 0.14f : 0f;
-                if (wantVol > 0.001f && !_humSource.isPlaying) _humSource.Play();
+                if (wantVol > 0.001f && !_humSource.isPlaying) { _humSource.volume = 0f; _humSource.Play(); }
                 _humSource.volume = Mathf.MoveTowards(_humSource.volume, wantVol, dt * 1.4f);
                 if (wantVol <= 0.001f && _humSource.volume <= 0.001f && _humSource.isPlaying) _humSource.Stop();
             }

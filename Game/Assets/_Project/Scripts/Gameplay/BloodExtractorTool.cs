@@ -52,6 +52,7 @@ namespace Ward0.Gameplay
         private float _displayTimer;
         private BloodState _lastResult = BloodState.Clear;
         private AudioSource _drawSource;
+        private bool _drawPaused;
 
         private GUIStyle _readoutStyle;
         private static readonly GUIContent Gc = new GUIContent();
@@ -83,7 +84,35 @@ namespace Ward0.Gameplay
 
         private void StopDrawAudio()
         {
-            if (_drawSource != null && _drawSource.isPlaying) _drawSource.Stop();
+            _drawPaused = false;
+            if (_drawSource != null) _drawSource.Stop();
+        }
+
+        protected override void Update()
+        {
+            base.Update();
+            if (_drawSource == null) return;
+            bool paused = PauseMenuOverlay.IsPaused || Time.timeScale <= 0.0001f;
+            if (paused)
+            {
+                if (_drawSource.isPlaying)
+                {
+                    _drawSource.Pause();
+                    _drawPaused = true;
+                }
+                return;
+            }
+            if (_drawPaused)
+            {
+                _drawPaused = false;
+                if (IsHeld && _mode == DisplayMode.Sampling && !MainMenuOverlay.IsOpen && !NarrativeDocumentOverlay.IsOpen && !EndingSequenceController.IsEndingActive)
+                    _drawSource.UnPause();
+                else
+                    _drawSource.Stop();
+                return;
+            }
+            if (_drawSource.isPlaying && (!IsHeld || _mode != DisplayMode.Sampling || MainMenuOverlay.IsOpen || NarrativeDocumentOverlay.IsOpen || EndingSequenceController.IsEndingActive))
+                StopDrawAudio();
         }
 
         private void OnEnable()
@@ -457,7 +486,7 @@ namespace Ward0.Gameplay
                     _mode = DisplayMode.Sampling;
                     SetFillAndPlunger(0f);
                     EnsureDrawSource();
-                    if (_drawSource != null) { _drawSource.Stop(); _drawSource.Play(); }
+                    if (_drawSource != null) { _drawPaused = false; _drawSource.Stop(); _drawSource.Play(); }
                     if (Controller != null)
                         Controller.TriggerRecoil(new Vector3(0f, -0.005f, 0.012f), new Vector3(2.4f, 0f, -1.0f));
                     OnBloodSampleStart?.Invoke(this, directMiner);

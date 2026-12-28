@@ -31,6 +31,7 @@ namespace Ward0.Gameplay
         private int _gasSources; private float _heartT;
         private float _endingDistressOverride = -1f;
         private AudioSource _gasLoopSource;
+        private bool _gasPaused;
 
         public float Baseline => baseline;
         public float Decay => decay;
@@ -68,6 +69,16 @@ namespace Ward0.Gameplay
             _gasLoopSource.playOnAwake = false;
             _gasLoopSource.spatialBlend = 0f;
             _gasLoopSource.volume = 0f;
+        }
+
+        private void OnDisable()
+        {
+            _gasPaused = false;
+            if (_gasLoopSource != null)
+            {
+                _gasLoopSource.volume = 0f;
+                _gasLoopSource.Stop();
+            }
         }
 
         public void ApplyDifficulty(GameDifficulty difficulty)
@@ -112,15 +123,30 @@ namespace Ward0.Gameplay
             if (_gasLoopSource == null) return;
             // Strictly active only inside mine GasZones (_gasSources > 0); completely silent upstairs.
             bool paused = PauseMenuOverlay.IsPaused || Time.timeScale <= 0.0001f;
-            bool inMineGas = _gasSources > 0 && !paused && !EndingSequenceController.IsEndingActive;
+            bool inMineGas = _gasSources > 0 && !paused
+                && !MainMenuOverlay.IsOpen && !WakeUpIntroSequence.IsPlaying && !EndingSequenceController.IsEndingActive;
             float targetVol = inMineGas ? Mathf.Lerp(0.11f, 0.24f, Mathf.Clamp01(decay / 65f)) : 0f;
 
             if (paused)
             {
-                if (_gasLoopSource.isPlaying) _gasLoopSource.Pause();
+                if (_gasLoopSource.isPlaying)
+                {
+                    _gasLoopSource.Pause();
+                    _gasPaused = true;
+                }
                 return;
             }
-            if (targetVol > 0.002f && !_gasLoopSource.isPlaying) _gasLoopSource.Play();
+            if (_gasPaused)
+            {
+                _gasPaused = false;
+                if (targetVol > 0.002f) _gasLoopSource.UnPause();
+                else { _gasLoopSource.volume = 0f; _gasLoopSource.Stop(); return; }
+            }
+            if (targetVol > 0.002f && !_gasLoopSource.isPlaying)
+            {
+                _gasLoopSource.volume = 0f;
+                _gasLoopSource.Play();
+            }
             _gasLoopSource.volume = Mathf.MoveTowards(_gasLoopSource.volume, targetVol, Time.deltaTime * 0.45f);
             if (targetVol <= 0.001f && _gasLoopSource.volume <= 0.001f && _gasLoopSource.isPlaying)
                 _gasLoopSource.Stop();

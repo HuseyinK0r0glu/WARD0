@@ -408,6 +408,7 @@ namespace Ward0.Gameplay
         /// <summary>Plays a one-shot 3D sound at a position.</summary>
         public static AudioSource PlayAt(AudioClip clip, Vector3 pos, float volume = 1f, float maxDistance = 20f, float pitch = 1f)
         {
+            if (clip == null) return null;
             var go = new GameObject("SFX_" + clip.name); go.transform.position = pos;
             var a = go.AddComponent<AudioSource>(); a.clip = clip; a.volume = volume; a.pitch = pitch; a.spatialBlend = 1f; a.rolloffMode = AudioRolloffMode.Linear; a.minDistance = 1.5f; a.maxDistance = maxDistance;
             a.Play(); Object.Destroy(go, clip.length / Mathf.Max(0.2f, pitch) + 0.2f);
@@ -417,6 +418,7 @@ namespace Ward0.Gameplay
         /// <summary>Plays a non-positional sound.</summary>
         public static void Play2D(AudioClip clip, float volume = 1f)
         {
+            if (clip == null) return;
             var go = new GameObject("SFX2D_" + clip.name); var a = go.AddComponent<AudioSource>(); a.clip = clip; a.volume = volume; a.spatialBlend = 0f; a.Play(); Object.Destroy(go, clip.length + 0.2f);
         }
     }

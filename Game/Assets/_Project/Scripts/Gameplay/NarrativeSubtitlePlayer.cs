@@ -432,14 +432,16 @@ namespace Ward0.Gameplay
             AudioClip clip = TryLoadClip(entry.AudioPath, entry.Channel, entry.FallbackAudioId);
             if (clip != null)
             {
+                float leadIn = entry.Channel != SubtitleChannel.Miner ? 0.16f : (!entry.Urgent ? 0.08f : 0f);
                 var src = entry.Channel == SubtitleChannel.Miner ? _voiceSource : _radioSource;
                 if (src != null)
                 {
                     src.Stop();
                     src.clip = clip;
-                    src.Play();
+                    if (leadIn > 0f) src.PlayDelayed(leadIn);
+                    else src.Play();
                 }
-                _activeDuration = clip.length + 0.40f;
+                _activeDuration = leadIn + clip.length + 0.40f;
             }
             else
             {

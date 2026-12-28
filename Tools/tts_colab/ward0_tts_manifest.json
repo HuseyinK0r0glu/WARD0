@@ -1,0 +1,2356 @@
+{
+  "schema_version": "1.0",
+  "project": "WARD 0",
+  "target_unity_resources_dir": "Game/Assets/_Project/Resources/NarrativeAudio",
+  "export_format": {
+    "sample_rate_hz": 22050,
+    "channels": 1,
+    "subtype": "PCM_16",
+    "target_rms_dbfs": -18.0,
+    "peak_ceiling_dbfs": -1.5
+  },
+  "total_entries": 101,
+  "counts": {
+    "dialogue": 90,
+    "radio": 9,
+    "ending": 2,
+    "speakers": 11
+  },
+  "voice_cast": {
+    "dispatch": {
+      "display_name": "Dispatch Supervisor",
+      "gender": "male",
+      "age_accent": "40s UK corporate compliance supervisor, cold, flat, faintly detached",
+      "edge_voice": "en-GB-RyanNeural",
+      "fallback_voices": [
+        "en-GB-ThomasNeural",
+        "en-US-ChristopherNeural"
+      ],
+      "rate": "-6%",
+      "pitch": "-4Hz",
+      "normal_params": {
+        "exaggeration": 0.28,
+        "cfg_weight": 0.58,
+        "temperature": 0.65
+      },
+      "calibration_text": "Checkpoint Seven, compliance telemetry is active. Keep the quarantine chute moving on schedule. Log every diagnostic reading cleanly, verify secondary anomalies before authorization, and do not deviate from containment protocol."
+    },
+    "rauf_demir": {
+      "display_name": "Rauf Demir",
+      "file_prefix": "01_rauf_demir",
+      "gender": "male",
+      "age_accent": "50s male Shift Foreman, raspy sturdy baritone, clipped commanding cadence",
+      "edge_voice": "en-US-ChristopherNeural",
+      "fallback_voices": [
+        "en-US-EricNeural",
+        "en-US-GuyNeural"
+      ],
+      "rate": "-8%",
+      "pitch": "-9Hz",
+      "normal_params": {
+        "exaggeration": 0.5,
+        "cfg_weight": 0.5,
+        "temperature": 0.7
+      },
+      "calibration_text": "Twenty years underground on this coal seam and I still know every bulkhead bolt by hand. Check your gauges, mark the shift ledger, and unlock the gate. My crew has work waiting."
+    },
+    "leyla_karaca": {
+      "display_name": "Leyla Karaca",
+      "file_prefix": "02_leyla_karaca",
+      "gender": "female",
+      "age_accent": "Late 30s female Medical & Compliance officer, cold, crisp clinical diction",
+      "edge_voice": "en-GB-SoniaNeural",
+      "fallback_voices": [
+        "en-GB-LibbyNeural",
+        "en-US-AriaNeural"
+      ],
+      "rate": "+3%",
+      "pitch": "-2Hz",
+      "normal_params": {
+        "exaggeration": 0.48,
+        "cfg_weight": 0.5,
+        "temperature": 0.68
+      },
+      "calibration_text": "Medical Compliance audit, timestamp confirmed. Record the baseline telemetry accurately before clearing the latch. Fatigue and stimulant tablets will elevate resting pulse, so cross-check every instrument by the book."
+    },
+    "ece_yilmaz": {
+      "display_name": "Ece Yilmaz",
+      "file_prefix": "03_ece_yilmaz",
+      "gender": "female",
+      "age_accent": "Late 20s female Senior Geologist, sharp, impatient, faintly sarcastic",
+      "edge_voice": "en-US-AriaNeural",
+      "fallback_voices": [
+        "en-US-MichelleNeural",
+        "en-CA-ClaraNeural"
+      ],
+      "rate": "+5%",
+      "pitch": "+1Hz",
+      "normal_params": {
+        "exaggeration": 0.6,
+        "cfg_weight": 0.42,
+        "temperature": 0.74
+      },
+      "calibration_text": "I filed three pressure warnings on Seam Four before blasting cracked the whole wall open. Now I am stuck behind glass covered in reagent dye. Run your little scanner and open up."
+    },
+    "mert_aslan": {
+      "display_name": "Mert Aslan",
+      "file_prefix": "04_mert_aslan",
+      "gender": "male",
+      "age_accent": "Early 30s male Blasting Specialist, casual, cocky street-edge cadence",
+      "edge_voice": "en-US-GuyNeural",
+      "fallback_voices": [
+        "en-AU-WilliamNeural",
+        "en-US-AndrewNeural"
+      ],
+      "rate": "+3%",
+      "pitch": "-2Hz",
+      "normal_params": {
+        "exaggeration": 0.58,
+        "cfg_weight": 0.43,
+        "temperature": 0.74
+      },
+      "calibration_text": "Easy there, doc, nobody is jumping through the window. Setting charges all night leaves rock dust in your chest and fumes in your blood. Take your reading so I can grab some air."
+    },
+    "hakan_sonmez": {
+      "display_name": "Hakan Sonmez",
+      "file_prefix": "05_hakan_sonmez",
+      "gender": "male",
+      "age_accent": "Late 40s male Elevator Technician, warm tired mid-register with dry protective humor",
+      "edge_voice": "en-US-EricNeural",
+      "fallback_voices": [
+        "en-CA-LiamNeural",
+        "en-US-RogerNeural"
+      ],
+      "rate": "-5%",
+      "pitch": "-5Hz",
+      "normal_params": {
+        "exaggeration": 0.53,
+        "cfg_weight": 0.47,
+        "temperature": 0.71
+      },
+      "calibration_text": "Listen, kid, the main lift cables are holding fine, even if the shaft draft feels like a freezer. Take your time with the board, keep a steady hand, and watch out for the rookies."
+    },
+    "nisan_korkmaz": {
+      "display_name": "Nisan Korkmaz",
+      "file_prefix": "06_nisan_korkmaz",
+      "gender": "female",
+      "age_accent": "Early 20s female Electrical Engineer, fast-talking, self-correcting, anxious",
+      "edge_voice": "en-US-JennyNeural",
+      "fallback_voices": [
+        "en-US-AvaNeural",
+        "en-GB-MaisieNeural"
+      ],
+      "rate": "+8%",
+      "pitch": "+4Hz",
+      "normal_params": {
+        "exaggeration": 0.62,
+        "cfg_weight": 0.4,
+        "temperature": 0.75
+      },
+      "calibration_text": "Okay, wait, let me explain first. Sub-grid panel four arced right across my wrist when the relay dropped, so my pulse is racing, sorry, I will stand totally still while you finish the scan."
+    },
+    "samuel_okoye": {
+      "display_name": "Samuel Okoye",
+      "file_prefix": "07_samuel_okoye",
+      "gender": "male",
+      "age_accent": "Mid-30s male Pump Operator, deep, measured, polite Nigerian English cadence",
+      "edge_voice": "en-NG-AbeoNeural",
+      "fallback_voices": [
+        "en-KE-ChilembaNeural",
+        "en-ZA-LukeNeural"
+      ],
+      "rate": "-7%",
+      "pitch": "-6Hz",
+      "normal_params": {
+        "exaggeration": 0.48,
+        "cfg_weight": 0.5,
+        "temperature": 0.68
+      },
+      "calibration_text": "Good evening, technician. Please take every measurement you require. I stood six hours in freezing pump runoff holding the lower intake valve shut, so my skin will read cold, nothing more."
+    },
+    "mei_chen": {
+      "display_name": "Mei Chen",
+      "file_prefix": "08_mei_chen",
+      "gender": "female",
+      "age_accent": "Late 20s female Rail & Lamp Tech, low, flat, economical Hong Kong/East Asian English delivery",
+      "edge_voice": "en-HK-YanNeural",
+      "fallback_voices": [
+        "en-SG-LunaNeural",
+        "en-US-EmmaNeural"
+      ],
+      "rate": "-3%",
+      "pitch": "-4Hz",
+      "normal_params": {
+        "exaggeration": 0.42,
+        "cfg_weight": 0.52,
+        "temperature": 0.66
+      },
+      "calibration_text": "Rail spur lamps checked. Chalk markers updated from junction two to the lower pump room. Grease on my cuffs, rust cuts on both wrists. Run your instruments and clear the door."
+    },
+    "ibrahim_kaya": {
+      "display_name": "Ibrahim Kaya",
+      "file_prefix": "09_ibrahim_kaya",
+      "gender": "male",
+      "age_accent": "Mid-30s male Quartermaster, hushed, low conspiratorial cadence leaning close to glass",
+      "edge_voice": "en-US-SteffanNeural",
+      "fallback_voices": [
+        "en-IE-ConnorNeural",
+        "en-US-BrianNeural"
+      ],
+      "rate": "-4%",
+      "pitch": "-4Hz",
+      "normal_params": {
+        "exaggeration": 0.56,
+        "cfg_weight": 0.45,
+        "temperature": 0.73
+      },
+      "calibration_text": "Keep your voice down and look at the crate serial numbers. Half the filter seals in the depot were broken before this shift even started. Ask yourself who signed that manifest upstairs."
+    },
+    "amina_diallo": {
+      "display_name": "Amina Diallo",
+      "file_prefix": "10_amina_diallo",
+      "gender": "female",
+      "age_accent": "Early 30s female Headcount Clerk, articulate West African English cadence, tense rhythmic precision",
+      "edge_voice": "en-NG-EzinneNeural",
+      "fallback_voices": [
+        "en-KE-AsiliaNeural",
+        "en-TZ-ImaniNeural"
+      ],
+      "rate": "+2%",
+      "pitch": "+1Hz",
+      "normal_params": {
+        "exaggeration": 0.58,
+        "cfg_weight": 0.43,
+        "temperature": 0.74
+      },
+      "calibration_text": "Ten workers descended on shift seven, every badge logged by my own hand. Now three names are missing from the master tally, and the air in this glass chamber feels far too small."
+    }
+  },
+  "entries": [
+    {
+      "id": "01_rauf_demir/Intro_Healthy",
+      "relative_wav_path": "Dialogue/rauf_demir/Intro_Healthy.wav",
+      "unity_resource_key": "NarrativeAudio/Dialogue/rauf_demir/Intro_Healthy",
+      "fallback_audio_id": "rauf_demir_intro_healthy",
+      "speaker_id": "rauf_demir",
+      "speaker_name": "Rauf Demir",
+      "channel": "miner",
+      "slot": "Intro_Healthy",
+      "voice_direction": "50s male, raspy yet sturdy baritone, short clipped breaths, near-commanding foreman cadence.",
+      "subtitle_text": "Twenty years on this seam and I'm still waiting in glass boxes. Run your screens, kid. Yeah, my chest sounds like wet gravel—that's coal dust, not whatever's down there.",
+      "tts_text": "Twenty years on this seam and I'm still waiting in glass boxes. Run your screens, kid. Yeah, my chest sounds like wet gravel, that's coal dust, not whatever's down there.",
+      "chatterbox_params": {
+        "exaggeration": 0.5,
+        "cfg_weight": 0.5,
+        "temperature": 0.7
+      },
+      "dsp_profile": "intercom",
+      "split_dramatic_pause": false,
+      "pause_sec": 0.0
+    },
+    {
+      "id": "01_rauf_demir/Intro_Infected",
+      "relative_wav_path": "Dialogue/rauf_demir/Intro_Infected.wav",
+      "unity_resource_key": "NarrativeAudio/Dialogue/rauf_demir/Intro_Infected",
+      "fallback_audio_id": "rauf_demir_intro_infected",
+      "speaker_id": "rauf_demir",
+      "speaker_name": "Rauf Demir",
+      "channel": "miner",
+      "slot": "Intro_Infected",
+      "voice_direction": "50s male, raspy yet sturdy baritone, short clipped breaths, near-commanding foreman cadence.",
+      "subtitle_text": "Don't waste my time staring through the pane. I sealed the lower bulkhead myself. Check the board, stamp the sheet, and open the door—my crew's still waiting.",
+      "tts_text": "Don't waste my time staring through the pane. I sealed the lower bulkhead myself. Check the board, stamp the sheet, and open the door, my crew's still waiting.",
+      "chatterbox_params": {
+        "exaggeration": 0.5,
+        "cfg_weight": 0.5,
+        "temperature": 0.7
+      },
+      "dsp_profile": "intercom",
+      "split_dramatic_pause": false,
+      "pause_sec": 0.0
+    },
+    {
+      "id": "01_rauf_demir/Forward_Defend",
+      "relative_wav_path": "Dialogue/rauf_demir/Forward_Defend.wav",
+      "unity_resource_key": "NarrativeAudio/Dialogue/rauf_demir/Forward_Defend",
+      "fallback_audio_id": "rauf_demir_forward_defend",
+      "speaker_id": "rauf_demir",
+      "speaker_name": "Rauf Demir",
+      "channel": "miner",
+      "slot": "Forward_Defend",
+      "voice_direction": "50s male, raspy yet sturdy baritone, short clipped breaths, near-commanding foreman cadence.",
+      "subtitle_text": "If Karaca comes up next, don't let her pulse spook you. Woman's been running on black coffee and spite for thirty hours straight. She's wound tight, not sick.",
+      "tts_text": "If Karaca comes up next, don't let her pulse spook you. Woman's been running on black coffee and spite for thirty hours straight. She's wound tight, not sick.",
+      "chatterbox_params": {
+        "exaggeration": 0.5,
+        "cfg_weight": 0.5,
+        "temperature": 0.7
+      },
+      "dsp_profile": "intercom",
+      "split_dramatic_pause": false,
+      "pause_sec": 0.0
+    },
+    {
+      "id": "01_rauf_demir/Forward_Warn",
+      "relative_wav_path": "Dialogue/rauf_demir/Forward_Warn.wav",
+      "unity_resource_key": "NarrativeAudio/Dialogue/rauf_demir/Forward_Warn",
+      "fallback_audio_id": "rauf_demir_forward_warn",
+      "speaker_id": "rauf_demir",
+      "speaker_name": "Rauf Demir",
+      "channel": "miner",
+      "slot": "Forward_Warn",
+      "voice_direction": "50s male, raspy yet sturdy baritone, short clipped breaths, near-commanding foreman cadence.",
+      "subtitle_text": "Watch Karaca when she gets here. Handed me a clipboard at the shaft head—her fingers felt like cold pipe iron, and she kept tucking her collar up.",
+      "tts_text": "Watch Karaca when she gets here. Handed me a clipboard at the shaft head, her fingers felt like cold pipe iron, and she kept tucking her collar up.",
+      "chatterbox_params": {
+        "exaggeration": 0.5,
+        "cfg_weight": 0.5,
+        "temperature": 0.7
+      },
+      "dsp_profile": "intercom",
+      "split_dramatic_pause": false,
+      "pause_sec": 0.0
+    },
+    {
+      "id": "01_rauf_demir/Backward_PartnerCleared",
+      "relative_wav_path": "Dialogue/rauf_demir/Backward_PartnerCleared.wav",
+      "unity_resource_key": "NarrativeAudio/Dialogue/rauf_demir/Backward_PartnerCleared",
+      "fallback_audio_id": "rauf_demir_backward_partner_cleared",
+      "speaker_id": "rauf_demir",
+      "speaker_name": "Rauf Demir",
+      "channel": "miner",
+      "slot": "Backward_PartnerCleared",
+      "voice_direction": "50s male, raspy yet sturdy baritone, short clipped breaths, near-commanding foreman cadence.",
+      "subtitle_text": "Karaca made it through? Good. She can file her precious report upstairs—long as she leaves my name off the casualty list.",
+      "tts_text": "Karaca made it through? Good. She can file her precious report upstairs, long as she leaves my name off the casualty list.",
+      "chatterbox_params": {
+        "exaggeration": 0.5,
+        "cfg_weight": 0.5,
+        "temperature": 0.7
+      },
+      "dsp_profile": "intercom",
+      "split_dramatic_pause": false,
+      "pause_sec": 0.0
+    },
+    {
+      "id": "01_rauf_demir/Backward_PartnerIncinerated",
+      "relative_wav_path": "Dialogue/rauf_demir/Backward_PartnerIncinerated.wav",
+      "unity_resource_key": "NarrativeAudio/Dialogue/rauf_demir/Backward_PartnerIncinerated",
+      "fallback_audio_id": "rauf_demir_backward_partner_incinerated",
+      "speaker_id": "rauf_demir",
+      "speaker_name": "Rauf Demir",
+      "channel": "miner",
+      "slot": "Backward_PartnerIncinerated",
+      "voice_direction": "50s male, raspy yet sturdy baritone, short clipped breaths, near-commanding foreman cadence.",
+      "subtitle_text": "Smell that? Don't tell me you burned Karaca. We didn't see eye to eye, kid, but she followed every damn rule in the book.",
+      "tts_text": "Smell that? Don't tell me you burned Karaca. We didn't see eye to eye, kid, but she followed every damn rule in the book.",
+      "chatterbox_params": {
+        "exaggeration": 0.5,
+        "cfg_weight": 0.5,
+        "temperature": 0.7
+      },
+      "dsp_profile": "intercom",
+      "split_dramatic_pause": false,
+      "pause_sec": 0.0
+    },
+    {
+      "id": "01_rauf_demir/Test_Reaction",
+      "relative_wav_path": "Dialogue/rauf_demir/Test_Reaction.wav",
+      "unity_resource_key": "NarrativeAudio/Dialogue/rauf_demir/Test_Reaction",
+      "fallback_audio_id": "rauf_demir_test_reaction",
+      "speaker_id": "rauf_demir",
+      "speaker_name": "Rauf Demir",
+      "channel": "miner",
+      "slot": "Test_Reaction",
+      "voice_direction": "50s male, raspy yet sturdy baritone, short clipped breaths, near-commanding foreman cadence.",
+      "subtitle_text": "Careful with that thing—shine it in my eyes and we're gonna have a problem.",
+      "tts_text": "Careful with that thing, shine it in my eyes and we're gonna have a problem.",
+      "chatterbox_params": {
+        "exaggeration": 0.5,
+        "cfg_weight": 0.5,
+        "temperature": 0.7
+      },
+      "dsp_profile": "intercom",
+      "split_dramatic_pause": false,
+      "pause_sec": 0.0
+    },
+    {
+      "id": "01_rauf_demir/Burn_Protest",
+      "relative_wav_path": "Dialogue/rauf_demir/Burn_Protest.wav",
+      "unity_resource_key": "NarrativeAudio/Dialogue/rauf_demir/Burn_Protest",
+      "fallback_audio_id": "rauf_demir_burn_protest",
+      "speaker_id": "rauf_demir",
+      "speaker_name": "Rauf Demir",
+      "channel": "miner",
+      "slot": "Burn_Protest",
+      "voice_direction": "Starts stern and urgent, snapping into disbelief as the priming alarm sounds.",
+      "subtitle_text": "Hey—WAIT! Check the 2024 file! It's just dust—STOP THE VALVE!",
+      "tts_text": "Hey, wait! Check the twenty twenty-four file! It's just dust! Stop the valve!",
+      "chatterbox_params": {
+        "exaggeration": 0.88,
+        "cfg_weight": 0.28,
+        "temperature": 0.8
+      },
+      "dsp_profile": "intercom",
+      "split_dramatic_pause": false,
+      "pause_sec": 0.0
+    },
+    {
+      "id": "01_rauf_demir/Burn_Scream",
+      "relative_wav_path": "Dialogue/rauf_demir/Burn_Scream.wav",
+      "unity_resource_key": "NarrativeAudio/Dialogue/rauf_demir/Burn_Scream",
+      "fallback_audio_id": "rauf_demir_burn_scream",
+      "speaker_id": "rauf_demir",
+      "speaker_name": "Rauf Demir",
+      "channel": "miner",
+      "slot": "Burn_Scream",
+      "voice_direction": "Raw ignition scream cut off by roaring heat.",
+      "subtitle_text": "GODDAMN IT, NO—AAARGH!",
+      "tts_text": "Goddamn it, no! No, stop! Ahh!",
+      "chatterbox_params": {
+        "exaggeration": 1.08,
+        "cfg_weight": 0.22,
+        "temperature": 0.85
+      },
+      "dsp_profile": "intercom_burn",
+      "split_dramatic_pause": false,
+      "pause_sec": 0.0
+    },
+    {
+      "id": "02_leyla_karaca/Intro_Healthy",
+      "relative_wav_path": "Dialogue/leyla_karaca/Intro_Healthy.wav",
+      "unity_resource_key": "NarrativeAudio/Dialogue/leyla_karaca/Intro_Healthy",
+      "fallback_audio_id": "leyla_karaca_intro_healthy",
+      "speaker_id": "leyla_karaca",
+      "speaker_name": "Leyla Karaca",
+      "channel": "miner",
+      "slot": "Intro_Healthy",
+      "voice_direction": "Late 30s female, cold, crisp clinical diction; speeds up under panic while clinging to procedural terminology.",
+      "subtitle_text": "Karaca, Medical Compliance. Log my arrival time. I've been awake thirty-six hours on amp-tabs, so expect a high heart rate—nothing else should flag.",
+      "tts_text": "Karaca, Medical Compliance. Log my arrival time. I've been awake thirty-six hours on amp-tabs, so expect a high heart rate, nothing else should flag.",
+      "chatterbox_params": {
+        "exaggeration": 0.48,
+        "cfg_weight": 0.5,
+        "temperature": 0.68
+      },
+      "dsp_profile": "intercom",
+      "split_dramatic_pause": false,
+      "pause_sec": 0.0
+    },
+    {
+      "id": "02_leyla_karaca/Intro_Infected",
+      "relative_wav_path": "Dialogue/leyla_karaca/Intro_Infected.wav",
+      "unity_resource_key": "NarrativeAudio/Dialogue/leyla_karaca/Intro_Infected",
+      "fallback_audio_id": "leyla_karaca_intro_infected",
+      "speaker_id": "leyla_karaca",
+      "speaker_name": "Leyla Karaca",
+      "channel": "miner",
+      "slot": "Intro_Infected",
+      "voice_direction": "Late 30s female, cold, crisp clinical diction; speeds up under panic while clinging to procedural terminology.",
+      "subtitle_text": "Skip the small talk and run the baseline. You're already behind protocol. If this booth's ventilation failed, we're both contaminated—just clear the latch.",
+      "tts_text": "Skip the small talk and run the baseline. You're already behind protocol. If this booth's ventilation failed, we're both contaminated, just clear the latch.",
+      "chatterbox_params": {
+        "exaggeration": 0.48,
+        "cfg_weight": 0.5,
+        "temperature": 0.68
+      },
+      "dsp_profile": "intercom",
+      "split_dramatic_pause": false,
+      "pause_sec": 0.0
+    },
+    {
+      "id": "02_leyla_karaca/Forward_Defend",
+      "relative_wav_path": "Dialogue/leyla_karaca/Forward_Defend.wav",
+      "unity_resource_key": "NarrativeAudio/Dialogue/leyla_karaca/Forward_Defend",
+      "fallback_audio_id": "leyla_karaca_forward_defend",
+      "speaker_id": "leyla_karaca",
+      "speaker_name": "Leyla Karaca",
+      "channel": "miner",
+      "slot": "Forward_Defend",
+      "voice_direction": "Late 30s female, cold, crisp clinical diction; speeds up under panic while clinging to procedural terminology.",
+      "subtitle_text": "Demir's lungs are going to light up your X-Ray—they've looked like chalk since twenty-twenty-four. I'm no fan of his, but don't burn a man over old scar tissue without checking his skin.",
+      "tts_text": "Demir's lungs are going to light up your X-ray, they've looked like chalk since twenty-twenty-four. I'm no fan of his, but don't burn a man over old scar tissue without checking his skin.",
+      "chatterbox_params": {
+        "exaggeration": 0.48,
+        "cfg_weight": 0.5,
+        "temperature": 0.68
+      },
+      "dsp_profile": "intercom",
+      "split_dramatic_pause": false,
+      "pause_sec": 0.0
+    },
+    {
+      "id": "02_leyla_karaca/Forward_Warn",
+      "relative_wav_path": "Dialogue/leyla_karaca/Forward_Warn.wav",
+      "unity_resource_key": "NarrativeAudio/Dialogue/leyla_karaca/Forward_Warn",
+      "fallback_audio_id": "leyla_karaca_forward_warn",
+      "speaker_id": "leyla_karaca",
+      "speaker_name": "Leyla Karaca",
+      "channel": "miner",
+      "slot": "Forward_Warn",
+      "voice_direction": "Late 30s female, cold, crisp clinical diction; speeds up under panic while clinging to procedural terminology.",
+      "subtitle_text": "Don't let Demir bully you through the glass. He was coughing dry at the elevator, and when I checked his wrist, there wasn't any warmth in it. Run thermal first.",
+      "tts_text": "Don't let Demir bully you through the glass. He was coughing dry at the elevator, and when I checked his wrist, there wasn't any warmth in it. Run thermal first.",
+      "chatterbox_params": {
+        "exaggeration": 0.48,
+        "cfg_weight": 0.5,
+        "temperature": 0.68
+      },
+      "dsp_profile": "intercom",
+      "split_dramatic_pause": false,
+      "pause_sec": 0.0
+    },
+    {
+      "id": "02_leyla_karaca/Backward_PartnerCleared",
+      "relative_wav_path": "Dialogue/leyla_karaca/Backward_PartnerCleared.wav",
+      "unity_resource_key": "NarrativeAudio/Dialogue/leyla_karaca/Backward_PartnerCleared",
+      "fallback_audio_id": "leyla_karaca_backward_partner_cleared",
+      "speaker_id": "leyla_karaca",
+      "speaker_name": "Leyla Karaca",
+      "channel": "miner",
+      "slot": "Backward_PartnerCleared",
+      "voice_direction": "Late 30s female, cold, crisp clinical diction; speeds up under panic while clinging to procedural terminology.",
+      "subtitle_text": "You cleared Demir? Interesting. Tell Dispatch I'll need a secure line the second I'm out of this cell.",
+      "tts_text": "You cleared Demir? Interesting. Tell Dispatch I'll need a secure line the second I'm out of this cell.",
+      "chatterbox_params": {
+        "exaggeration": 0.48,
+        "cfg_weight": 0.5,
+        "temperature": 0.68
+      },
+      "dsp_profile": "intercom",
+      "split_dramatic_pause": false,
+      "pause_sec": 0.0
+    },
+    {
+      "id": "02_leyla_karaca/Backward_PartnerIncinerated",
+      "relative_wav_path": "Dialogue/leyla_karaca/Backward_PartnerIncinerated.wav",
+      "unity_resource_key": "NarrativeAudio/Dialogue/leyla_karaca/Backward_PartnerIncinerated",
+      "fallback_audio_id": "leyla_karaca_backward_partner_incinerated",
+      "speaker_id": "leyla_karaca",
+      "speaker_name": "Leyla Karaca",
+      "channel": "miner",
+      "slot": "Backward_PartnerIncinerated",
+      "voice_direction": "Late 30s female, cold, crisp clinical diction; speeds up under panic while clinging to procedural terminology.",
+      "subtitle_text": "The chute's still hot. That was Demir, wasn't it? ...Log the telemetry properly. I don't want that pinned on my audit.",
+      "tts_text": "The chute's still hot. That was Demir, wasn't it?... Log the telemetry properly. I don't want that pinned on my audit.",
+      "chatterbox_params": {
+        "exaggeration": 0.48,
+        "cfg_weight": 0.5,
+        "temperature": 0.68
+      },
+      "dsp_profile": "intercom",
+      "split_dramatic_pause": false,
+      "pause_sec": 0.0
+    },
+    {
+      "id": "02_leyla_karaca/Test_Reaction",
+      "relative_wav_path": "Dialogue/leyla_karaca/Test_Reaction.wav",
+      "unity_resource_key": "NarrativeAudio/Dialogue/leyla_karaca/Test_Reaction",
+      "fallback_audio_id": "leyla_karaca_test_reaction",
+      "speaker_id": "leyla_karaca",
+      "speaker_name": "Leyla Karaca",
+      "channel": "miner",
+      "slot": "Test_Reaction",
+      "voice_direction": "Late 30s female, cold, crisp clinical diction; speeds up under panic while clinging to procedural terminology.",
+      "subtitle_text": "Keep the emitter steady. You're skewing the baseline if you rush it.",
+      "tts_text": "Keep the emitter steady. You're skewing the baseline if you rush it.",
+      "chatterbox_params": {
+        "exaggeration": 0.48,
+        "cfg_weight": 0.5,
+        "temperature": 0.68
+      },
+      "dsp_profile": "intercom",
+      "split_dramatic_pause": false,
+      "pause_sec": 0.0
+    },
+    {
+      "id": "02_leyla_karaca/Burn_Protest",
+      "relative_wav_path": "Dialogue/leyla_karaca/Burn_Protest.wav",
+      "unity_resource_key": "NarrativeAudio/Dialogue/leyla_karaca/Burn_Protest",
+      "fallback_audio_id": "leyla_karaca_burn_protest",
+      "speaker_id": "leyla_karaca",
+      "speaker_name": "Leyla Karaca",
+      "channel": "miner",
+      "slot": "Burn_Protest",
+      "voice_direction": "Initial shock clinging to protocol before panic breaks through.",
+      "subtitle_text": "Wait—you misread the panel! Check my compliance ID! Technician—STOP!",
+      "tts_text": "Wait, you misread the panel! Check my compliance I-D! Technician, stop!",
+      "chatterbox_params": {
+        "exaggeration": 0.88,
+        "cfg_weight": 0.28,
+        "temperature": 0.8
+      },
+      "dsp_profile": "intercom",
+      "split_dramatic_pause": false,
+      "pause_sec": 0.0
+    },
+    {
+      "id": "02_leyla_karaca/Burn_Scream",
+      "relative_wav_path": "Dialogue/leyla_karaca/Burn_Scream.wav",
+      "unity_resource_key": "NarrativeAudio/Dialogue/leyla_karaca/Burn_Scream",
+      "fallback_audio_id": "leyla_karaca_burn_scream",
+      "speaker_id": "leyla_karaca",
+      "speaker_name": "Leyla Karaca",
+      "channel": "miner",
+      "slot": "Burn_Scream",
+      "voice_direction": "Complete breakdown of composure into a sharp ignition scream.",
+      "subtitle_text": "DON'T—AHHH!",
+      "tts_text": "Don't! No, don't! Ahh!",
+      "chatterbox_params": {
+        "exaggeration": 1.08,
+        "cfg_weight": 0.22,
+        "temperature": 0.85
+      },
+      "dsp_profile": "intercom_burn",
+      "split_dramatic_pause": false,
+      "pause_sec": 0.0
+    },
+    {
+      "id": "03_ece_yilmaz/Intro_Healthy",
+      "relative_wav_path": "Dialogue/ece_yilmaz/Intro_Healthy.wav",
+      "unity_resource_key": "NarrativeAudio/Dialogue/ece_yilmaz/Intro_Healthy",
+      "fallback_audio_id": "ece_yilmaz_intro_healthy",
+      "speaker_id": "ece_yilmaz",
+      "speaker_name": "Ece Yilmaz",
+      "channel": "miner",
+      "slot": "Intro_Healthy",
+      "voice_direction": "Late 20s female, sharp, impatient, faintly sarcastic; anger sits right on the edge of her voice.",
+      "subtitle_text": "Yeah, I'm covered in tracer dye—core tube snapped when the genius in blasting blew Seam Four. It glows under UV, okay? Doesn't mean I'm rotting.",
+      "tts_text": "Yeah, I'm covered in tracer dye, core tube snapped when the genius in blasting blew Seam Four. It glows under U-V, okay? Doesn't mean I'm rotting.",
+      "chatterbox_params": {
+        "exaggeration": 0.6,
+        "cfg_weight": 0.42,
+        "temperature": 0.74
+      },
+      "dsp_profile": "intercom",
+      "split_dramatic_pause": false,
+      "pause_sec": 0.0
+    },
+    {
+      "id": "03_ece_yilmaz/Intro_Infected",
+      "relative_wav_path": "Dialogue/ece_yilmaz/Intro_Infected.wav",
+      "unity_resource_key": "NarrativeAudio/Dialogue/ece_yilmaz/Intro_Infected",
+      "fallback_audio_id": "ece_yilmaz_intro_infected",
+      "speaker_id": "ece_yilmaz",
+      "speaker_name": "Ece Yilmaz",
+      "channel": "miner",
+      "slot": "Intro_Infected",
+      "voice_direction": "Late 20s female, sharp, impatient, faintly sarcastic; anger sits right on the edge of her voice.",
+      "subtitle_text": "Look, I told management that pocket was pressurized, nobody listened, and now I'm standing here like lab meat. Just point your little toys and let me out.",
+      "tts_text": "Look, I told management that pocket was pressurized, nobody listened, and now I'm standing here like lab meat. Just point your little toys and let me out.",
+      "chatterbox_params": {
+        "exaggeration": 0.6,
+        "cfg_weight": 0.42,
+        "temperature": 0.74
+      },
+      "dsp_profile": "intercom",
+      "split_dramatic_pause": false,
+      "pause_sec": 0.0
+    },
+    {
+      "id": "03_ece_yilmaz/Forward_Defend",
+      "relative_wav_path": "Dialogue/ece_yilmaz/Forward_Defend.wav",
+      "unity_resource_key": "NarrativeAudio/Dialogue/ece_yilmaz/Forward_Defend",
+      "fallback_audio_id": "ece_yilmaz_forward_defend",
+      "speaker_id": "ece_yilmaz",
+      "speaker_name": "Ece Yilmaz",
+      "channel": "miner",
+      "slot": "Forward_Defend",
+      "voice_direction": "Late 20s female, sharp, impatient, faintly sarcastic; anger sits right on the edge of her voice.",
+      "subtitle_text": "If Mert walks in here, trust me, I'd love to see him sweat—but he was right behind the charge. His lungs and blood always read filthy with blasting fumes. Check his temp before you get trigger-happy.",
+      "tts_text": "If Mert walks in here, trust me, I'd love to see him sweat, but he was right behind the charge. His lungs and blood always read filthy with blasting fumes. Check his temp before you get trigger-happy.",
+      "chatterbox_params": {
+        "exaggeration": 0.6,
+        "cfg_weight": 0.42,
+        "temperature": 0.74
+      },
+      "dsp_profile": "intercom",
+      "split_dramatic_pause": false,
+      "pause_sec": 0.0
+    },
+    {
+      "id": "03_ece_yilmaz/Forward_Warn",
+      "relative_wav_path": "Dialogue/ece_yilmaz/Forward_Warn.wav",
+      "unity_resource_key": "NarrativeAudio/Dialogue/ece_yilmaz/Forward_Warn",
+      "fallback_audio_id": "ece_yilmaz_forward_warn",
+      "speaker_id": "ece_yilmaz",
+      "speaker_name": "Ece Yilmaz",
+      "channel": "miner",
+      "slot": "Forward_Warn",
+      "voice_direction": "Late 20s female, sharp, impatient, faintly sarcastic; anger sits right on the edge of her voice.",
+      "subtitle_text": "Mert blew straight into the yellow seam and didn't even grab his mask. Last I saw him, he was freezing cold and clawing at his own neck. Don't buy his act.",
+      "tts_text": "Mert blew straight into the yellow seam and didn't even grab his mask. Last I saw him, he was freezing cold and clawing at his own neck. Don't buy his act.",
+      "chatterbox_params": {
+        "exaggeration": 0.6,
+        "cfg_weight": 0.42,
+        "temperature": 0.74
+      },
+      "dsp_profile": "intercom",
+      "split_dramatic_pause": false,
+      "pause_sec": 0.0
+    },
+    {
+      "id": "03_ece_yilmaz/Backward_PartnerCleared",
+      "relative_wav_path": "Dialogue/ece_yilmaz/Backward_PartnerCleared.wav",
+      "unity_resource_key": "NarrativeAudio/Dialogue/ece_yilmaz/Backward_PartnerCleared",
+      "fallback_audio_id": "ece_yilmaz_backward_partner_cleared",
+      "speaker_id": "ece_yilmaz",
+      "speaker_name": "Ece Yilmaz",
+      "channel": "miner",
+      "slot": "Backward_PartnerCleared",
+      "voice_direction": "Late 20s female, sharp, impatient, faintly sarcastic; anger sits right on the edge of her voice.",
+      "subtitle_text": "Of course Mert walked right out. Always lands on his feet, doesn't he? Just get me through before I have to share an elevator with him.",
+      "tts_text": "Of course Mert walked right out. Always lands on his feet, doesn't he? Just get me through before I have to share an elevator with him.",
+      "chatterbox_params": {
+        "exaggeration": 0.6,
+        "cfg_weight": 0.42,
+        "temperature": 0.74
+      },
+      "dsp_profile": "intercom",
+      "split_dramatic_pause": false,
+      "pause_sec": 0.0
+    },
+    {
+      "id": "03_ece_yilmaz/Backward_PartnerIncinerated",
+      "relative_wav_path": "Dialogue/ece_yilmaz/Backward_PartnerIncinerated.wav",
+      "unity_resource_key": "NarrativeAudio/Dialogue/ece_yilmaz/Backward_PartnerIncinerated",
+      "fallback_audio_id": "ece_yilmaz_backward_partner_incinerated",
+      "speaker_id": "ece_yilmaz",
+      "speaker_name": "Ece Yilmaz",
+      "channel": "miner",
+      "slot": "Backward_PartnerIncinerated",
+      "voice_direction": "Late 20s female, sharp, impatient, faintly sarcastic; anger sits right on the edge of her voice.",
+      "subtitle_text": "Wait... is that ash on the grate? You actually pulled it on Mert? ...Jesus. I hated the guy, I didn't—look, just scan me.",
+      "tts_text": "Wait... is that ash on the grate? You actually pulled it on Mert?... Jesus. I hated the guy, I didn't, look, just scan me.",
+      "chatterbox_params": {
+        "exaggeration": 0.6,
+        "cfg_weight": 0.42,
+        "temperature": 0.74
+      },
+      "dsp_profile": "intercom",
+      "split_dramatic_pause": false,
+      "pause_sec": 0.0
+    },
+    {
+      "id": "03_ece_yilmaz/Test_Reaction",
+      "relative_wav_path": "Dialogue/ece_yilmaz/Test_Reaction.wav",
+      "unity_resource_key": "NarrativeAudio/Dialogue/ece_yilmaz/Test_Reaction",
+      "fallback_audio_id": "ece_yilmaz_test_reaction",
+      "speaker_id": "ece_yilmaz",
+      "speaker_name": "Ece Yilmaz",
+      "channel": "miner",
+      "slot": "Test_Reaction",
+      "voice_direction": "Late 20s female, sharp, impatient, faintly sarcastic; anger sits right on the edge of her voice.",
+      "subtitle_text": "Whoa, easy—you're practically shoving that thing into my face.",
+      "tts_text": "Whoa, easy, you're practically shoving that thing into my face.",
+      "chatterbox_params": {
+        "exaggeration": 0.6,
+        "cfg_weight": 0.42,
+        "temperature": 0.74
+      },
+      "dsp_profile": "intercom",
+      "split_dramatic_pause": false,
+      "pause_sec": 0.0
+    },
+    {
+      "id": "03_ece_yilmaz/Burn_Protest",
+      "relative_wav_path": "Dialogue/ece_yilmaz/Burn_Protest.wav",
+      "unity_resource_key": "NarrativeAudio/Dialogue/ece_yilmaz/Burn_Protest",
+      "fallback_audio_id": "ece_yilmaz_burn_protest",
+      "speaker_id": "ece_yilmaz",
+      "speaker_name": "Ece Yilmaz",
+      "channel": "miner",
+      "slot": "Burn_Protest",
+      "voice_direction": "Furious, panicked realization hammering against the lockdown.",
+      "subtitle_text": "No—NO, it's tracer dye! I TOLD YOU! Open the hatch!",
+      "tts_text": "No, no, it's tracer dye! I told you! Open the hatch!",
+      "chatterbox_params": {
+        "exaggeration": 0.88,
+        "cfg_weight": 0.28,
+        "temperature": 0.8
+      },
+      "dsp_profile": "intercom",
+      "split_dramatic_pause": false,
+      "pause_sec": 0.0
+    },
+    {
+      "id": "03_ece_yilmaz/Burn_Scream",
+      "relative_wav_path": "Dialogue/ece_yilmaz/Burn_Scream.wav",
+      "unity_resource_key": "NarrativeAudio/Dialogue/ece_yilmaz/Burn_Scream",
+      "fallback_audio_id": "ece_yilmaz_burn_scream",
+      "speaker_id": "ece_yilmaz",
+      "speaker_name": "Ece Yilmaz",
+      "channel": "miner",
+      "slot": "Burn_Scream",
+      "voice_direction": "Muffled terror erupting as the flames ignite.",
+      "subtitle_text": "PLEASE—AAAHH!",
+      "tts_text": "Please! No, please! Ahh!",
+      "chatterbox_params": {
+        "exaggeration": 1.08,
+        "cfg_weight": 0.22,
+        "temperature": 0.85
+      },
+      "dsp_profile": "intercom_burn",
+      "split_dramatic_pause": false,
+      "pause_sec": 0.0
+    },
+    {
+      "id": "04_mert_aslan/Intro_Healthy",
+      "relative_wav_path": "Dialogue/mert_aslan/Intro_Healthy.wav",
+      "unity_resource_key": "NarrativeAudio/Dialogue/mert_aslan/Intro_Healthy",
+      "fallback_audio_id": "mert_aslan_intro_healthy",
+      "speaker_id": "mert_aslan",
+      "speaker_name": "Mert Aslan",
+      "channel": "miner",
+      "slot": "Intro_Healthy",
+      "voice_direction": "Early 30s male, casual, mildly cocky, colloquial street-edge cadence; turns hard and defensive when cornered.",
+      "subtitle_text": "Relax, doc, I'm fine. Yeah, my chest is full of rock dust and my blood's half carbon monoxide—comes with setting charges all night. Doesn't mean I'm one of those things.",
+      "tts_text": "Relax, doc, I'm fine. Yeah, my chest is full of rock dust and my blood's half carbon monoxide, comes with setting charges all night. Doesn't mean I'm one of those things.",
+      "chatterbox_params": {
+        "exaggeration": 0.58,
+        "cfg_weight": 0.43,
+        "temperature": 0.74
+      },
+      "dsp_profile": "intercom",
+      "split_dramatic_pause": false,
+      "pause_sec": 0.0
+    },
+    {
+      "id": "04_mert_aslan/Intro_Infected",
+      "relative_wav_path": "Dialogue/mert_aslan/Intro_Infected.wav",
+      "unity_resource_key": "NarrativeAudio/Dialogue/mert_aslan/Intro_Infected",
+      "fallback_audio_id": "mert_aslan_intro_infected",
+      "speaker_id": "mert_aslan",
+      "speaker_name": "Mert Aslan",
+      "channel": "miner",
+      "slot": "Intro_Infected",
+      "voice_direction": "Early 30s male, casual, mildly cocky, colloquial street-edge cadence; turns hard and defensive when cornered.",
+      "subtitle_text": "Man, it's freezing in this booth... or maybe that's just me. Whatever. Run your check, grab your little reading, and stop looking at me like I'm gonna jump the glass.",
+      "tts_text": "Man, it's freezing in this booth... or maybe that's just me. Whatever. Run your check, grab your little reading, and stop looking at me like I'm gonna jump the glass.",
+      "chatterbox_params": {
+        "exaggeration": 0.58,
+        "cfg_weight": 0.43,
+        "temperature": 0.74
+      },
+      "dsp_profile": "intercom",
+      "split_dramatic_pause": false,
+      "pause_sec": 0.0
+    },
+    {
+      "id": "04_mert_aslan/Forward_Defend",
+      "relative_wav_path": "Dialogue/mert_aslan/Forward_Defend.wav",
+      "unity_resource_key": "NarrativeAudio/Dialogue/mert_aslan/Forward_Defend",
+      "fallback_audio_id": "mert_aslan_forward_defend",
+      "speaker_id": "mert_aslan",
+      "speaker_name": "Mert Aslan",
+      "channel": "miner",
+      "slot": "Forward_Defend",
+      "voice_direction": "Early 30s male, casual, mildly cocky, colloquial street-edge cadence; turns hard and defensive when cornered.",
+      "subtitle_text": "Look, Ece hates my guts right now, fair enough—but she broke a sample vial all over her sleeve down in Seam Four. If her suit lights up under UV, that's just rock juice.",
+      "tts_text": "Look, Ece hates my guts right now, fair enough, but she broke a sample vial all over her sleeve down in Seam Four. If her suit lights up under U-V, that's just rock juice.",
+      "chatterbox_params": {
+        "exaggeration": 0.58,
+        "cfg_weight": 0.43,
+        "temperature": 0.74
+      },
+      "dsp_profile": "intercom",
+      "split_dramatic_pause": false,
+      "pause_sec": 0.0
+    },
+    {
+      "id": "04_mert_aslan/Forward_Warn",
+      "relative_wav_path": "Dialogue/mert_aslan/Forward_Warn.wav",
+      "unity_resource_key": "NarrativeAudio/Dialogue/mert_aslan/Forward_Warn",
+      "fallback_audio_id": "mert_aslan_forward_warn",
+      "speaker_id": "mert_aslan",
+      "speaker_name": "Mert Aslan",
+      "channel": "miner",
+      "slot": "Forward_Warn",
+      "voice_direction": "Early 30s male, casual, mildly cocky, colloquial street-edge cadence; turns hard and defensive when cornered.",
+      "subtitle_text": "Watch out for Ece. She stood right by the cracked vent taking readings without flinching. Didn't cough once, just stared at the rock wall like she wasn't even breathing.",
+      "tts_text": "Watch out for Ece. She stood right by the cracked vent taking readings without flinching. Didn't cough once, just stared at the rock wall like she wasn't even breathing.",
+      "chatterbox_params": {
+        "exaggeration": 0.58,
+        "cfg_weight": 0.43,
+        "temperature": 0.74
+      },
+      "dsp_profile": "intercom",
+      "split_dramatic_pause": false,
+      "pause_sec": 0.0
+    },
+    {
+      "id": "04_mert_aslan/Backward_PartnerCleared",
+      "relative_wav_path": "Dialogue/mert_aslan/Backward_PartnerCleared.wav",
+      "unity_resource_key": "NarrativeAudio/Dialogue/mert_aslan/Backward_PartnerCleared",
+      "fallback_audio_id": "mert_aslan_backward_partner_cleared",
+      "speaker_id": "mert_aslan",
+      "speaker_name": "Mert Aslan",
+      "channel": "miner",
+      "slot": "Backward_PartnerCleared",
+      "voice_direction": "Early 30s male, casual, mildly cocky, colloquial street-edge cadence; turns hard and defensive when cornered.",
+      "subtitle_text": "Ece already passed? Bet she told you I blew the tunnel on purpose, huh? Classic. Go ahead, run the scan.",
+      "tts_text": "Ece already passed? Bet she told you I blew the tunnel on purpose, huh? Classic. Go ahead, run the scan.",
+      "chatterbox_params": {
+        "exaggeration": 0.58,
+        "cfg_weight": 0.43,
+        "temperature": 0.74
+      },
+      "dsp_profile": "intercom",
+      "split_dramatic_pause": false,
+      "pause_sec": 0.0
+    },
+    {
+      "id": "04_mert_aslan/Backward_PartnerIncinerated",
+      "relative_wav_path": "Dialogue/mert_aslan/Backward_PartnerIncinerated.wav",
+      "unity_resource_key": "NarrativeAudio/Dialogue/mert_aslan/Backward_PartnerIncinerated",
+      "fallback_audio_id": "mert_aslan_backward_partner_incinerated",
+      "speaker_id": "mert_aslan",
+      "speaker_name": "Mert Aslan",
+      "channel": "miner",
+      "slot": "Backward_PartnerIncinerated",
+      "voice_direction": "Early 30s male, casual, mildly cocky, colloquial street-edge cadence; turns hard and defensive when cornered.",
+      "subtitle_text": "Hold up... Ece was right ahead of me. Where's Ece? ...Oh, man. Oh, shit—you roasted her, didn't you?!",
+      "tts_text": "Hold up... Ece was right ahead of me. Where's Ece?... Oh, man. Oh, shit, you roasted her, didn't you?!",
+      "chatterbox_params": {
+        "exaggeration": 0.58,
+        "cfg_weight": 0.43,
+        "temperature": 0.74
+      },
+      "dsp_profile": "intercom",
+      "split_dramatic_pause": false,
+      "pause_sec": 0.0
+    },
+    {
+      "id": "04_mert_aslan/Test_Reaction",
+      "relative_wav_path": "Dialogue/mert_aslan/Test_Reaction.wav",
+      "unity_resource_key": "NarrativeAudio/Dialogue/mert_aslan/Test_Reaction",
+      "fallback_audio_id": "mert_aslan_test_reaction",
+      "speaker_id": "mert_aslan",
+      "speaker_name": "Mert Aslan",
+      "channel": "miner",
+      "slot": "Test_Reaction",
+      "voice_direction": "Early 30s male, casual, mildly cocky, colloquial street-edge cadence; turns hard and defensive when cornered.",
+      "subtitle_text": "Hey, cold hands, doc—give a guy a heads-up before you poke around.",
+      "tts_text": "Hey, cold hands, doc, give a guy a heads-up before you poke around.",
+      "chatterbox_params": {
+        "exaggeration": 0.58,
+        "cfg_weight": 0.43,
+        "temperature": 0.74
+      },
+      "dsp_profile": "intercom",
+      "split_dramatic_pause": false,
+      "pause_sec": 0.0
+    },
+    {
+      "id": "04_mert_aslan/Burn_Protest",
+      "relative_wav_path": "Dialogue/mert_aslan/Burn_Protest.wav",
+      "unity_resource_key": "NarrativeAudio/Dialogue/mert_aslan/Burn_Protest",
+      "fallback_audio_id": "mert_aslan_burn_protest",
+      "speaker_id": "mert_aslan",
+      "speaker_name": "Mert Aslan",
+      "channel": "miner",
+      "slot": "Burn_Protest",
+      "voice_direction": "Sudden shock and frantic denial as the warning beeps escalate.",
+      "subtitle_text": "Whoa—HEY! That's the red handle! It's just blasting fumes, man! STOP!",
+      "tts_text": "Whoa, hey! That's the red handle! It's just blasting fumes, man! Stop!",
+      "chatterbox_params": {
+        "exaggeration": 0.88,
+        "cfg_weight": 0.28,
+        "temperature": 0.8
+      },
+      "dsp_profile": "intercom",
+      "split_dramatic_pause": false,
+      "pause_sec": 0.0
+    },
+    {
+      "id": "04_mert_aslan/Burn_Scream",
+      "relative_wav_path": "Dialogue/mert_aslan/Burn_Scream.wav",
+      "unity_resource_key": "NarrativeAudio/Dialogue/mert_aslan/Burn_Scream",
+      "fallback_audio_id": "mert_aslan_burn_scream",
+      "speaker_id": "mert_aslan",
+      "speaker_name": "Mert Aslan",
+      "channel": "miner",
+      "slot": "Burn_Scream",
+      "voice_direction": "Raw, desperate scream as ignition hits.",
+      "subtitle_text": "LET ME OUT—AAARGH!",
+      "tts_text": "Let me out! Let me out! Ahh!",
+      "chatterbox_params": {
+        "exaggeration": 1.08,
+        "cfg_weight": 0.22,
+        "temperature": 0.85
+      },
+      "dsp_profile": "intercom_burn",
+      "split_dramatic_pause": false,
+      "pause_sec": 0.0
+    },
+    {
+      "id": "05_hakan_sonmez/Intro_Healthy",
+      "relative_wav_path": "Dialogue/hakan_sonmez/Intro_Healthy.wav",
+      "unity_resource_key": "NarrativeAudio/Dialogue/hakan_sonmez/Intro_Healthy",
+      "fallback_audio_id": "hakan_sonmez_intro_healthy",
+      "speaker_id": "hakan_sonmez",
+      "speaker_name": "Hakan Sonmez",
+      "channel": "miner",
+      "slot": "Intro_Healthy",
+      "voice_direction": "Late 40s male, warm yet tired mid-register voice with dry humor; under stress the joking tone vanishes completely into protective seriousness.",
+      "subtitle_text": "Look, kid, the lift shaft runs like a meat locker—thirty knots of cold air straight down my collar. So yeah, my skin's gonna read cold. Still got a pulse, though, last I checked.",
+      "tts_text": "Look, kid, the lift shaft runs like a meat locker, thirty knots of cold air straight down my collar. So yeah, my skin's gonna read cold. Still got a pulse, though, last I checked.",
+      "chatterbox_params": {
+        "exaggeration": 0.53,
+        "cfg_weight": 0.47,
+        "temperature": 0.71
+      },
+      "dsp_profile": "intercom",
+      "split_dramatic_pause": false,
+      "pause_sec": 0.0
+    },
+    {
+      "id": "05_hakan_sonmez/Intro_Infected",
+      "relative_wav_path": "Dialogue/hakan_sonmez/Intro_Infected.wav",
+      "unity_resource_key": "NarrativeAudio/Dialogue/hakan_sonmez/Intro_Infected",
+      "fallback_audio_id": "hakan_sonmez_intro_infected",
+      "speaker_id": "hakan_sonmez",
+      "speaker_name": "Hakan Sonmez",
+      "channel": "miner",
+      "slot": "Intro_Infected",
+      "voice_direction": "Late 40s male, warm yet tired mid-register voice with dry humor; under stress the joking tone vanishes completely into protective seriousness.",
+      "subtitle_text": "Wire's holding, brakes are holding—only thing slipping is your schedule. No jokes today, alright? Run the glass, hit the green switch, let me sit down.",
+      "tts_text": "Wire's holding, brakes are holding, only thing slipping is your schedule. No jokes today, alright? Run the glass, hit the green switch, let me sit down.",
+      "chatterbox_params": {
+        "exaggeration": 0.53,
+        "cfg_weight": 0.47,
+        "temperature": 0.71
+      },
+      "dsp_profile": "intercom",
+      "split_dramatic_pause": false,
+      "pause_sec": 0.0
+    },
+    {
+      "id": "05_hakan_sonmez/Forward_Defend",
+      "relative_wav_path": "Dialogue/hakan_sonmez/Forward_Defend.wav",
+      "unity_resource_key": "NarrativeAudio/Dialogue/hakan_sonmez/Forward_Defend",
+      "fallback_audio_id": "hakan_sonmez_forward_defend",
+      "speaker_id": "hakan_sonmez",
+      "speaker_name": "Hakan Sonmez",
+      "channel": "miner",
+      "slot": "Forward_Defend",
+      "voice_direction": "Late 40s male, warm yet tired mid-register voice with dry humor; under stress the joking tone vanishes completely into protective seriousness.",
+      "subtitle_text": "If Nisan comes up after me, cut her some slack. She took a nasty breaker arc off Panel Four—burned her forearm and rattled her ticker. Her heart and skin are gonna look messy, doesn't mean the seam got her.",
+      "tts_text": "If Nisan comes up after me, cut her some slack. She took a nasty breaker arc off Panel Four, burned her forearm and rattled her ticker. Her heart and skin are gonna look messy, doesn't mean the seam got her.",
+      "chatterbox_params": {
+        "exaggeration": 0.53,
+        "cfg_weight": 0.47,
+        "temperature": 0.71
+      },
+      "dsp_profile": "intercom",
+      "split_dramatic_pause": false,
+      "pause_sec": 0.0
+    },
+    {
+      "id": "05_hakan_sonmez/Forward_Warn",
+      "relative_wav_path": "Dialogue/hakan_sonmez/Forward_Warn.wav",
+      "unity_resource_key": "NarrativeAudio/Dialogue/hakan_sonmez/Forward_Warn",
+      "fallback_audio_id": "hakan_sonmez_forward_warn",
+      "speaker_id": "hakan_sonmez",
+      "speaker_name": "Hakan Sonmez",
+      "channel": "miner",
+      "slot": "Forward_Warn",
+      "voice_direction": "Late 40s male, warm yet tired mid-register voice with dry humor; under stress the joking tone vanishes completely into protective seriousness.",
+      "subtitle_text": "I hate saying this, kid, really do—but Nisan wasn't herself at the breaker box. Wasn't even breathing hard, just staring at the ceiling coughing gray dust, and her fingers were ice. Check her lungs or temp.",
+      "tts_text": "I hate saying this, kid, really do, but Nisan wasn't herself at the breaker box. Wasn't even breathing hard, just staring at the ceiling coughing gray dust, and her fingers were ice. Check her lungs or temp.",
+      "chatterbox_params": {
+        "exaggeration": 0.53,
+        "cfg_weight": 0.47,
+        "temperature": 0.71
+      },
+      "dsp_profile": "intercom",
+      "split_dramatic_pause": false,
+      "pause_sec": 0.0
+    },
+    {
+      "id": "05_hakan_sonmez/Backward_PartnerCleared",
+      "relative_wav_path": "Dialogue/hakan_sonmez/Backward_PartnerCleared.wav",
+      "unity_resource_key": "NarrativeAudio/Dialogue/hakan_sonmez/Backward_PartnerCleared",
+      "fallback_audio_id": "hakan_sonmez_backward_partner_cleared",
+      "speaker_id": "hakan_sonmez",
+      "speaker_name": "Hakan Sonmez",
+      "channel": "miner",
+      "slot": "Backward_PartnerCleared",
+      "voice_direction": "Late 40s male, warm yet tired mid-register voice with dry humor; under stress the joking tone vanishes completely into protective seriousness.",
+      "subtitle_text": "Nisan got through okay? Good. Kid's smarter than half the engineers upstairs—just needed someone to keep an eye on her.",
+      "tts_text": "Nisan got through okay? Good. Kid's smarter than half the engineers upstairs, just needed someone to keep an eye on her.",
+      "chatterbox_params": {
+        "exaggeration": 0.53,
+        "cfg_weight": 0.47,
+        "temperature": 0.71
+      },
+      "dsp_profile": "intercom",
+      "split_dramatic_pause": false,
+      "pause_sec": 0.0
+    },
+    {
+      "id": "05_hakan_sonmez/Backward_PartnerIncinerated",
+      "relative_wav_path": "Dialogue/hakan_sonmez/Backward_PartnerIncinerated.wav",
+      "unity_resource_key": "NarrativeAudio/Dialogue/hakan_sonmez/Backward_PartnerIncinerated",
+      "fallback_audio_id": "hakan_sonmez_backward_partner_incinerated",
+      "speaker_id": "hakan_sonmez",
+      "speaker_name": "Hakan Sonmez",
+      "channel": "miner",
+      "slot": "Backward_PartnerIncinerated",
+      "voice_direction": "Late 40s male, warm yet tired mid-register voice with dry humor; under stress the joking tone vanishes completely into protective seriousness.",
+      "subtitle_text": "Hold on... that grate's still glowing. Tell me that wasn't Nisan. ...Kid, she's twenty-four. She just got shocked by a breaker panel.",
+      "tts_text": "Hold on... that grate's still glowing. Tell me that wasn't Nisan.... Kid, she's twenty-four. She just got shocked by a breaker panel.",
+      "chatterbox_params": {
+        "exaggeration": 0.53,
+        "cfg_weight": 0.47,
+        "temperature": 0.71
+      },
+      "dsp_profile": "intercom",
+      "split_dramatic_pause": false,
+      "pause_sec": 0.0
+    },
+    {
+      "id": "05_hakan_sonmez/Test_Reaction",
+      "relative_wav_path": "Dialogue/hakan_sonmez/Test_Reaction.wav",
+      "unity_resource_key": "NarrativeAudio/Dialogue/hakan_sonmez/Test_Reaction",
+      "fallback_audio_id": "hakan_sonmez_test_reaction",
+      "speaker_id": "hakan_sonmez",
+      "speaker_name": "Hakan Sonmez",
+      "channel": "miner",
+      "slot": "Test_Reaction",
+      "voice_direction": "Late 40s male, warm yet tired mid-register voice with dry humor; under stress the joking tone vanishes completely into protective seriousness.",
+      "subtitle_text": "Alright, alright, don't cook me with that thing—I'm standing still.",
+      "tts_text": "Alright, alright, don't cook me with that thing, I'm standing still.",
+      "chatterbox_params": {
+        "exaggeration": 0.53,
+        "cfg_weight": 0.47,
+        "temperature": 0.71
+      },
+      "dsp_profile": "intercom",
+      "split_dramatic_pause": false,
+      "pause_sec": 0.0
+    },
+    {
+      "id": "05_hakan_sonmez/Burn_Protest",
+      "relative_wav_path": "Dialogue/hakan_sonmez/Burn_Protest.wav",
+      "unity_resource_key": "NarrativeAudio/Dialogue/hakan_sonmez/Burn_Protest",
+      "fallback_audio_id": "hakan_sonmez_burn_protest",
+      "speaker_id": "hakan_sonmez",
+      "speaker_name": "Hakan Sonmez",
+      "channel": "miner",
+      "slot": "Burn_Protest",
+      "voice_direction": "Loses his calm fatherly tone, shouting in stunned disbelief.",
+      "subtitle_text": "Hey—wait a minute! Kid, it's just the draft! Check my skin—NO! DON'T PULL—",
+      "tts_text": "Hey, wait a minute! Kid, it's just the draft! Check my skin! No, don't pull it!",
+      "chatterbox_params": {
+        "exaggeration": 0.88,
+        "cfg_weight": 0.28,
+        "temperature": 0.8
+      },
+      "dsp_profile": "intercom",
+      "split_dramatic_pause": false,
+      "pause_sec": 0.0
+    },
+    {
+      "id": "05_hakan_sonmez/Burn_Scream",
+      "relative_wav_path": "Dialogue/hakan_sonmez/Burn_Scream.wav",
+      "unity_resource_key": "NarrativeAudio/Dialogue/hakan_sonmez/Burn_Scream",
+      "fallback_audio_id": "hakan_sonmez_burn_scream",
+      "speaker_id": "hakan_sonmez",
+      "speaker_name": "Hakan Sonmez",
+      "channel": "miner",
+      "slot": "Burn_Scream",
+      "voice_direction": "Agonized ignition scream cut short by the incinerator roar.",
+      "subtitle_text": "STOP THE VENT—AAARGH!",
+      "tts_text": "Stop the vent! No! Ahh!",
+      "chatterbox_params": {
+        "exaggeration": 1.08,
+        "cfg_weight": 0.22,
+        "temperature": 0.85
+      },
+      "dsp_profile": "intercom_burn",
+      "split_dramatic_pause": false,
+      "pause_sec": 0.0
+    },
+    {
+      "id": "06_nisan_korkmaz/Intro_Healthy",
+      "relative_wav_path": "Dialogue/nisan_korkmaz/Intro_Healthy.wav",
+      "unity_resource_key": "NarrativeAudio/Dialogue/nisan_korkmaz/Intro_Healthy",
+      "fallback_audio_id": "nisan_korkmaz_intro_healthy",
+      "speaker_id": "nisan_korkmaz",
+      "speaker_name": "Nisan Korkmaz",
+      "channel": "miner",
+      "slot": "Intro_Healthy",
+      "voice_direction": "Early-to-mid 20s female, fast-talking young engineer who self-corrects mid-sentence; loses breath and clips phrases short when panicked.",
+      "subtitle_text": "Wait—okay, before you scan, Panel Four blew right in front of me. My heart's still hammering and the arc left a flash mark on my wrist, so ECG and UV are—yeah, they're gonna look awful. Please check something else.",
+      "tts_text": "Wait, okay, before you scan, Panel Four blew right in front of me. My heart's still hammering and the arc left a flash mark on my wrist, so E-C-G and U-V are, yeah, they're gonna look awful. Please check something else.",
+      "chatterbox_params": {
+        "exaggeration": 0.62,
+        "cfg_weight": 0.4,
+        "temperature": 0.75
+      },
+      "dsp_profile": "intercom",
+      "split_dramatic_pause": false,
+      "pause_sec": 0.0
+    },
+    {
+      "id": "06_nisan_korkmaz/Intro_Infected",
+      "relative_wav_path": "Dialogue/nisan_korkmaz/Intro_Infected.wav",
+      "unity_resource_key": "NarrativeAudio/Dialogue/nisan_korkmaz/Intro_Infected",
+      "fallback_audio_id": "nisan_korkmaz_intro_infected",
+      "speaker_id": "nisan_korkmaz",
+      "speaker_name": "Nisan Korkmaz",
+      "channel": "miner",
+      "slot": "Intro_Infected",
+      "voice_direction": "Early-to-mid 20s female, fast-talking young engineer who self-corrects mid-sentence; loses breath and clips phrases short when panicked.",
+      "subtitle_text": "No, listen, I'm fine—actually, wait, is the ceiling light supposed to hum like that? Sorry, I just... I need out of this box. My glasses are fogging, just finish the check.",
+      "tts_text": "No, listen, I'm fine, actually, wait, is the ceiling light supposed to hum like that? Sorry, I just... I need out of this box. My glasses are fogging, just finish the check.",
+      "chatterbox_params": {
+        "exaggeration": 0.62,
+        "cfg_weight": 0.4,
+        "temperature": 0.75
+      },
+      "dsp_profile": "intercom",
+      "split_dramatic_pause": false,
+      "pause_sec": 0.0
+    },
+    {
+      "id": "06_nisan_korkmaz/Forward_Defend",
+      "relative_wav_path": "Dialogue/nisan_korkmaz/Forward_Defend.wav",
+      "unity_resource_key": "NarrativeAudio/Dialogue/nisan_korkmaz/Forward_Defend",
+      "fallback_audio_id": "nisan_korkmaz_forward_defend",
+      "speaker_id": "nisan_korkmaz",
+      "speaker_name": "Nisan Korkmaz",
+      "channel": "miner",
+      "slot": "Forward_Defend",
+      "voice_direction": "Early-to-mid 20s female, fast-talking young engineer who self-corrects mid-sentence; loses breath and clips phrases short when panicked.",
+      "subtitle_text": "Hakan's right behind me—or maybe later, I lost track. Point is, he's been leaning over the open shaft for four hours, so his thermal's always tanked. Don't panic unless his skin or lungs fail too.",
+      "tts_text": "Hakan's right behind me, or maybe later, I lost track. Point is, he's been leaning over the open shaft for four hours, so his thermal's always tanked. Don't panic unless his skin or lungs fail too.",
+      "chatterbox_params": {
+        "exaggeration": 0.62,
+        "cfg_weight": 0.4,
+        "temperature": 0.75
+      },
+      "dsp_profile": "intercom",
+      "split_dramatic_pause": false,
+      "pause_sec": 0.0
+    },
+    {
+      "id": "06_nisan_korkmaz/Forward_Warn",
+      "relative_wav_path": "Dialogue/nisan_korkmaz/Forward_Warn.wav",
+      "unity_resource_key": "NarrativeAudio/Dialogue/nisan_korkmaz/Forward_Warn",
+      "fallback_audio_id": "nisan_korkmaz_forward_warn",
+      "speaker_id": "nisan_korkmaz",
+      "speaker_name": "Nisan Korkmaz",
+      "channel": "miner",
+      "slot": "Forward_Warn",
+      "voice_direction": "Early-to-mid 20s female, fast-talking young engineer who self-corrects mid-sentence; loses breath and clips phrases short when panicked.",
+      "subtitle_text": "Something's wrong with Hakan. Wait—no, I know how that sounds, he's my friend, I swear—but he was scratching his neck till it bled and didn't even feel it. Shine the UV on him. Please.",
+      "tts_text": "Something's wrong with Hakan. Wait, no, I know how that sounds, he's my friend, I swear, but he was scratching his neck till it bled and didn't even feel it. Shine the U-V on him. Please.",
+      "chatterbox_params": {
+        "exaggeration": 0.62,
+        "cfg_weight": 0.4,
+        "temperature": 0.75
+      },
+      "dsp_profile": "intercom",
+      "split_dramatic_pause": false,
+      "pause_sec": 0.0
+    },
+    {
+      "id": "06_nisan_korkmaz/Backward_PartnerCleared",
+      "relative_wav_path": "Dialogue/nisan_korkmaz/Backward_PartnerCleared.wav",
+      "unity_resource_key": "NarrativeAudio/Dialogue/nisan_korkmaz/Backward_PartnerCleared",
+      "fallback_audio_id": "nisan_korkmaz_backward_partner_cleared",
+      "speaker_id": "nisan_korkmaz",
+      "speaker_name": "Nisan Korkmaz",
+      "channel": "miner",
+      "slot": "Backward_PartnerCleared",
+      "voice_direction": "Early-to-mid 20s female, fast-talking young engineer who self-corrects mid-sentence; loses breath and clips phrases short when panicked.",
+      "subtitle_text": "Oh, thank God—Hakan cleared? Okay, okay, I can breathe. Go ahead, do whatever test you need.",
+      "tts_text": "Oh, thank God, Hakan cleared? Okay, okay, I can breathe. Go ahead, do whatever test you need.",
+      "chatterbox_params": {
+        "exaggeration": 0.62,
+        "cfg_weight": 0.4,
+        "temperature": 0.75
+      },
+      "dsp_profile": "intercom",
+      "split_dramatic_pause": false,
+      "pause_sec": 0.0
+    },
+    {
+      "id": "06_nisan_korkmaz/Backward_PartnerIncinerated",
+      "relative_wav_path": "Dialogue/nisan_korkmaz/Backward_PartnerIncinerated.wav",
+      "unity_resource_key": "NarrativeAudio/Dialogue/nisan_korkmaz/Backward_PartnerIncinerated",
+      "fallback_audio_id": "nisan_korkmaz_backward_partner_incinerated",
+      "speaker_id": "nisan_korkmaz",
+      "speaker_name": "Nisan Korkmaz",
+      "channel": "miner",
+      "slot": "Backward_PartnerIncinerated",
+      "voice_direction": "Early-to-mid 20s female, fast-talking young engineer who self-corrects mid-sentence; loses breath and clips phrases short when panicked.",
+      "subtitle_text": "Wait... Hakan's wrench isn't on the drop tray. You—you didn't burn Hakan, did you? He was just cold! He's ALWAYS cold!",
+      "tts_text": "Wait... Hakan's wrench isn't on the drop tray. You, you didn't burn Hakan, did you? He was just cold! He's always cold!",
+      "chatterbox_params": {
+        "exaggeration": 0.62,
+        "cfg_weight": 0.4,
+        "temperature": 0.75
+      },
+      "dsp_profile": "intercom",
+      "split_dramatic_pause": false,
+      "pause_sec": 0.0
+    },
+    {
+      "id": "06_nisan_korkmaz/Test_Reaction",
+      "relative_wav_path": "Dialogue/nisan_korkmaz/Test_Reaction.wav",
+      "unity_resource_key": "NarrativeAudio/Dialogue/nisan_korkmaz/Test_Reaction",
+      "fallback_audio_id": "nisan_korkmaz_test_reaction",
+      "speaker_id": "nisan_korkmaz",
+      "speaker_name": "Nisan Korkmaz",
+      "channel": "miner",
+      "slot": "Test_Reaction",
+      "voice_direction": "Early-to-mid 20s female, fast-talking young engineer who self-corrects mid-sentence; loses breath and clips phrases short when panicked.",
+      "subtitle_text": "Ah—sorry, I flinched! Go ahead, I'll hold still, I promise.",
+      "tts_text": "Ah, sorry, I flinched! Go ahead, I'll hold still, I promise.",
+      "chatterbox_params": {
+        "exaggeration": 0.62,
+        "cfg_weight": 0.4,
+        "temperature": 0.75
+      },
+      "dsp_profile": "intercom",
+      "split_dramatic_pause": false,
+      "pause_sec": 0.0
+    },
+    {
+      "id": "06_nisan_korkmaz/Burn_Protest",
+      "relative_wav_path": "Dialogue/nisan_korkmaz/Burn_Protest.wav",
+      "unity_resource_key": "NarrativeAudio/Dialogue/nisan_korkmaz/Burn_Protest",
+      "fallback_audio_id": "nisan_korkmaz_burn_protest",
+      "speaker_id": "nisan_korkmaz",
+      "speaker_name": "Nisan Korkmaz",
+      "channel": "miner",
+      "slot": "Burn_Protest",
+      "voice_direction": "Breathless, rising-pitch panic pleading before ignition.",
+      "subtitle_text": "Wait—NO! That's the arc burn! Check the breaker log! I'm not—PLEASE!",
+      "tts_text": "Wait, no! That's the arc burn! Check the breaker log! I'm not, please!",
+      "chatterbox_params": {
+        "exaggeration": 0.88,
+        "cfg_weight": 0.28,
+        "temperature": 0.8
+      },
+      "dsp_profile": "intercom",
+      "split_dramatic_pause": false,
+      "pause_sec": 0.0
+    },
+    {
+      "id": "06_nisan_korkmaz/Burn_Scream",
+      "relative_wav_path": "Dialogue/nisan_korkmaz/Burn_Scream.wav",
+      "unity_resource_key": "NarrativeAudio/Dialogue/nisan_korkmaz/Burn_Scream",
+      "fallback_audio_id": "nisan_korkmaz_burn_scream",
+      "speaker_id": "nisan_korkmaz",
+      "speaker_name": "Nisan Korkmaz",
+      "channel": "miner",
+      "slot": "Burn_Scream",
+      "voice_direction": "Desperate high-pitched scream as the grate ignites.",
+      "subtitle_text": "OPEN THE DOOR—AAAHH!",
+      "tts_text": "Open the door! Please, no! Ahh!",
+      "chatterbox_params": {
+        "exaggeration": 1.08,
+        "cfg_weight": 0.22,
+        "temperature": 0.85
+      },
+      "dsp_profile": "intercom_burn",
+      "split_dramatic_pause": false,
+      "pause_sec": 0.0
+    },
+    {
+      "id": "07_samuel_okoye/Intro_Healthy",
+      "relative_wav_path": "Dialogue/samuel_okoye/Intro_Healthy.wav",
+      "unity_resource_key": "NarrativeAudio/Dialogue/samuel_okoye/Intro_Healthy",
+      "fallback_audio_id": "samuel_okoye_intro_healthy",
+      "speaker_id": "samuel_okoye",
+      "speaker_name": "Samuel Okoye",
+      "channel": "miner",
+      "slot": "Intro_Healthy",
+      "voice_direction": "Mid-30s male, deep, measured, and polite voice; speaks deliberately with short pauses, retaining courtesy even while shivering.",
+      "subtitle_text": "Evening, technician. Take your time. I spent six hours waist-deep in sump runoff shutting Valve Three. My temperature will read very low—that is the water, nothing more.",
+      "tts_text": "Evening, technician. Take your time. I spent six hours waist-deep in sump runoff shutting Valve Three. My temperature will read very low, that is the water, nothing more.",
+      "chatterbox_params": {
+        "exaggeration": 0.48,
+        "cfg_weight": 0.5,
+        "temperature": 0.68
+      },
+      "dsp_profile": "intercom",
+      "split_dramatic_pause": false,
+      "pause_sec": 0.0
+    },
+    {
+      "id": "07_samuel_okoye/Intro_Infected",
+      "relative_wav_path": "Dialogue/samuel_okoye/Intro_Infected.wav",
+      "unity_resource_key": "NarrativeAudio/Dialogue/samuel_okoye/Intro_Infected",
+      "fallback_audio_id": "samuel_okoye_intro_infected",
+      "speaker_id": "samuel_okoye",
+      "speaker_name": "Samuel Okoye",
+      "channel": "miner",
+      "slot": "Intro_Infected",
+      "voice_direction": "Mid-30s male, deep, measured, and polite voice; speaks deliberately with short pauses, retaining courtesy even while shivering.",
+      "subtitle_text": "The air is... very warm up here. Too warm. Please, do not drag this out. Take your measurements cleanly and let me pass.",
+      "tts_text": "The air is... very warm up here. Too warm. Please, do not drag this out. Take your measurements cleanly and let me pass.",
+      "chatterbox_params": {
+        "exaggeration": 0.48,
+        "cfg_weight": 0.5,
+        "temperature": 0.68
+      },
+      "dsp_profile": "intercom",
+      "split_dramatic_pause": false,
+      "pause_sec": 0.0
+    },
+    {
+      "id": "07_samuel_okoye/Forward_Defend",
+      "relative_wav_path": "Dialogue/samuel_okoye/Forward_Defend.wav",
+      "unity_resource_key": "NarrativeAudio/Dialogue/samuel_okoye/Forward_Defend",
+      "fallback_audio_id": "samuel_okoye_forward_defend",
+      "speaker_id": "samuel_okoye",
+      "speaker_name": "Samuel Okoye",
+      "channel": "miner",
+      "slot": "Forward_Defend",
+      "voice_direction": "Mid-30s male, deep, measured, and polite voice; speaks deliberately with short pauses, retaining courtesy even while shivering.",
+      "subtitle_text": "Mei Chen walked out with me. She cut her forearms on rusted rail ties and machine oil—under ultraviolet, her sleeves and skin will look bad. Look deeper before you judge her.",
+      "tts_text": "Mei Chen walked out with me. She cut her forearms on rusted rail ties and machine oil, under ultraviolet, her sleeves and skin will look bad. Look deeper before you judge her.",
+      "chatterbox_params": {
+        "exaggeration": 0.48,
+        "cfg_weight": 0.5,
+        "temperature": 0.68
+      },
+      "dsp_profile": "intercom",
+      "split_dramatic_pause": false,
+      "pause_sec": 0.0
+    },
+    {
+      "id": "07_samuel_okoye/Forward_Warn",
+      "relative_wav_path": "Dialogue/samuel_okoye/Forward_Warn.wav",
+      "unity_resource_key": "NarrativeAudio/Dialogue/samuel_okoye/Forward_Warn",
+      "fallback_audio_id": "samuel_okoye_forward_warn",
+      "speaker_id": "samuel_okoye",
+      "speaker_name": "Samuel Okoye",
+      "channel": "miner",
+      "slot": "Forward_Warn",
+      "voice_direction": "Mid-30s male, deep, measured, and polite voice; speaks deliberately with short pauses, retaining courtesy even while shivering.",
+      "subtitle_text": "When Mei arrives... be careful. I gave her my spare lamp, yet she stood in the yellow mist without covering her mouth. Her chest rattled and her blood looked dark on her cuff. Check her lungs and blood.",
+      "tts_text": "When Mei arrives... be careful. I gave her my spare lamp, yet she stood in the yellow mist without covering her mouth. Her chest rattled and her blood looked dark on her cuff. Check her lungs and blood.",
+      "chatterbox_params": {
+        "exaggeration": 0.48,
+        "cfg_weight": 0.5,
+        "temperature": 0.68
+      },
+      "dsp_profile": "intercom",
+      "split_dramatic_pause": false,
+      "pause_sec": 0.0
+    },
+    {
+      "id": "07_samuel_okoye/Backward_PartnerCleared",
+      "relative_wav_path": "Dialogue/samuel_okoye/Backward_PartnerCleared.wav",
+      "unity_resource_key": "NarrativeAudio/Dialogue/samuel_okoye/Backward_PartnerCleared",
+      "fallback_audio_id": "samuel_okoye_backward_partner_cleared",
+      "speaker_id": "samuel_okoye",
+      "speaker_name": "Samuel Okoye",
+      "channel": "miner",
+      "slot": "Backward_PartnerCleared",
+      "voice_direction": "Mid-30s male, deep, measured, and polite voice; speaks deliberately with short pauses, retaining courtesy even while shivering.",
+      "subtitle_text": "Mei is safe upstairs? Good. She kept her head down there when others lost theirs.",
+      "tts_text": "Mei is safe upstairs? Good. She kept her head down there when others lost theirs.",
+      "chatterbox_params": {
+        "exaggeration": 0.48,
+        "cfg_weight": 0.5,
+        "temperature": 0.68
+      },
+      "dsp_profile": "intercom",
+      "split_dramatic_pause": false,
+      "pause_sec": 0.0
+    },
+    {
+      "id": "07_samuel_okoye/Backward_PartnerIncinerated",
+      "relative_wav_path": "Dialogue/samuel_okoye/Backward_PartnerIncinerated.wav",
+      "unity_resource_key": "NarrativeAudio/Dialogue/samuel_okoye/Backward_PartnerIncinerated",
+      "fallback_audio_id": "samuel_okoye_backward_partner_incinerated",
+      "speaker_id": "samuel_okoye",
+      "speaker_name": "Samuel Okoye",
+      "channel": "miner",
+      "slot": "Backward_PartnerIncinerated",
+      "voice_direction": "Mid-30s male, deep, measured, and polite voice; speaks deliberately with short pauses, retaining courtesy even while shivering.",
+      "subtitle_text": "The air smells of burned oil and bone. ...You incinerated Mei. She only scraped herself on the rails. May God forgive you.",
+      "tts_text": "The air smells of burned oil and bone.... You incinerated Mei. She only scraped herself on the rails. May God forgive you.",
+      "chatterbox_params": {
+        "exaggeration": 0.48,
+        "cfg_weight": 0.5,
+        "temperature": 0.68
+      },
+      "dsp_profile": "intercom",
+      "split_dramatic_pause": false,
+      "pause_sec": 0.0
+    },
+    {
+      "id": "07_samuel_okoye/Test_Reaction",
+      "relative_wav_path": "Dialogue/samuel_okoye/Test_Reaction.wav",
+      "unity_resource_key": "NarrativeAudio/Dialogue/samuel_okoye/Test_Reaction",
+      "fallback_audio_id": "samuel_okoye_test_reaction",
+      "speaker_id": "samuel_okoye",
+      "speaker_name": "Samuel Okoye",
+      "channel": "miner",
+      "slot": "Test_Reaction",
+      "voice_direction": "Mid-30s male, deep, measured, and polite voice; speaks deliberately with short pauses, retaining courtesy even while shivering.",
+      "subtitle_text": "Steady hand. I will not move.",
+      "tts_text": "Steady hand. I will not move.",
+      "chatterbox_params": {
+        "exaggeration": 0.48,
+        "cfg_weight": 0.5,
+        "temperature": 0.68
+      },
+      "dsp_profile": "intercom",
+      "split_dramatic_pause": false,
+      "pause_sec": 0.0
+    },
+    {
+      "id": "07_samuel_okoye/Burn_Protest",
+      "relative_wav_path": "Dialogue/samuel_okoye/Burn_Protest.wav",
+      "unity_resource_key": "NarrativeAudio/Dialogue/samuel_okoye/Burn_Protest",
+      "fallback_audio_id": "samuel_okoye_burn_protest",
+      "speaker_id": "samuel_okoye",
+      "speaker_name": "Samuel Okoye",
+      "channel": "miner",
+      "slot": "Burn_Protest",
+      "voice_direction": "Earnest, trembling plea trying to stay heard over the warning beeps.",
+      "subtitle_text": "Wait—no, listen to me! It was the pump water! Check my blood—PLEASE!",
+      "tts_text": "Wait, no, listen to me! It was the pump water! Check my blood, please!",
+      "chatterbox_params": {
+        "exaggeration": 0.88,
+        "cfg_weight": 0.28,
+        "temperature": 0.8
+      },
+      "dsp_profile": "intercom",
+      "split_dramatic_pause": false,
+      "pause_sec": 0.0
+    },
+    {
+      "id": "07_samuel_okoye/Burn_Scream",
+      "relative_wav_path": "Dialogue/samuel_okoye/Burn_Scream.wav",
+      "unity_resource_key": "NarrativeAudio/Dialogue/samuel_okoye/Burn_Scream",
+      "fallback_audio_id": "samuel_okoye_burn_scream",
+      "speaker_id": "samuel_okoye",
+      "speaker_name": "Samuel Okoye",
+      "channel": "miner",
+      "slot": "Burn_Scream",
+      "voice_direction": "Deep, muffled ignition scream.",
+      "subtitle_text": "MERCY—NO—AAARGH!",
+      "tts_text": "Mercy! No, God, no! Ahh!",
+      "chatterbox_params": {
+        "exaggeration": 1.08,
+        "cfg_weight": 0.22,
+        "temperature": 0.85
+      },
+      "dsp_profile": "intercom_burn",
+      "split_dramatic_pause": false,
+      "pause_sec": 0.0
+    },
+    {
+      "id": "08_mei_chen/Intro_Healthy",
+      "relative_wav_path": "Dialogue/mei_chen/Intro_Healthy.wav",
+      "unity_resource_key": "NarrativeAudio/Dialogue/mei_chen/Intro_Healthy",
+      "fallback_audio_id": "mei_chen_intro_healthy",
+      "speaker_id": "mei_chen",
+      "speaker_name": "Mei Chen",
+      "channel": "miner",
+      "slot": "Intro_Healthy",
+      "voice_direction": "Late 20s female, low, flat, highly economical delivery; zero wasted words, crisp like an observation log.",
+      "subtitle_text": "Rail grease on my collar. Rust scratches on both wrists. UV will light up. Check lungs or temp instead.",
+      "tts_text": "Rail grease on my collar. Rust scratches on both wrists. U-V will light up. Check lungs or temp instead.",
+      "chatterbox_params": {
+        "exaggeration": 0.42,
+        "cfg_weight": 0.52,
+        "temperature": 0.66
+      },
+      "dsp_profile": "intercom",
+      "split_dramatic_pause": false,
+      "pause_sec": 0.0
+    },
+    {
+      "id": "08_mei_chen/Intro_Infected",
+      "relative_wav_path": "Dialogue/mei_chen/Intro_Infected.wav",
+      "unity_resource_key": "NarrativeAudio/Dialogue/mei_chen/Intro_Infected",
+      "fallback_audio_id": "mei_chen_intro_infected",
+      "speaker_id": "mei_chen",
+      "speaker_name": "Mei Chen",
+      "channel": "miner",
+      "slot": "Intro_Infected",
+      "voice_direction": "Late 20s female, low, flat, highly economical delivery; zero wasted words, crisp like an observation log.",
+      "subtitle_text": "Lights flickered. Wall bled yellow. No point explaining. Scan or pull.",
+      "tts_text": "Lights flickered. Wall bled yellow. No point explaining. Scan or pull.",
+      "chatterbox_params": {
+        "exaggeration": 0.42,
+        "cfg_weight": 0.52,
+        "temperature": 0.66
+      },
+      "dsp_profile": "intercom",
+      "split_dramatic_pause": false,
+      "pause_sec": 0.0
+    },
+    {
+      "id": "08_mei_chen/Forward_Defend",
+      "relative_wav_path": "Dialogue/mei_chen/Forward_Defend.wav",
+      "unity_resource_key": "NarrativeAudio/Dialogue/mei_chen/Forward_Defend",
+      "fallback_audio_id": "mei_chen_forward_defend",
+      "speaker_id": "mei_chen",
+      "speaker_name": "Mei Chen",
+      "channel": "miner",
+      "slot": "Forward_Defend",
+      "voice_direction": "Late 20s female, low, flat, highly economical delivery; zero wasted words, crisp like an observation log.",
+      "subtitle_text": "Samuel gave me his lamp. Stayed in chest-deep ice water to shut the pump. Thermal will drop off the chart. Not the seam.",
+      "tts_text": "Samuel gave me his lamp. Stayed in chest-deep ice water to shut the pump. Thermal will drop off the chart. Not the seam.",
+      "chatterbox_params": {
+        "exaggeration": 0.42,
+        "cfg_weight": 0.52,
+        "temperature": 0.66
+      },
+      "dsp_profile": "intercom",
+      "split_dramatic_pause": false,
+      "pause_sec": 0.0
+    },
+    {
+      "id": "08_mei_chen/Forward_Warn",
+      "relative_wav_path": "Dialogue/mei_chen/Forward_Warn.wav",
+      "unity_resource_key": "NarrativeAudio/Dialogue/mei_chen/Forward_Warn",
+      "fallback_audio_id": "mei_chen_forward_warn",
+      "speaker_id": "mei_chen",
+      "speaker_name": "Mei Chen",
+      "channel": "miner",
+      "slot": "Forward_Warn",
+      "voice_direction": "Late 20s female, low, flat, highly economical delivery; zero wasted words, crisp like an observation log.",
+      "subtitle_text": "Watch Samuel. Water wasn't why he stopped shivering. Saw pale lines under his jaw when my lamp hit him. Check his skin under UV.",
+      "tts_text": "Watch Samuel. Water wasn't why he stopped shivering. Saw pale lines under his jaw when my lamp hit him. Check his skin under U-V.",
+      "chatterbox_params": {
+        "exaggeration": 0.42,
+        "cfg_weight": 0.52,
+        "temperature": 0.66
+      },
+      "dsp_profile": "intercom",
+      "split_dramatic_pause": false,
+      "pause_sec": 0.0
+    },
+    {
+      "id": "08_mei_chen/Backward_PartnerCleared",
+      "relative_wav_path": "Dialogue/mei_chen/Backward_PartnerCleared.wav",
+      "unity_resource_key": "NarrativeAudio/Dialogue/mei_chen/Backward_PartnerCleared",
+      "fallback_audio_id": "mei_chen_backward_partner_cleared",
+      "speaker_id": "mei_chen",
+      "speaker_name": "Mei Chen",
+      "channel": "miner",
+      "slot": "Backward_PartnerCleared",
+      "voice_direction": "Late 20s female, low, flat, highly economical delivery; zero wasted words, crisp like an observation log.",
+      "subtitle_text": "Samuel cleared. Good. He earned it.",
+      "tts_text": "Samuel cleared. Good. He earned it.",
+      "chatterbox_params": {
+        "exaggeration": 0.42,
+        "cfg_weight": 0.52,
+        "temperature": 0.66
+      },
+      "dsp_profile": "intercom",
+      "split_dramatic_pause": false,
+      "pause_sec": 0.0
+    },
+    {
+      "id": "08_mei_chen/Backward_PartnerIncinerated",
+      "relative_wav_path": "Dialogue/mei_chen/Backward_PartnerIncinerated.wav",
+      "unity_resource_key": "NarrativeAudio/Dialogue/mei_chen/Backward_PartnerIncinerated",
+      "fallback_audio_id": "mei_chen_backward_partner_incinerated",
+      "speaker_id": "mei_chen",
+      "speaker_name": "Mei Chen",
+      "channel": "miner",
+      "slot": "Backward_PartnerIncinerated",
+      "voice_direction": "Late 20s female, low, flat, highly economical delivery; zero wasted words, crisp like an observation log.",
+      "subtitle_text": "Ash on the floor. ...Samuel? He pulled me out of the dark. You burned the wrong one.",
+      "tts_text": "Ash on the floor.... Samuel? He pulled me out of the dark. You burned the wrong one.",
+      "chatterbox_params": {
+        "exaggeration": 0.42,
+        "cfg_weight": 0.52,
+        "temperature": 0.66
+      },
+      "dsp_profile": "intercom",
+      "split_dramatic_pause": false,
+      "pause_sec": 0.0
+    },
+    {
+      "id": "08_mei_chen/Test_Reaction",
+      "relative_wav_path": "Dialogue/mei_chen/Test_Reaction.wav",
+      "unity_resource_key": "NarrativeAudio/Dialogue/mei_chen/Test_Reaction",
+      "fallback_audio_id": "mei_chen_test_reaction",
+      "speaker_id": "mei_chen",
+      "speaker_name": "Mei Chen",
+      "channel": "miner",
+      "slot": "Test_Reaction",
+      "voice_direction": "Late 20s female, low, flat, highly economical delivery; zero wasted words, crisp like an observation log.",
+      "subtitle_text": "Done? Keep it moving.",
+      "tts_text": "Done? Keep it moving.",
+      "chatterbox_params": {
+        "exaggeration": 0.42,
+        "cfg_weight": 0.52,
+        "temperature": 0.66
+      },
+      "dsp_profile": "intercom",
+      "split_dramatic_pause": false,
+      "pause_sec": 0.0
+    },
+    {
+      "id": "08_mei_chen/Burn_Protest",
+      "relative_wav_path": "Dialogue/mei_chen/Burn_Protest.wav",
+      "unity_resource_key": "NarrativeAudio/Dialogue/mei_chen/Burn_Protest",
+      "fallback_audio_id": "mei_chen_burn_protest",
+      "speaker_id": "mei_chen",
+      "speaker_name": "Mei Chen",
+      "channel": "miner",
+      "slot": "Burn_Protest",
+      "voice_direction": "Clipped, flat composure cracking for the very first time.",
+      "subtitle_text": "No—just grease! Look at the chart! Stop—",
+      "tts_text": "No, just grease! Look at the chart! Stop!",
+      "chatterbox_params": {
+        "exaggeration": 0.88,
+        "cfg_weight": 0.28,
+        "temperature": 0.8
+      },
+      "dsp_profile": "intercom",
+      "split_dramatic_pause": false,
+      "pause_sec": 0.0
+    },
+    {
+      "id": "08_mei_chen/Burn_Scream",
+      "relative_wav_path": "Dialogue/mei_chen/Burn_Scream.wav",
+      "unity_resource_key": "NarrativeAudio/Dialogue/mei_chen/Burn_Scream",
+      "fallback_audio_id": "mei_chen_burn_scream",
+      "speaker_id": "mei_chen",
+      "speaker_name": "Mei Chen",
+      "channel": "miner",
+      "slot": "Burn_Scream",
+      "voice_direction": "Sharp, abrupt outcry as ignition triggers.",
+      "subtitle_text": "STOP IT—AHHH!",
+      "tts_text": "Stop it! No, stop! Ahh!",
+      "chatterbox_params": {
+        "exaggeration": 1.08,
+        "cfg_weight": 0.22,
+        "temperature": 0.85
+      },
+      "dsp_profile": "intercom_burn",
+      "split_dramatic_pause": false,
+      "pause_sec": 0.0
+    },
+    {
+      "id": "09_ibrahim_kaya/Intro_Healthy",
+      "relative_wav_path": "Dialogue/ibrahim_kaya/Intro_Healthy.wav",
+      "unity_resource_key": "NarrativeAudio/Dialogue/ibrahim_kaya/Intro_Healthy",
+      "fallback_audio_id": "ibrahim_kaya_intro_healthy",
+      "speaker_id": "ibrahim_kaya",
+      "speaker_name": "Ibrahim Kaya",
+      "channel": "miner",
+      "slot": "Intro_Healthy",
+      "voice_direction": "Mid-30s male, hushed conspiratorial tone as if leaning close to the observation glass; answers questions with suspicious questions.",
+      "subtitle_text": "Who gave you those clearance protocols, huh? Listen—a coolant drum burst in the depot. Solvent soaked my cuffs and got into my system. Blood and UV will both look dirty. Doesn't mean I'm infected.",
+      "tts_text": "Who gave you those clearance protocols, huh? Listen, a coolant drum burst in the depot. Solvent soaked my cuffs and got into my system. Blood and U-V will both look dirty. Doesn't mean I'm infected.",
+      "chatterbox_params": {
+        "exaggeration": 0.56,
+        "cfg_weight": 0.45,
+        "temperature": 0.73
+      },
+      "dsp_profile": "intercom",
+      "split_dramatic_pause": false,
+      "pause_sec": 0.0
+    },
+    {
+      "id": "09_ibrahim_kaya/Intro_Infected",
+      "relative_wav_path": "Dialogue/ibrahim_kaya/Intro_Infected.wav",
+      "unity_resource_key": "NarrativeAudio/Dialogue/ibrahim_kaya/Intro_Infected",
+      "fallback_audio_id": "ibrahim_kaya_intro_infected",
+      "speaker_id": "ibrahim_kaya",
+      "speaker_name": "Ibrahim Kaya",
+      "channel": "miner",
+      "slot": "Intro_Infected",
+      "voice_direction": "Mid-30s male, hushed conspiratorial tone as if leaning close to the observation glass; answers questions with suspicious questions.",
+      "subtitle_text": "Why're you looking at me like that? Dispatch already told you what to do with us, didn't they? Doesn't matter what your meters say. Just open the hatch.",
+      "tts_text": "Why're you looking at me like that? Dispatch already told you what to do with us, didn't they? Doesn't matter what your meters say. Just open the hatch.",
+      "chatterbox_params": {
+        "exaggeration": 0.56,
+        "cfg_weight": 0.45,
+        "temperature": 0.73
+      },
+      "dsp_profile": "intercom",
+      "split_dramatic_pause": false,
+      "pause_sec": 0.0
+    },
+    {
+      "id": "09_ibrahim_kaya/Forward_Defend",
+      "relative_wav_path": "Dialogue/ibrahim_kaya/Forward_Defend.wav",
+      "unity_resource_key": "NarrativeAudio/Dialogue/ibrahim_kaya/Forward_Defend",
+      "fallback_audio_id": "ibrahim_kaya_forward_defend",
+      "speaker_id": "ibrahim_kaya",
+      "speaker_name": "Ibrahim Kaya",
+      "channel": "miner",
+      "slot": "Forward_Defend",
+      "voice_direction": "Mid-30s male, hushed conspiratorial tone as if leaning close to the observation glass; answers questions with suspicious questions.",
+      "subtitle_text": "Amina's coming up soon—if they let her. Her heart's gonna hammer off the ECG because she found out what management erased from the roster, not because of the gas. Don't burn her for panicking.",
+      "tts_text": "Amina's coming up soon, if they let her. Her heart's gonna hammer off the E-C-G because she found out what management erased from the roster, not because of the gas. Don't burn her for panicking.",
+      "chatterbox_params": {
+        "exaggeration": 0.56,
+        "cfg_weight": 0.45,
+        "temperature": 0.73
+      },
+      "dsp_profile": "intercom",
+      "split_dramatic_pause": false,
+      "pause_sec": 0.0
+    },
+    {
+      "id": "09_ibrahim_kaya/Forward_Warn",
+      "relative_wav_path": "Dialogue/ibrahim_kaya/Forward_Warn.wav",
+      "unity_resource_key": "NarrativeAudio/Dialogue/ibrahim_kaya/Forward_Warn",
+      "fallback_audio_id": "ibrahim_kaya_forward_warn",
+      "speaker_id": "ibrahim_kaya",
+      "speaker_name": "Ibrahim Kaya",
+      "channel": "miner",
+      "slot": "Forward_Warn",
+      "voice_direction": "Mid-30s male, hushed conspiratorial tone as if leaning close to the observation glass; answers questions with suspicious questions.",
+      "subtitle_text": "I don't trust Amina anymore. She locked herself in the depot with a cracked canister and came out dead cold, barely blinking. Run thermal and UV on her—don't listen to her numbers.",
+      "tts_text": "I don't trust Amina anymore. She locked herself in the depot with a cracked canister and came out dead cold, barely blinking. Run thermal and U-V on her, don't listen to her numbers.",
+      "chatterbox_params": {
+        "exaggeration": 0.56,
+        "cfg_weight": 0.45,
+        "temperature": 0.73
+      },
+      "dsp_profile": "intercom",
+      "split_dramatic_pause": false,
+      "pause_sec": 0.0
+    },
+    {
+      "id": "09_ibrahim_kaya/Backward_PartnerCleared",
+      "relative_wav_path": "Dialogue/ibrahim_kaya/Backward_PartnerCleared.wav",
+      "unity_resource_key": "NarrativeAudio/Dialogue/ibrahim_kaya/Backward_PartnerCleared",
+      "fallback_audio_id": "ibrahim_kaya_backward_partner_cleared",
+      "speaker_id": "ibrahim_kaya",
+      "speaker_name": "Ibrahim Kaya",
+      "channel": "miner",
+      "slot": "Backward_PartnerCleared",
+      "voice_direction": "Mid-30s male, hushed conspiratorial tone as if leaning close to the observation glass; answers questions with suspicious questions.",
+      "subtitle_text": "Amina made it past you? Good. Ask her about the filter crates when nobody's listening.",
+      "tts_text": "Amina made it past you? Good. Ask her about the filter crates when nobody's listening.",
+      "chatterbox_params": {
+        "exaggeration": 0.56,
+        "cfg_weight": 0.45,
+        "temperature": 0.73
+      },
+      "dsp_profile": "intercom",
+      "split_dramatic_pause": false,
+      "pause_sec": 0.0
+    },
+    {
+      "id": "09_ibrahim_kaya/Backward_PartnerIncinerated",
+      "relative_wav_path": "Dialogue/ibrahim_kaya/Backward_PartnerIncinerated.wav",
+      "unity_resource_key": "NarrativeAudio/Dialogue/ibrahim_kaya/Backward_PartnerIncinerated",
+      "fallback_audio_id": "ibrahim_kaya_backward_partner_incinerated",
+      "speaker_id": "ibrahim_kaya",
+      "speaker_name": "Ibrahim Kaya",
+      "channel": "miner",
+      "slot": "Backward_PartnerIncinerated",
+      "voice_direction": "Mid-30s male, hushed conspiratorial tone as if leaning close to the observation glass; answers questions with suspicious questions.",
+      "subtitle_text": "You burned Amina... of course you did. She had the missing names on her clipboard. Dispatch paid you extra for that one?",
+      "tts_text": "You burned Amina... of course you did. She had the missing names on her clipboard. Dispatch paid you extra for that one?",
+      "chatterbox_params": {
+        "exaggeration": 0.56,
+        "cfg_weight": 0.45,
+        "temperature": 0.73
+      },
+      "dsp_profile": "intercom",
+      "split_dramatic_pause": false,
+      "pause_sec": 0.0
+    },
+    {
+      "id": "09_ibrahim_kaya/Test_Reaction",
+      "relative_wav_path": "Dialogue/ibrahim_kaya/Test_Reaction.wav",
+      "unity_resource_key": "NarrativeAudio/Dialogue/ibrahim_kaya/Test_Reaction",
+      "fallback_audio_id": "ibrahim_kaya_test_reaction",
+      "speaker_id": "ibrahim_kaya",
+      "speaker_name": "Ibrahim Kaya",
+      "channel": "miner",
+      "slot": "Test_Reaction",
+      "voice_direction": "Mid-30s male, hushed conspiratorial tone as if leaning close to the observation glass; answers questions with suspicious questions.",
+      "subtitle_text": "Keep your distance. You don't even know who calibrated that tool.",
+      "tts_text": "Keep your distance. You don't even know who calibrated that tool.",
+      "chatterbox_params": {
+        "exaggeration": 0.56,
+        "cfg_weight": 0.45,
+        "temperature": 0.73
+      },
+      "dsp_profile": "intercom",
+      "split_dramatic_pause": false,
+      "pause_sec": 0.0
+    },
+    {
+      "id": "09_ibrahim_kaya/Burn_Protest",
+      "relative_wav_path": "Dialogue/ibrahim_kaya/Burn_Protest.wav",
+      "unity_resource_key": "NarrativeAudio/Dialogue/ibrahim_kaya/Burn_Protest",
+      "fallback_audio_id": "ibrahim_kaya_burn_protest",
+      "speaker_id": "ibrahim_kaya",
+      "speaker_name": "Ibrahim Kaya",
+      "channel": "miner",
+      "slot": "Burn_Protest",
+      "voice_direction": "Furious vindicated paranoia shouting through the glass during countdown.",
+      "subtitle_text": "I KNEW IT! It's solvent, you bastard! This whole booth is a setup!",
+      "tts_text": "I knew it! It's solvent, you bastard! This whole booth is a setup!",
+      "chatterbox_params": {
+        "exaggeration": 0.88,
+        "cfg_weight": 0.28,
+        "temperature": 0.8
+      },
+      "dsp_profile": "intercom",
+      "split_dramatic_pause": false,
+      "pause_sec": 0.0
+    },
+    {
+      "id": "09_ibrahim_kaya/Burn_Scream",
+      "relative_wav_path": "Dialogue/ibrahim_kaya/Burn_Scream.wav",
+      "unity_resource_key": "NarrativeAudio/Dialogue/ibrahim_kaya/Burn_Scream",
+      "fallback_audio_id": "ibrahim_kaya_burn_scream",
+      "speaker_id": "ibrahim_kaya",
+      "speaker_name": "Ibrahim Kaya",
+      "channel": "miner",
+      "slot": "Burn_Scream",
+      "voice_direction": "Muffled rage breaking into an ignition scream.",
+      "subtitle_text": "OPEN IT—NO—AAARGH!",
+      "tts_text": "Open it! No, open it! Ahh!",
+      "chatterbox_params": {
+        "exaggeration": 1.08,
+        "cfg_weight": 0.22,
+        "temperature": 0.85
+      },
+      "dsp_profile": "intercom_burn",
+      "split_dramatic_pause": false,
+      "pause_sec": 0.0
+    },
+    {
+      "id": "10_amina_diallo/Intro_Healthy",
+      "relative_wav_path": "Dialogue/amina_diallo/Intro_Healthy.wav",
+      "unity_resource_key": "NarrativeAudio/Dialogue/amina_diallo/Intro_Healthy",
+      "fallback_audio_id": "amina_diallo_intro_healthy",
+      "speaker_id": "amina_diallo",
+      "speaker_name": "Amina Diallo",
+      "channel": "miner",
+      "slot": "Intro_Healthy",
+      "voice_direction": "Early 30s female, orderly, articulate, fixated on numbers and names; voice trembles and slips into rhythmic counting as stress spikes.",
+      "subtitle_text": "Ten went down on shift seven. Ten. Now three names are scrubbed from the manifest, and I'm locked in a glass box—so yes, my heart rate is spiking. Check anything except the ECG.",
+      "tts_text": "Ten went down on shift seven. Ten. Now three names are scrubbed from the manifest, and I'm locked in a glass box, so yes, my heart rate is spiking. Check anything except the E-C-G.",
+      "chatterbox_params": {
+        "exaggeration": 0.58,
+        "cfg_weight": 0.43,
+        "temperature": 0.74
+      },
+      "dsp_profile": "intercom",
+      "split_dramatic_pause": false,
+      "pause_sec": 0.0
+    },
+    {
+      "id": "10_amina_diallo/Intro_Infected",
+      "relative_wav_path": "Dialogue/amina_diallo/Intro_Infected.wav",
+      "unity_resource_key": "NarrativeAudio/Dialogue/amina_diallo/Intro_Infected",
+      "fallback_audio_id": "amina_diallo_intro_infected",
+      "speaker_id": "amina_diallo",
+      "speaker_name": "Amina Diallo",
+      "channel": "miner",
+      "slot": "Intro_Infected",
+      "voice_direction": "Early 30s female, orderly, articulate, fixated on numbers and names; voice trembles and slips into rhythmic counting as stress spikes.",
+      "subtitle_text": "One, two, three... no, wait, I already counted the lower spur. Why is the glass humming? Please—just log my number and open the bulkhead. I can't stay in here.",
+      "tts_text": "One, two, three... no, wait, I already counted the lower spur. Why is the glass humming? Please, just log my number and open the bulkhead. I can't stay in here.",
+      "chatterbox_params": {
+        "exaggeration": 0.58,
+        "cfg_weight": 0.43,
+        "temperature": 0.74
+      },
+      "dsp_profile": "intercom",
+      "split_dramatic_pause": false,
+      "pause_sec": 0.0
+    },
+    {
+      "id": "10_amina_diallo/Forward_Defend",
+      "relative_wav_path": "Dialogue/amina_diallo/Forward_Defend.wav",
+      "unity_resource_key": "NarrativeAudio/Dialogue/amina_diallo/Forward_Defend",
+      "fallback_audio_id": "amina_diallo_forward_defend",
+      "speaker_id": "amina_diallo",
+      "speaker_name": "Amina Diallo",
+      "channel": "miner",
+      "slot": "Forward_Defend",
+      "voice_direction": "Early 30s female, orderly, articulate, fixated on numbers and names; voice trembles and slips into rhythmic counting as stress spikes.",
+      "subtitle_text": "If Ibrahim comes next, don't jump at his blood panel or UV. He pulled broken filter crates out of a spilled coolant tank to prove they were sabotaged. Check his lungs and temp—he's clean.",
+      "tts_text": "If Ibrahim comes next, don't jump at his blood panel or U-V. He pulled broken filter crates out of a spilled coolant tank to prove they were sabotaged. Check his lungs and temp, he's clean.",
+      "chatterbox_params": {
+        "exaggeration": 0.58,
+        "cfg_weight": 0.43,
+        "temperature": 0.74
+      },
+      "dsp_profile": "intercom",
+      "split_dramatic_pause": false,
+      "pause_sec": 0.0
+    },
+    {
+      "id": "10_amina_diallo/Forward_Warn",
+      "relative_wav_path": "Dialogue/amina_diallo/Forward_Warn.wav",
+      "unity_resource_key": "NarrativeAudio/Dialogue/amina_diallo/Forward_Warn",
+      "fallback_audio_id": "amina_diallo_forward_warn",
+      "speaker_id": "amina_diallo",
+      "speaker_name": "Amina Diallo",
+      "channel": "miner",
+      "slot": "Forward_Warn",
+      "voice_direction": "Early 30s female, orderly, articulate, fixated on numbers and names; voice trembles and slips into rhythmic counting as stress spikes.",
+      "subtitle_text": "Ibrahim isn't thinking straight. He breathed straight from a ruptured depot line, and when I checked him off the list, his chest sounded wet and his hands were freezing. Test his lungs and temp.",
+      "tts_text": "Ibrahim isn't thinking straight. He breathed straight from a ruptured depot line, and when I checked him off the list, his chest sounded wet and his hands were freezing. Test his lungs and temp.",
+      "chatterbox_params": {
+        "exaggeration": 0.58,
+        "cfg_weight": 0.43,
+        "temperature": 0.74
+      },
+      "dsp_profile": "intercom",
+      "split_dramatic_pause": false,
+      "pause_sec": 0.0
+    },
+    {
+      "id": "10_amina_diallo/Backward_PartnerCleared",
+      "relative_wav_path": "Dialogue/amina_diallo/Backward_PartnerCleared.wav",
+      "unity_resource_key": "NarrativeAudio/Dialogue/amina_diallo/Backward_PartnerCleared",
+      "fallback_audio_id": "amina_diallo_backward_partner_cleared",
+      "speaker_id": "amina_diallo",
+      "speaker_name": "Amina Diallo",
+      "channel": "miner",
+      "slot": "Backward_PartnerCleared",
+      "voice_direction": "Early 30s female, orderly, articulate, fixated on numbers and names; voice trembles and slips into rhythmic counting as stress spikes.",
+      "subtitle_text": "Ibrahim cleared—good, that's one witness still breathing. Keep my tally accurate, technician.",
+      "tts_text": "Ibrahim cleared, good, that's one witness still breathing. Keep my tally accurate, technician.",
+      "chatterbox_params": {
+        "exaggeration": 0.58,
+        "cfg_weight": 0.43,
+        "temperature": 0.74
+      },
+      "dsp_profile": "intercom",
+      "split_dramatic_pause": false,
+      "pause_sec": 0.0
+    },
+    {
+      "id": "10_amina_diallo/Backward_PartnerIncinerated",
+      "relative_wav_path": "Dialogue/amina_diallo/Backward_PartnerIncinerated.wav",
+      "unity_resource_key": "NarrativeAudio/Dialogue/amina_diallo/Backward_PartnerIncinerated",
+      "fallback_audio_id": "amina_diallo_backward_partner_incinerated",
+      "speaker_id": "amina_diallo",
+      "speaker_name": "Amina Diallo",
+      "channel": "miner",
+      "slot": "Backward_PartnerIncinerated",
+      "voice_direction": "Early 30s female, orderly, articulate, fixated on numbers and names; voice trembles and slips into rhythmic counting as stress spikes.",
+      "subtitle_text": "Ibrahim's dead? ...Nine. Now eight. You're helping them empty the roster, aren't you?",
+      "tts_text": "Ibrahim's dead?... Nine. Now eight. You're helping them empty the roster, aren't you?",
+      "chatterbox_params": {
+        "exaggeration": 0.58,
+        "cfg_weight": 0.43,
+        "temperature": 0.74
+      },
+      "dsp_profile": "intercom",
+      "split_dramatic_pause": false,
+      "pause_sec": 0.0
+    },
+    {
+      "id": "10_amina_diallo/Test_Reaction",
+      "relative_wav_path": "Dialogue/amina_diallo/Test_Reaction.wav",
+      "unity_resource_key": "NarrativeAudio/Dialogue/amina_diallo/Test_Reaction",
+      "fallback_audio_id": "amina_diallo_test_reaction",
+      "speaker_id": "amina_diallo",
+      "speaker_name": "Amina Diallo",
+      "channel": "miner",
+      "slot": "Test_Reaction",
+      "voice_direction": "Early 30s female, orderly, articulate, fixated on numbers and names; voice trembles and slips into rhythmic counting as stress spikes.",
+      "subtitle_text": "Please hurry—the air in this cell feels thin.",
+      "tts_text": "Please hurry, the air in this cell feels thin.",
+      "chatterbox_params": {
+        "exaggeration": 0.58,
+        "cfg_weight": 0.43,
+        "temperature": 0.74
+      },
+      "dsp_profile": "intercom",
+      "split_dramatic_pause": false,
+      "pause_sec": 0.0
+    },
+    {
+      "id": "10_amina_diallo/Burn_Protest",
+      "relative_wav_path": "Dialogue/amina_diallo/Burn_Protest.wav",
+      "unity_resource_key": "NarrativeAudio/Dialogue/amina_diallo/Burn_Protest",
+      "fallback_audio_id": "amina_diallo_burn_protest",
+      "speaker_id": "amina_diallo",
+      "speaker_name": "Amina Diallo",
+      "channel": "miner",
+      "slot": "Burn_Protest",
+      "voice_direction": "Rapid, hyperventilating plea accelerating with the warning beeps.",
+      "subtitle_text": "No—it's just panic! Count the roster! Three names are missing—STOP!",
+      "tts_text": "No, it's just panic! Count the roster! Three names are missing, stop!",
+      "chatterbox_params": {
+        "exaggeration": 0.88,
+        "cfg_weight": 0.28,
+        "temperature": 0.8
+      },
+      "dsp_profile": "intercom",
+      "split_dramatic_pause": false,
+      "pause_sec": 0.0
+    },
+    {
+      "id": "10_amina_diallo/Burn_Scream",
+      "relative_wav_path": "Dialogue/amina_diallo/Burn_Scream.wav",
+      "unity_resource_key": "NarrativeAudio/Dialogue/amina_diallo/Burn_Scream",
+      "fallback_audio_id": "amina_diallo_burn_scream",
+      "speaker_id": "amina_diallo",
+      "speaker_name": "Amina Diallo",
+      "channel": "miner",
+      "slot": "Burn_Scream",
+      "voice_direction": "Terrified scream as the flames ignite.",
+      "subtitle_text": "PLEASE—AAAHH!",
+      "tts_text": "Please! God, please, no! Ahh!",
+      "chatterbox_params": {
+        "exaggeration": 1.08,
+        "cfg_weight": 0.22,
+        "temperature": 0.85
+      },
+      "dsp_profile": "intercom_burn",
+      "split_dramatic_pause": false,
+      "pause_sec": 0.0
+    },
+    {
+      "id": "radio/radio_s1_advisory",
+      "relative_wav_path": "Radio/radio_s1_advisory.wav",
+      "unity_resource_key": "NarrativeAudio/Radio/radio_s1_advisory",
+      "fallback_audio_id": "radio_s1_advisory",
+      "speaker_id": "dispatch",
+      "speaker_name": "DISPATCH",
+      "channel": "radio",
+      "slot": "Radio",
+      "voice_direction": "40s corporate Dispatch supervisor, cold, flat, faintly echoed over an analog radio link, completely devoid of empathy. Delivers rules indirectly as paperwork, legal liability, or compliance protocol—shifting into ice-cold menace in the Trial 074 finale.",
+      "subtitle_text": "Checkpoint Seven, online. Keep the chute moving. Half the crew down there are breathing dust and holding grudges—listen to them if you like, just don't sign a burn order on someone's word.",
+      "tts_text": "Checkpoint Seven, online. Keep the chute moving. Half the crew down there are breathing dust and holding grudges, listen to them if you like, just don't sign a burn order on someone's word.",
+      "chatterbox_params": {
+        "exaggeration": 0.28,
+        "cfg_weight": 0.58,
+        "temperature": 0.65
+      },
+      "dsp_profile": "radio",
+      "split_dramatic_pause": false,
+      "pause_sec": 0.0
+    },
+    {
+      "id": "radio/radio_s1_rule_xray_uv",
+      "relative_wav_path": "Radio/radio_s1_rule_xray_uv.wav",
+      "unity_resource_key": "NarrativeAudio/Radio/radio_s1_rule_xray_uv",
+      "fallback_audio_id": "radio_s1_rule_xray_uv",
+      "speaker_id": "dispatch",
+      "speaker_name": "DISPATCH",
+      "channel": "radio",
+      "slot": "Radio",
+      "voice_direction": "40s corporate Dispatch supervisor, cold, flat, faintly echoed over an analog radio link, completely devoid of empathy. Delivers rules indirectly as paperwork, legal liability, or compliance protocol—shifting into ice-cold menace in the Trial 074 finale.",
+      "subtitle_text": "Memo from Compliance: stop burning every veteran with clouded lungs. Silicosis shows on X-Ray. Legal hates wrongful cremation forms—wait until their skin under UV confirms it.",
+      "tts_text": "Memo from Compliance: stop burning every veteran with clouded lungs. Silicosis shows on X-ray. Legal hates wrongful cremation forms, wait until their skin under U-V confirms it.",
+      "chatterbox_params": {
+        "exaggeration": 0.28,
+        "cfg_weight": 0.58,
+        "temperature": 0.65
+      },
+      "dsp_profile": "radio",
+      "split_dramatic_pause": false,
+      "pause_sec": 0.0
+    },
+    {
+      "id": "radio/radio_s1_rule_thermal_uv",
+      "relative_wav_path": "Radio/radio_s1_rule_thermal_uv.wav",
+      "unity_resource_key": "NarrativeAudio/Radio/radio_s1_rule_thermal_uv",
+      "fallback_audio_id": "radio_s1_rule_thermal_uv",
+      "speaker_id": "dispatch",
+      "speaker_name": "DISPATCH",
+      "channel": "radio",
+      "slot": "Radio",
+      "voice_direction": "40s corporate Dispatch supervisor, cold, flat, faintly echoed over an analog radio link, completely devoid of empathy. Delivers rules indirectly as paperwork, legal liability, or compliance protocol—shifting into ice-cold menace in the Trial 074 finale.",
+      "subtitle_text": "Lower pump shafts are freezing tonight, so cold readings happen. What doesn't happen in a living worker is a dead thermal reading paired with UV dermal bleed. See both, pull the red handle.",
+      "tts_text": "Lower pump shafts are freezing tonight, so cold readings happen. What doesn't happen in a living worker is a dead thermal reading paired with U-V dermal bleed. See both, pull the red handle.",
+      "chatterbox_params": {
+        "exaggeration": 0.28,
+        "cfg_weight": 0.58,
+        "temperature": 0.65
+      },
+      "dsp_profile": "radio",
+      "split_dramatic_pause": false,
+      "pause_sec": 0.0
+    },
+    {
+      "id": "radio/radio_s1_descent_1",
+      "relative_wav_path": "Radio/radio_s1_descent_1.wav",
+      "unity_resource_key": "NarrativeAudio/Radio/radio_s1_descent_1",
+      "fallback_audio_id": "radio_s1_descent_1",
+      "speaker_id": "dispatch",
+      "speaker_name": "DISPATCH",
+      "channel": "radio",
+      "slot": "Radio",
+      "voice_direction": "40s corporate Dispatch supervisor, cold, flat, faintly echoed over an analog radio link, completely devoid of empathy. Delivers rules indirectly as paperwork, legal liability, or compliance protocol—shifting into ice-cold menace in the Trial 074 finale.",
+      "subtitle_text": "Grid dropped again. Head down, patch the three relays, ignore whatever paperwork the crew left scattered around. And stay out of the yellow pockets—filters aren't rated for that seam.",
+      "tts_text": "Grid dropped again. Head down, patch the three relays, ignore whatever paperwork the crew left scattered around. And stay out of the yellow pockets, filters aren't rated for that seam.",
+      "chatterbox_params": {
+        "exaggeration": 0.28,
+        "cfg_weight": 0.58,
+        "temperature": 0.65
+      },
+      "dsp_profile": "radio",
+      "split_dramatic_pause": false,
+      "pause_sec": 0.0
+    },
+    {
+      "id": "radio/radio_s2_rule_hematologic",
+      "relative_wav_path": "Radio/radio_s2_rule_hematologic.wav",
+      "unity_resource_key": "NarrativeAudio/Radio/radio_s2_rule_hematologic",
+      "fallback_audio_id": "radio_s2_rule_hematologic",
+      "speaker_id": "dispatch",
+      "speaker_name": "DISPATCH",
+      "channel": "radio",
+      "slot": "Radio",
+      "voice_direction": "40s corporate Dispatch supervisor, cold, flat, faintly echoed over an analog radio link, completely devoid of empathy. Delivers rules indirectly as paperwork, legal liability, or compliance protocol—shifting into ice-cold menace in the Trial 074 finale.",
+      "subtitle_text": "Back upstairs. Good. Quick update from Labs: blasting crews carry trace CO in their blood and dust in their chest. Don't panic on a dirty lung and blood panel unless their body temp has flatlined too.",
+      "tts_text": "Back upstairs. Good. Quick update from Labs: blasting crews carry trace C-O in their blood and dust in their chest. Don't panic on a dirty lung and blood panel unless their body temp has flatlined too.",
+      "chatterbox_params": {
+        "exaggeration": 0.28,
+        "cfg_weight": 0.58,
+        "temperature": 0.65
+      },
+      "dsp_profile": "radio",
+      "split_dramatic_pause": false,
+      "pause_sec": 0.0
+    },
+    {
+      "id": "radio/radio_s2_rule_false_positives",
+      "relative_wav_path": "Radio/radio_s2_rule_false_positives.wav",
+      "unity_resource_key": "NarrativeAudio/Radio/radio_s2_rule_false_positives",
+      "fallback_audio_id": "radio_s2_rule_false_positives",
+      "speaker_id": "dispatch",
+      "speaker_name": "DISPATCH",
+      "channel": "radio",
+      "slot": "Radio",
+      "voice_direction": "40s corporate Dispatch supervisor, cold, flat, faintly echoed over an analog radio link, completely devoid of empathy. Delivers rules indirectly as paperwork, legal liability, or compliance protocol—shifting into ice-cold menace in the Trial 074 finale.",
+      "subtitle_text": "Security flag: two tools lighting up doesn't automatically mean a positive. Arc burns mess with ECG and skin; solvent leaks stain blood and coveralls. Cross-check before you burn.",
+      "tts_text": "Security flag: two tools lighting up doesn't automatically mean a positive. Arc burns mess with E-C-G and skin; solvent leaks stain blood and coveralls. Cross-check before you burn.",
+      "chatterbox_params": {
+        "exaggeration": 0.28,
+        "cfg_weight": 0.58,
+        "temperature": 0.65
+      },
+      "dsp_profile": "radio",
+      "split_dramatic_pause": false,
+      "pause_sec": 0.0
+    },
+    {
+      "id": "radio/radio_s2_descent_2",
+      "relative_wav_path": "Radio/radio_s2_descent_2.wav",
+      "unity_resource_key": "NarrativeAudio/Radio/radio_s2_descent_2",
+      "fallback_audio_id": "radio_s2_descent_2",
+      "speaker_id": "dispatch",
+      "speaker_name": "DISPATCH",
+      "channel": "radio",
+      "slot": "Radio",
+      "voice_direction": "40s corporate Dispatch supervisor, cold, flat, faintly echoed over an analog radio link, completely devoid of empathy. Delivers rules indirectly as paperwork, legal liability, or compliance protocol—shifting into ice-cold menace in the Trial 074 finale.",
+      "subtitle_text": "Second blowout on the lower line. Fix the three junctions and come straight back up. You're almost done with your roster—don't get curious in the storage rooms.",
+      "tts_text": "Second blowout on the lower line. Fix the three junctions and come straight back up. You're almost done with your roster, don't get curious in the storage rooms.",
+      "chatterbox_params": {
+        "exaggeration": 0.28,
+        "cfg_weight": 0.58,
+        "temperature": 0.65
+      },
+      "dsp_profile": "radio",
+      "split_dramatic_pause": false,
+      "pause_sec": 0.0
+    },
+    {
+      "id": "radio/radio_s3_quota_drop",
+      "relative_wav_path": "Radio/radio_s3_quota_drop.wav",
+      "unity_resource_key": "NarrativeAudio/Radio/radio_s3_quota_drop",
+      "fallback_audio_id": "radio_s3_quota_drop",
+      "speaker_id": "dispatch",
+      "speaker_name": "DISPATCH",
+      "channel": "radio",
+      "slot": "Radio",
+      "voice_direction": "40s corporate Dispatch supervisor, cold, flat, faintly echoed over an analog radio link, completely devoid of empathy. Delivers rules indirectly as paperwork, legal liability, or compliance protocol—shifting into ice-cold menace in the Trial 074 finale.",
+      "subtitle_text": "Final four coming up. Generator's running on reserve—diagnostic bay is capped at two scans per subject now. Read their files, listen closely, and don't waste a charge.",
+      "tts_text": "Final four coming up. Generator's running on reserve, diagnostic bay is capped at two scans per subject now. Read their files, listen closely, and don't waste a charge.",
+      "chatterbox_params": {
+        "exaggeration": 0.28,
+        "cfg_weight": 0.58,
+        "temperature": 0.65
+      },
+      "dsp_profile": "radio",
+      "split_dramatic_pause": false,
+      "pause_sec": 0.0
+    },
+    {
+      "id": "radio/radio_dynamic_wrongful_burn",
+      "relative_wav_path": "Radio/radio_dynamic_wrongful_burn.wav",
+      "unity_resource_key": "NarrativeAudio/Radio/radio_dynamic_wrongful_burn",
+      "fallback_audio_id": "radio_dynamic_wrongful_burn",
+      "speaker_id": "dispatch",
+      "speaker_name": "DISPATCH",
+      "channel": "radio",
+      "slot": "Radio",
+      "voice_direction": "40s corporate Dispatch supervisor, cold, flat, faintly echoed over an analog radio link, completely devoid of empathy. Delivers rules indirectly as paperwork, legal liability, or compliance protocol—shifting into ice-cold menace in the Trial 074 finale.",
+      "subtitle_text": "Lab telemetry just flagged a clean burn. That's coming out of your evaluation, Seven. Take a breath—the booth air is fine, whatever your head's telling you.",
+      "tts_text": "Lab telemetry just flagged a clean burn. That's coming out of your evaluation, Seven. Take a breath, the booth air is fine, whatever your head's telling you.",
+      "chatterbox_params": {
+        "exaggeration": 0.28,
+        "cfg_weight": 0.58,
+        "temperature": 0.65
+      },
+      "dsp_profile": "radio",
+      "split_dramatic_pause": false,
+      "pause_sec": 0.0
+    },
+    {
+      "id": "radio/radio_ending_trial_074",
+      "relative_wav_path": "Radio/radio_ending_trial_074.wav",
+      "unity_resource_key": "NarrativeAudio/Radio/radio_ending_trial_074",
+      "fallback_audio_id": "radio_ending_trial_074",
+      "speaker_id": "dispatch",
+      "speaker_name": "DISPATCH",
+      "channel": "ending",
+      "slot": "Ending_Part1",
+      "voice_direction": "Heavy bulkhead lock slam + booth ventilation hiss before part 1; screen cuts to black with 3 seconds of silence before part 2.",
+      "subtitle_text": "Checkpoint Seven. All ten subjects accounted for. Diagnostic compliance logged. Field Trial 074: successful. Initiating terminal containment.",
+      "tts_text": "Checkpoint Seven. All ten subjects accounted for. Diagnostic compliance logged. Field Trial Zero Seven Four: successful. Initiating terminal containment.",
+      "chatterbox_params": {
+        "exaggeration": 0.22,
+        "cfg_weight": 0.65,
+        "temperature": 0.55
+      },
+      "dsp_profile": "radio_ending",
+      "split_dramatic_pause": false,
+      "pause_sec": 0.0
+    },
+    {
+      "id": "radio/radio_ending_trial_074_part2",
+      "relative_wav_path": "Radio/radio_ending_trial_074_part2.wav",
+      "unity_resource_key": "NarrativeAudio/Radio/radio_ending_trial_074_part2",
+      "fallback_audio_id": "radio_ending_trial_074_part2",
+      "speaker_id": "dispatch",
+      "speaker_name": "DISPATCH",
+      "channel": "ending",
+      "slot": "Ending_Part2",
+      "voice_direction": "Ice-cold corporate finality after 3s blackout; 0.95s dead silence before the final sentence.",
+      "subtitle_text": "Thank you for your shift, Technician. ...There is no escape from WARD 0.",
+      "tts_text": "Thank you for your shift, Technician. There is no escape from Ward Zero.",
+      "split_dramatic_pause": true,
+      "pause_sec": 0.95,
+      "split_segments": [
+        "Thank you for your shift, Technician.",
+        "There is no escape from Ward Zero."
+      ],
+      "chatterbox_params": {
+        "exaggeration": 0.22,
+        "cfg_weight": 0.65,
+        "temperature": 0.55
+      },
+      "dsp_profile": "radio_ending"
+    }
+  ]
+}

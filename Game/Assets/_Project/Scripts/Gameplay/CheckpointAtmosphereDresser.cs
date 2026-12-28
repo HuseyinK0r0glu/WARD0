@@ -131,7 +131,10 @@ namespace Ward0.Gameplay
 
         private void HandleInterlockChanged(ContainmentInterlockState state)
         {
+            var prev = _interlockState;
             _interlockState = state;
+            if (state == ContainmentInterlockState.Disarmed && prev != ContainmentInterlockState.Disarmed)
+                ProceduralAudio.PlayAt(ProceduralAudio.InterlockDisarm(), new Vector3(3.92f, Y0 + 2.74f, 0.40f), 0.78f, 18f, 1.0f);
             ApplyInterlockVisuals(Time.time);
         }
 

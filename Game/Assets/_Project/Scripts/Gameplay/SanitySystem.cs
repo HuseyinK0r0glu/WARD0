@@ -30,6 +30,7 @@ namespace Ward0.Gameplay
         private Vignette _vig; private ChromaticAberration _ca; private FilmGrain _grain; private ColorAdjustments _col; private LensDistortion _lens;
         private int _gasSources; private float _heartT;
         private float _endingDistressOverride = -1f;
+        private AudioSource _gasLoopSource;
 
         public float Baseline => baseline;
         public float Decay => decay;
@@ -53,6 +54,20 @@ namespace Ward0.Gameplay
             {
                 volume.profile.TryGet(out _vig); volume.profile.TryGet(out _ca); volume.profile.TryGet(out _grain); volume.profile.TryGet(out _col); volume.profile.TryGet(out _lens);
             }
+            EnsureGasLoopSource();
+        }
+
+        private void EnsureGasLoopSource()
+        {
+            if (_gasLoopSource != null) return;
+            var g = new GameObject("ToxicGasAmbience");
+            g.transform.SetParent(transform, false);
+            _gasLoopSource = g.AddComponent<AudioSource>();
+            _gasLoopSource.clip = ProceduralAudio.ToxicGasLoop();
+            _gasLoopSource.loop = true;
+            _gasLoopSource.playOnAwake = false;
+            _gasLoopSource.spatialBlend = 0f;
+            _gasLoopSource.volume = 0f;
         }
 
         public void ApplyDifficulty(GameDifficulty difficulty)
@@ -84,11 +99,31 @@ namespace Ward0.Gameplay
         {
             if (_gasSources > 0) decay = Mathf.Min(100f, decay + gasDrainPerSecond * Time.deltaTime);
             Apply();
+            UpdateToxicGasAmbience();
             if (Tier >= 3)
             {
                 _heartT -= Time.deltaTime;
                 if (_heartT <= 0f) { _heartT = 1.05f; ProceduralAudio.Play2D(ProceduralAudio.Heartbeat(), 0.5f); }
             }
+        }
+
+        private void UpdateToxicGasAmbience()
+        {
+            if (_gasLoopSource == null) return;
+            // Strictly active only inside mine GasZones (_gasSources > 0); completely silent upstairs.
+            bool paused = PauseMenuOverlay.IsPaused || Time.timeScale <= 0.0001f;
+            bool inMineGas = _gasSources > 0 && !paused && !EndingSequenceController.IsEndingActive;
+            float targetVol = inMineGas ? Mathf.Lerp(0.11f, 0.24f, Mathf.Clamp01(decay / 65f)) : 0f;
+
+            if (paused)
+            {
+                if (_gasLoopSource.isPlaying) _gasLoopSource.Pause();
+                return;
+            }
+            if (targetVol > 0.002f && !_gasLoopSource.isPlaying) _gasLoopSource.Play();
+            _gasLoopSource.volume = Mathf.MoveTowards(_gasLoopSource.volume, targetVol, Time.deltaTime * 0.45f);
+            if (targetVol <= 0.001f && _gasLoopSource.volume <= 0.001f && _gasLoopSource.isPlaying)
+                _gasLoopSource.Stop();
         }
 
         private void Apply()

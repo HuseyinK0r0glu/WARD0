@@ -321,8 +321,8 @@ namespace Ward0.Gameplay
                 foreach (var c in b.Glass.GetComponents<Collider>()) c.enabled = false;
             }
             GlassShatterBurst.Spawn(b.Point, b.Out, new Vector2(Mathf.Min(b.Size.x, BreachMaxWidth), b.Size.y), glassMat, floorY);
-            OnAmbushGlassShattered?.Invoke(b.Point);   // TODO(audio): glass shatter SFX - subscribe here; the clank below is the old impact placeholder
-            ProceduralAudio.PlayAt(ProceduralAudio.Clank(), b.Point, 1f, 25f, 1.2f);
+            OnAmbushGlassShattered?.Invoke(b.Point);
+            ProceduralAudio.PlayAt(ProceduralAudio.GlassShatter(), b.Point, 1.0f, 30f, 1.0f);
             ProceduralAudio.PlayAt(ProceduralAudio.Growl(), b.Point, 1f, 25f, 0.8f);
             if (player != null) player.Shake(0.09f, 0.7f);
             if (hud != null) hud.Flash(new Color(0.7f, 0.02f, 0.02f), 0.45f);

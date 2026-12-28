@@ -124,9 +124,15 @@ namespace Ward0.Gameplay
 
         private IEnumerator RunSequence(Action onComplete)
         {
+            bool rustlePlayed = false;
             while (_elapsed < TotalDuration && !_skipRequested)
             {
                 _elapsed += Time.deltaTime;
+                if (!rustlePlayed && _elapsed >= 1.15f)
+                {
+                    rustlePlayed = true;
+                    ProceduralAudio.Play2D(ProceduralAudio.WakeUpRustle(), 0.28f);
+                }
                 _openAmount = EvaluateEyelidOpen(_elapsed);
                 _riseAmount = EvaluateRise(_elapsed);
                 ApplyCameraPose(_riseAmount, _elapsed);

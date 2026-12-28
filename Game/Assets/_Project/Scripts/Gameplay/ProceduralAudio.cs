@@ -4,7 +4,7 @@ using UnityEngine;
 
 namespace Ward0.Gameplay
 {
-    /// <summary>Tiny synthesised sound effects so the prototype has audio feedback without any imported assets.</summary>
+    /// <summary>Synthesised analog/industrial sound effects so WARD 0 has grounded tactile audio feedback.</summary>
     public static class ProceduralAudio
     {
         const int Rate = 22050;
@@ -109,10 +109,299 @@ namespace Ward0.Gameplay
             return Make("whoosh", 1.4f, (t, i) => { float n = Noise(i, 8); b += (n - b) * (0.1f + 0.3f * t / 1.4f); return b * 2.2f * Mathf.Sin(t / 1.4f * 3.14159f); });
         }
 
+        // ------------------------------------------------------------ Targeted Industrial & Tactile SFX
+
+        /// <summary>Layered brittle tempered-glass shatter burst with staggered shard tinkles (infected ambush breach).</summary>
+        public static AudioClip GlassShatter()
+        {
+            float hpState = 0f;
+            float[] shardTimes = { 0.015f, 0.035f, 0.062f, 0.095f, 0.14f, 0.185f, 0.24f, 0.31f, 0.38f, 0.46f, 0.54f, 0.63f, 0.74f, 0.86f };
+            float[] shardHz    = { 2480f,  3620f,  4910f,  2950f,  5420f, 3180f,  4260f, 6120f, 2740f, 4680f, 3890f, 5210f, 3410f, 4490f };
+            float[] shardDecay = { 34f,    42f,    52f,    30f,    58f,   36f,    44f,   62f,   32f,   46f,   40f,   54f,   38f,   48f };
+
+            return Make("glass_shatter", 1.25f, (t, i) =>
+            {
+                float n = Noise(i, 73);
+                hpState += (n - hpState) * 0.55f;
+                float hp = n - hpState;
+
+                // Initial tempered-glass stress crack + explosive burst
+                float impact = hp * Mathf.Exp(-t * 18f) * 1.15f
+                    + (Mathf.Sin(t * 2180f * 6.2832f) * 0.4f + Mathf.Sin(t * 3490f * 6.2832f) * 0.3f) * Mathf.Exp(-t * 42f)
+                    + Mathf.Sin(t * 135f * 6.2832f) * Mathf.Exp(-t * 26f) * 0.35f;
+
+                // Fine raining glass scatter noise
+                float rain = hp * Mathf.Clamp01((t - 0.03f) * 14f) * Mathf.Exp(-t * 2.8f) * 0.34f;
+
+                // Staggered shard pings
+                float shards = 0f;
+                for (int s = 0; s < shardTimes.Length; s++)
+                {
+                    float dt = t - shardTimes[s];
+                    if (dt <= 0f || dt > 0.25f) continue;
+                    float amp = 0.24f * (1f - s * 0.045f);
+                    float env = Mathf.Exp(-dt * shardDecay[s]);
+                    float tone = Mathf.Sin(dt * shardHz[s] * 6.2832f) + 0.45f * Mathf.Sin(dt * shardHz[s] * 1.37f * 6.2832f);
+                    shards += tone * env * amp;
+                }
+                return (impact + rain + shards) * Mathf.Clamp01((1.25f - t) * 8f);
+            });
+        }
+
+        /// <summary>Crisp muted VHF analog radio squelch burst at the start of a Dispatch transmission.</summary>
+        public static AudioClip RadioSquelchStart()
+        {
+            float lp = 0f, hp = 0f;
+            return Make("radio_squelch_start", 0.22f, (t, i) =>
+            {
+                float n = Noise(i, 41);
+                hp += (n - hp) * 0.24f;
+                float band = n - hp;
+                lp += (band - lp) * 0.42f;
+                float env = Mathf.Clamp01(t * 160f) * Mathf.Exp(-t * 13f);
+                float keyClick = Mathf.Sin(t * 1080f * 6.2832f) * Mathf.Exp(-t * 85f) * 0.28f;
+                float thump = Mathf.Sin(t * 190f * 6.2832f) * Mathf.Exp(-t * 55f) * 0.22f;
+                return (lp * 1.15f * env + keyClick + thump) * Mathf.Clamp01((0.22f - t) * 28f);
+            });
+        }
+
+        /// <summary>Crisp analog radio squelch tail and mic release click at the end of a Dispatch transmission.</summary>
+        public static AudioClip RadioSquelchEnd()
+        {
+            float lp = 0f, hp = 0f;
+            return Make("radio_squelch_end", 0.19f, (t, i) =>
+            {
+                float n = Noise(i, 47);
+                hp += (n - hp) * 0.22f;
+                float band = n - hp;
+                lp += (band - lp) * 0.36f;
+                float env = Mathf.Clamp01(t * 120f) * Mathf.Exp(-t * 16f);
+                float relClick = (t > 0.08f) ? Mathf.Sin((t - 0.08f) * 155f * 6.2832f) * Mathf.Exp(-(t - 0.08f) * 65f) * 0.30f : 0f;
+                return (lp * 1.05f * env + relClick) * Mathf.Clamp01((0.19f - t) * 32f);
+            });
+        }
+
+        /// <summary>Soft low-passed booth glass intercom push-to-talk click when a miner begins speaking.</summary>
+        public static AudioClip IntercomClick()
+        {
+            float lp = 0f;
+            return Make("intercom_click", 0.11f, (t, i) =>
+            {
+                float n = Noise(i, 53);
+                lp += (n - lp) * 0.18f;
+                float click = lp * Mathf.Exp(-t * 68f) * 1.1f;
+                float body = (Mathf.Sin(t * 255f * 6.2832f) * 0.45f + Mathf.Sin(t * 510f * 6.2832f) * 0.25f) * Mathf.Exp(-t * 48f);
+                return (click + body * 0.55f) * Mathf.Clamp01(t * 240f) * Mathf.Clamp01((0.11f - t) * 40f);
+            });
+        }
+
+        /// <summary>Heavy low-frequency electromagnetic relay clunk + power-down drop when CLEAR disarms Cell A interlock.</summary>
+        public static AudioClip InterlockDisarm()
+        {
+            float lp = 0f;
+            return Make("interlock_disarm", 0.72f, (t, i) =>
+            {
+                float n = Noise(i, 61);
+                lp += (n - lp) * 0.14f;
+                // Heavy solenoid bolt release thud
+                float clunk = (Mathf.Sin(t * 82f * 6.2832f) * 0.75f + Mathf.Sin(t * 158f * 6.2832f) * 0.45f) * Mathf.Exp(-t * 19f)
+                    + lp * Mathf.Exp(-t * 36f) * 0.9f;
+                // Secondary metallic latch snap at t = 0.07s
+                float latch = (t > 0.07f) ? (Mathf.Sin((t - 0.07f) * 390f * 6.2832f) * 0.35f + lp * 0.5f) * Mathf.Exp(-(t - 0.07f) * 42f) : 0f;
+                // Descending coil power-down drop (210 Hz -> 52 Hz)
+                float dt = Mathf.Max(0f, t - 0.04f);
+                float freq = 52f + 158f * Mathf.Exp(-dt * 4.2f);
+                float drop = (Mathf.Sin(dt * freq * 6.2832f) * 0.45f + Mathf.Sin(dt * freq * 2f * 6.2832f) * 0.15f)
+                    * Mathf.Clamp01(dt * 28f) * Mathf.Exp(-dt * 3.4f);
+                return (clunk * 0.72f + latch * 0.45f + drop * 0.55f) * Mathf.Clamp01((0.72f - t) * 10f);
+            });
+        }
+
+        /// <summary>Heavy cast-iron industrial lever throw and mechanical latch clank for INCINERATE.</summary>
+        public static AudioClip LeverPull()
+        {
+            float lp = 0f;
+            return Make("lever_pull", 0.36f, (t, i) =>
+            {
+                float n = Noise(i, 67);
+                lp += (n - lp) * 0.22f;
+                float scrape = lp * Mathf.Clamp01(t * 16f) * Mathf.Clamp01((0.26f - t) * 12f) * 0.55f;
+                float latch = (t > 0.21f)
+                    ? ((Mathf.Sin((t - 0.21f) * 195f * 6.2832f) * 0.6f + Mathf.Sin((t - 0.21f) * 465f * 6.2832f) * 0.35f) * Mathf.Exp(-(t - 0.21f) * 24f) + lp * Mathf.Exp(-(t - 0.21f) * 45f) * 0.7f)
+                    : 0f;
+                return (scrape + latch * 0.85f) * Mathf.Clamp01((0.36f - t) * 18f);
+            });
+        }
+
+        /// <summary>Grounded heavy metal/bakelite handheld instrument pickup or side-table dock thud.</summary>
+        public static AudioClip ToolHandle(bool pickup)
+        {
+            float lp = 0f;
+            if (pickup)
+            {
+                return Make("tool_pickup", 0.17f, (t, i) =>
+                {
+                    float n = Noise(i, 79);
+                    lp += (n - lp) * 0.20f;
+                    float lift = lp * Mathf.Exp(-t * 32f) * 0.85f;
+                    float body = (Mathf.Sin(t * 165f * 6.2832f) * 0.45f + Mathf.Sin(t * 420f * 6.2832f) * 0.25f) * Mathf.Exp(-t * 38f);
+                    return (lift + body * 0.6f) * Mathf.Clamp01(t * 180f) * Mathf.Clamp01((0.17f - t) * 28f);
+                });
+            }
+            return Make("tool_dock", 0.20f, (t, i) =>
+            {
+                float n = Noise(i, 83);
+                lp += (n - lp) * 0.15f;
+                float thud1 = (Mathf.Sin(t * 112f * 6.2832f) * 0.75f + Mathf.Sin(t * 245f * 6.2832f) * 0.3f) * Mathf.Exp(-t * 28f) + lp * Mathf.Exp(-t * 42f) * 0.75f;
+                float thud2 = (t > 0.068f) ? Mathf.Sin((t - 0.068f) * 140f * 6.2832f) * Mathf.Exp(-(t - 0.068f) * 42f) * 0.35f : 0f;
+                return (thud1 * 0.75f + thud2) * Mathf.Clamp01(t * 220f) * Mathf.Clamp01((0.20f - t) * 24f);
+            });
+        }
+
+        /// <summary>Subtle loopable analog transformer hum while holding Thermal Scanner LMB.</summary>
+        public static AudioClip ThermalScanHum()
+        {
+            const float dur = 1.0f; // Exact integer cycles of 60 / 120 / 180 Hz for seamless looping.
+            return Make("thermal_hum", dur, (t, i) =>
+            {
+                float h = Mathf.Sin(t * 60f * 6.2832f) * 0.45f
+                    + Mathf.Sin(t * 120f * 6.2832f) * 0.32f
+                    + Mathf.Sin(t * 180f * 6.2832f) * 0.16f
+                    + Mathf.Sin(t * 300f * 6.2832f) * 0.07f;
+                float pulse = 0.88f + 0.12f * Mathf.Sin(t * 4f * 6.2832f);
+                return h * pulse * 0.35f;
+            }, true);
+        }
+
+        /// <summary>Crisp muted vintage instrument lock-on confirmation tick/chime for Thermal Scanner.</summary>
+        public static AudioClip ThermalLockChime()
+        {
+            float lp = 0f;
+            return Make("thermal_lock", 0.22f, (t, i) =>
+            {
+                float n = Noise(i, 89);
+                lp += (n - lp) * 0.25f;
+                float tick = lp * Mathf.Exp(-t * 95f) * 0.55f;
+                float chime = (Mathf.Sin(t * 1160f * 6.2832f) * 0.52f + Mathf.Sin(t * 1740f * 6.2832f) * 0.18f) * Mathf.Exp(-t * 18f);
+                return (tick + chime * 0.55f) * Mathf.Clamp01(t * 220f) * Mathf.Clamp01((0.22f - t) * 24f);
+            });
+        }
+
+        /// <summary>Sharp mechanical metal toggle switch snap for UV Inspection Lamp.</summary>
+        public static AudioClip UVSwitchSnap(bool on)
+        {
+            float hp = 0f;
+            float hiHz = on ? 1480f : 980f;
+            float loHz = on ? 360f : 230f;
+            int seed = on ? 97 : 101;
+            return Make(on ? "uv_snap_on" : "uv_snap_off", 0.13f, (t, i) =>
+            {
+                float n = Noise(i, seed);
+                hp += (n - hp) * 0.45f;
+                float snap = (n - hp) * Mathf.Exp(-t * 85f) * 0.95f;
+                float spring = (Mathf.Sin(t * hiHz * 6.2832f) * 0.4f + Mathf.Sin(t * loHz * 6.2832f) * 0.45f) * Mathf.Exp(-t * 58f);
+                return (snap + spring * 0.65f) * Mathf.Clamp01(t * 280f) * Mathf.Clamp01((0.13f - t) * 35f);
+            });
+        }
+
+        /// <summary>Brief 0.26s vintage fluorescent/Wood's lamp starter arc crackle synced to the double-flicker curve.</summary>
+        public static AudioClip UVStarterCrackle()
+        {
+            float hp = 0f;
+            return Make("uv_starter_crackle", 0.26f, (t, i) =>
+            {
+                float n = Noise(i, 107);
+                hp += (n - hp) * 0.52f;
+                float fizz = n - hp;
+                // Two arc strikes matching EvaluateStarterCurve (0.01..0.05s and 0.10..0.15s)
+                float s1 = (t >= 0.008f && t <= 0.052f) ? Mathf.Sin((t - 0.008f) / 0.044f * 3.14159f) : 0f;
+                float s2 = (t >= 0.095f && t <= 0.150f) ? Mathf.Sin((t - 0.095f) / 0.055f * 3.14159f) : 0f;
+                float arc = fizz * (s1 * 0.85f + s2 * 1.0f) * 0.9f;
+                float ballast = (Mathf.Sin(t * 120f * 6.2832f) * 0.35f + Mathf.Sin(t * 240f * 6.2832f) * 0.15f)
+                    * Mathf.Clamp01((t - 0.14f) * 10f) * 0.35f;
+                return (arc + ballast) * Mathf.Clamp01((0.26f - t) * 20f);
+            });
+        }
+
+        /// <summary>0.80s wet/vacuum mechanical syringe plunger draw and end-stop click for Blood Extractor.</summary>
+        public static AudioClip SyringeDraw()
+        {
+            float lp = 0f, hp = 0f;
+            return Make("syringe_draw", 0.80f, (t, i) =>
+            {
+                float n = Noise(i, 113);
+                hp += (n - hp) * 0.16f;
+                float mid = n - hp;
+                lp += (mid - lp) * 0.26f;
+
+                // Smooth vacuum suction + rubber gasket draw texture
+                float drawEnv = Mathf.Clamp01(t * 12f) * Mathf.Clamp01((0.76f - t) * 16f);
+                float wetMod = 0.65f + 0.35f * Mathf.Sin(t * 22f + Mathf.Sin(t * 7f) * 1.8f);
+                float suction = lp * drawEnv * wetMod * 1.05f;
+                float rubber = Mathf.Sin(t * (280f + t * 90f) * 6.2832f) * drawEnv * 0.08f;
+
+                // Crisp brass plunger detent click at t = 0.74s
+                float detent = (t > 0.73f)
+                    ? (Mathf.Sin((t - 0.73f) * 520f * 6.2832f) * 0.45f + lp * 0.55f) * Mathf.Exp(-(t - 0.73f) * 62f)
+                    : 0f;
+                return (suction + rubber + detent * 0.65f) * Mathf.Clamp01((0.80f - t) * 24f);
+            });
+        }
+
+        /// <summary>Subtle low cloth/gear rustle and muffled inhale during the first-person Wake-Up intro rise.</summary>
+        public static AudioClip WakeUpRustle()
+        {
+            float lp = 0f, hp = 0f;
+            return Make("wakeup_rustle", 1.65f, (t, i) =>
+            {
+                float n = Noise(i, 127);
+                hp += (n - hp) * 0.08f;
+                float band = n - hp;
+                lp += (band - lp) * 0.15f;
+
+                // Two soft fabric/gear weight-shift swells + gentle muffled inhale
+                float cloth1 = Mathf.Exp(-Mathf.Pow((t - 0.32f) * 3.4f, 2f)) * 0.55f;
+                float cloth2 = Mathf.Exp(-Mathf.Pow((t - 1.18f) * 2.9f, 2f)) * 0.65f;
+                float inhale = Mathf.Exp(-Mathf.Pow((t - 0.74f) * 3.2f, 2f)) * 0.42f;
+                float breathTone = Mathf.Sin(t * 310f * 6.2832f) * 0.04f * inhale;
+                return (lp * (cloth1 + cloth2 + inhale) * 1.15f + breathTone) * Mathf.Clamp01(t * 8f) * Mathf.Clamp01((1.65f - t) * 6f);
+            });
+        }
+
+        /// <summary>Seamlessly loopable faint pressurized toxic gas seepage hiss for mine gas pockets.</summary>
+        public static AudioClip ToxicGasLoop()
+        {
+            const float dur = 3.0f;
+            float lp = 0f, hp = 0f;
+            return Make("toxic_gas_loop", dur, (t, i) =>
+            {
+                float n = Noise(i, 139);
+                hp += (n - hp) * 0.18f;
+                float band = n - hp;
+                lp += (band - lp) * 0.30f;
+
+                // Gentle periodic valve surge (exact integer cycles over 3.0s for click-free looping)
+                float surge = 0.78f + 0.22f * Mathf.Sin(t / dur * 6.2832f * 2f);
+                float pipe = Mathf.Sin(t * 94f * 6.2832f) * 0.07f;
+                float edge = Mathf.Clamp01(t * 14f) * Mathf.Clamp01((dur - t) * 14f);
+                return (lp * 0.85f * surge + pipe) * (0.25f + 0.75f * edge);
+            }, true);
+        }
+
         /// <summary>Generates every synthesised clip once, one per frame, so none of them hitches the frame it is first heard in.</summary>
         public static IEnumerator PrewarmRoutine()
         {
-            var all = new System.Func<AudioClip>[] { Drone, Beep, Clank, Hiss, Rumble, Alarm, Whoosh, Growl, Heartbeat, () => IncineratorWarningBeep(0), () => IncineratorWarningBeep(1), () => IncineratorWarningBeep(2), () => IncineratorWarningBeep(3), () => Step(0), () => Step(1), () => Step(2) };
+            var all = new System.Func<AudioClip>[]
+            {
+                Drone, Beep, Clank, Hiss, Rumble, Alarm, Whoosh, Growl, Heartbeat,
+                GlassShatter, RadioSquelchStart, RadioSquelchEnd, IntercomClick, InterlockDisarm, LeverPull,
+                () => ToolHandle(true), () => ToolHandle(false),
+                ThermalScanHum, ThermalLockChime,
+                () => UVSwitchSnap(true), () => UVSwitchSnap(false), UVStarterCrackle,
+                SyringeDraw, WakeUpRustle, ToxicGasLoop,
+                () => IncineratorWarningBeep(0), () => IncineratorWarningBeep(1), () => IncineratorWarningBeep(2), () => IncineratorWarningBeep(3),
+                () => Step(0), () => Step(1), () => Step(2)
+            };
             foreach (var make in all) { make(); yield return null; }
         }
 

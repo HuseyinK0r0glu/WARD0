@@ -12,6 +12,7 @@ namespace Ward0.Gameplay
             var sm = ShiftManager.Instance; if (sm == null) return;
             if (!sm.CanSubmitVerdict) { sm.ExplainNoVerdict(); return; }
             sm.ReserveVerdictLock();
+            ProceduralAudio.PlayAt(ProceduralAudio.LeverPull(), transform.position, 0.58f, 14f, 1.0f);
             controller.PullLever(() => sm.SubmitVerdict(true, true));
         }
     }

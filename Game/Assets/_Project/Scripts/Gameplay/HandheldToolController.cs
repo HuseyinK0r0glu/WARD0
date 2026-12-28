@@ -141,7 +141,7 @@ namespace Ward0.Gameplay
 
             _heldTool = tool;
             _heldTool.BeginEquip(this, handSocket);
-            ProceduralAudio.Play2D(ProceduralAudio.Beep(), 0.14f);
+            ProceduralAudio.Play2D(ProceduralAudio.ToolHandle(true), 0.34f);
         }
 
         /// <summary>Returns the currently held tool cleanly back to its side-table dock.</summary>
@@ -151,7 +151,7 @@ namespace Ward0.Gameplay
             var prev = _heldTool;
             _heldTool = null;
             prev.BeginReturn(instant);
-            if (!instant) ProceduralAudio.Play2D(ProceduralAudio.Beep(), 0.12f);
+            if (!instant) ProceduralAudio.Play2D(ProceduralAudio.ToolHandle(false), 0.36f);
         }
 
         private void Update()

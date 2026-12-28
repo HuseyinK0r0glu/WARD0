@@ -351,7 +351,8 @@ namespace Ward0.Gameplay
 
             if (fireEvent)
             {
-                ProceduralAudio.Play2D(ProceduralAudio.Beep(), 0.15f);
+                ProceduralAudio.Play2D(ProceduralAudio.UVSwitchSnap(_beamOn), 0.32f);
+                if (_beamOn) ProceduralAudio.Play2D(ProceduralAudio.UVStarterCrackle(), 0.24f);
                 if (Controller != null)
                     Controller.TriggerRecoil(
                         new Vector3(0f, on ? -0.006f : -0.003f, 0.007f),

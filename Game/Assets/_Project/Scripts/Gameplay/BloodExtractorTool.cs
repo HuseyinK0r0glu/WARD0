@@ -51,6 +51,7 @@ namespace Ward0.Gameplay
         private float _sampleTimer;
         private float _displayTimer;
         private BloodState _lastResult = BloodState.Clear;
+        private AudioSource _drawSource;
 
         private GUIStyle _readoutStyle;
         private static readonly GUIContent Gc = new GUIContent();
@@ -61,9 +62,28 @@ namespace Ward0.Gameplay
         protected override void Awake()
         {
             base.Awake();
+            EnsureDrawSource();
             if (!TryAttachThirdPartySyringeModel())
                 BuildVintageVacutainerUpgrades();
             SetFillAndPlunger(0f);
+        }
+
+        private void EnsureDrawSource()
+        {
+            if (_drawSource != null) return;
+            var g = new GameObject("SyringeDrawAudio");
+            g.transform.SetParent(transform, false);
+            _drawSource = g.AddComponent<AudioSource>();
+            _drawSource.clip = ProceduralAudio.SyringeDraw();
+            _drawSource.loop = false;
+            _drawSource.playOnAwake = false;
+            _drawSource.spatialBlend = 0f;
+            _drawSource.volume = 0.38f;
+        }
+
+        private void StopDrawAudio()
+        {
+            if (_drawSource != null && _drawSource.isPlaying) _drawSource.Stop();
         }
 
         private void OnEnable()
@@ -74,6 +94,7 @@ namespace Ward0.Gameplay
         private void OnDisable()
         {
             if (TestQuotaManager.Instance != null) TestQuotaManager.Instance.OnMinerCaseStarted -= HandleNewMinerCase;
+            StopDrawAudio();
         }
 
         private void OnDestroy()
@@ -356,6 +377,7 @@ namespace Ward0.Gameplay
 
         private void ResetState()
         {
+            StopDrawAudio();
             _mode = DisplayMode.None;
             _samplingTarget = null;
             _sampleTimer = 0f;
@@ -399,7 +421,7 @@ namespace Ward0.Gameplay
                     SetFillAndPlunger(1f);
                     transform.localPosition = holdLocalPosition;
                     transform.localRotation = Quaternion.Euler(holdLocalEuler);
-                    ProceduralAudio.Play2D(ProceduralAudio.Beep(), 0.20f);
+                    ProceduralAudio.Play2D(ProceduralAudio.ThermalLockChime(), 0.22f);
                     if (Controller != null)
                         Controller.TriggerRecoil(new Vector3(0f, 0.005f, 0.010f), new Vector3(-3.2f, 0.8f, 0f));
                     OnBloodSampleComplete?.Invoke(completedTarget, _lastResult);
@@ -434,7 +456,8 @@ namespace Ward0.Gameplay
                     _sampleTimer = 0f;
                     _mode = DisplayMode.Sampling;
                     SetFillAndPlunger(0f);
-                    ProceduralAudio.Play2D(ProceduralAudio.Beep(), 0.14f);
+                    EnsureDrawSource();
+                    if (_drawSource != null) { _drawSource.Stop(); _drawSource.Play(); }
                     if (Controller != null)
                         Controller.TriggerRecoil(new Vector3(0f, -0.005f, 0.012f), new Vector3(2.4f, 0f, -1.0f));
                     OnBloodSampleStart?.Invoke(this, directMiner);
@@ -448,6 +471,7 @@ namespace Ward0.Gameplay
 
         private void ShowAccessWarning()
         {
+            StopDrawAudio();
             _samplingTarget = null;
             _sampleTimer = 0f;
             _mode = DisplayMode.BlockedOrFar;

@@ -393,6 +393,8 @@ namespace Ward0.Gameplay
                     var finished = _active;
                     _active = null;
                     _postDelayTimer = finished.PostDelay;
+                    if (finished.Channel != SubtitleChannel.Miner)
+                        ProceduralAudio.Play2D(ProceduralAudio.RadioSquelchEnd(), 0.22f);
                     finished.OnComplete?.Invoke();
                 }
                 return;
@@ -420,6 +422,13 @@ namespace Ward0.Gameplay
             _active = entry;
             _activeElapsed = 0f;
 
+            // Always play crisp analog radio squelch for Dispatch/Ending broadcasts (even once .wav clips exist)
+            // and a soft low-passed booth intercom click when a miner begins speaking.
+            if (entry.Channel != SubtitleChannel.Miner)
+                ProceduralAudio.Play2D(ProceduralAudio.RadioSquelchStart(), 0.24f);
+            else if (!entry.Urgent)
+                ProceduralAudio.Play2D(ProceduralAudio.IntercomClick(), 0.16f);
+
             AudioClip clip = TryLoadClip(entry.AudioPath, entry.Channel, entry.FallbackAudioId);
             if (clip != null)
             {
@@ -435,11 +444,6 @@ namespace Ward0.Gameplay
             else
             {
                 _activeDuration = Mathf.Clamp(entry.Text.Length / CharsPerSecond, MinSubtitleSeconds, MaxSubtitleSeconds);
-                // Subtle synthesized squelch / intercom click when voice .wav is not yet dropped in.
-                if (entry.Channel != SubtitleChannel.Miner)
-                    ProceduralAudio.Play2D(ProceduralAudio.Beep(), 0.055f);
-                else if (!entry.Urgent)
-                    ProceduralAudio.Play2D(ProceduralAudio.Beep(), 0.035f);
             }
         }
 

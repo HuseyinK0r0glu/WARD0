@@ -72,6 +72,7 @@ namespace Ward0.Gameplay
         private float _displayedTemp;
         private ThermalState _displayedState;
         private bool _hasMinerTarget;
+        private AudioSource _humSource;
 
         private GUIStyle _tempStyle, _subStyle;
         private static readonly GUIContent Gc = new GUIContent();
@@ -86,6 +87,7 @@ namespace Ward0.Gameplay
             base.Awake();
             _displayedTemp = ambientTemperatureCelsius;
             _needleTemp = ambientTemperatureCelsius;
+            EnsureHumSource();
             if (!TryAttachThirdPartyMultimeter())
             {
                 BuildVintageHardwareUpgrades();
@@ -93,6 +95,40 @@ namespace Ward0.Gameplay
             }
             UpdateDiegeticDisplay(false);
             UpdateNeedleRotation();
+        }
+
+        private void EnsureHumSource()
+        {
+            if (_humSource != null) return;
+            var g = new GameObject("ThermalScanHumAudio");
+            g.transform.SetParent(transform, false);
+            _humSource = g.AddComponent<AudioSource>();
+            _humSource.clip = ProceduralAudio.ThermalScanHum();
+            _humSource.loop = true;
+            _humSource.playOnAwake = false;
+            _humSource.spatialBlend = 0f;
+            _humSource.volume = 0f;
+        }
+
+        private void StopScanHumImmediate()
+        {
+            if (_humSource != null)
+            {
+                _humSource.volume = 0f;
+                if (_humSource.isPlaying) _humSource.Stop();
+            }
+        }
+
+        private void OnDisable()
+        {
+            StopScanHumImmediate();
+        }
+
+        protected override void Update()
+        {
+            base.Update();
+            if (_humSource != null && _humSource.isPlaying && (PauseMenuOverlay.IsPaused || !IsHeld || !_isScanning))
+                StopScanHumImmediate();
         }
 
         private void OnDestroy()
@@ -653,6 +689,7 @@ namespace Ward0.Gameplay
         protected override void OnReturned()
         {
             ResetScanState();
+            StopScanHumImmediate();
             _aimBlend = 0f;
             _triggerDepress = 0f;
             ApplyTriggerPose();
@@ -683,7 +720,7 @@ namespace Ward0.Gameplay
                 _trackedProfile = null;
                 _quotaBlockedThisHold = false;
                 OnThermalScanStart?.Invoke(this);
-                ProceduralAudio.Play2D(ProceduralAudio.Beep(), 0.14f);
+                ProceduralAudio.Play2D(ProceduralAudio.IntercomClick(), 0.14f);
                 if (Controller != null)
                     Controller.TriggerRecoil(new Vector3(0f, -0.004f, 0.006f), new Vector3(-2.2f, 0.6f, 0.8f));
             }
@@ -695,6 +732,15 @@ namespace Ward0.Gameplay
                 _trackedProfile = null;
                 _hasMinerTarget = false;
                 _quotaBlockedThisHold = false;
+            }
+
+            // Smooth subtle analog transformer hum while holding LMB.
+            if (_humSource != null)
+            {
+                float wantVol = _isScanning ? 0.14f : 0f;
+                if (wantVol > 0.001f && !_humSource.isPlaying) _humSource.Play();
+                _humSource.volume = Mathf.MoveTowards(_humSource.volume, wantVol, dt * 1.4f);
+                if (wantVol <= 0.001f && _humSource.volume <= 0.001f && _humSource.isPlaying) _humSource.Stop();
             }
 
             // Animate physical trigger depression on LMB.
@@ -836,7 +882,7 @@ namespace Ward0.Gameplay
                 {
                     _locked = true;
                     _displayedTemp = targetTemp;
-                    ProceduralAudio.Play2D(ProceduralAudio.Beep(), 0.22f);
+                    ProceduralAudio.Play2D(ProceduralAudio.ThermalLockChime(), 0.28f);
                     if (Controller != null)
                         Controller.TriggerRecoil(new Vector3(0f, 0.002f, 0.004f), new Vector3(-1.4f, 0f, 0f));
                     OnThermalReadingLocked?.Invoke(_trackedMiner, targetTemp, targetState);

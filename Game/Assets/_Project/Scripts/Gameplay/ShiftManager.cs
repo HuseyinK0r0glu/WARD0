@@ -215,11 +215,14 @@ namespace Ward0.Gameplay
             Repairs = 0;
 
             if (hud != null) hud.SetFade(1f);
-            if (player != null) player.Frozen = false;
-            Cursor.lockState = CursorLockMode.Locked;
+            if (player != null) player.Frozen = true;
             Cursor.visible = false;
 
             if (hud != null) yield return hud.Fade(0f, 1.0f);
+
+            if (player != null) player.Frozen = false;
+            Cursor.lockState = CursorLockMode.Locked;
+            Cursor.visible = false;
 
             if (save.inBreakdown || MinersProcessed >= minersToProcess)
             {

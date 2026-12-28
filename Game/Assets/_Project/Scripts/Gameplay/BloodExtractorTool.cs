@@ -100,7 +100,7 @@ namespace Ward0.Gameplay
             var resModels = Resources.LoadAll<GameObject>("Blood");
             if (resModels != null && resModels.Length > 0) prefab = resModels[0];
 #if UNITY_EDITOR
-            if (prefab == null)
+            if (prefab == null && UnityEditor.AssetDatabase.IsValidFolder("Assets/_Project/ThirdParty/DiagnosticTools/Blood"))
             {
                 string[] guids = UnityEditor.AssetDatabase.FindAssets("t:Model", new[] { "Assets/_Project/ThirdParty/DiagnosticTools/Blood" });
                 if (guids != null && guids.Length > 0)

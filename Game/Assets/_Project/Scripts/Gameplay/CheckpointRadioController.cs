@@ -18,17 +18,23 @@ namespace Ward0.Gameplay
 
         public static CheckpointRadioController EnsureInstance(GameObject host)
         {
-            if (Instance != null) return Instance;
+            if (Instance != null)
+            {
+                Instance.EnsureSubscribed();
+                return Instance;
+            }
             var existing = FindFirstObjectByType<CheckpointRadioController>();
             if (existing != null)
             {
                 Instance = existing;
+                existing.EnsureSubscribed();
                 return existing;
             }
             if (host == null) host = new GameObject("Checkpoint Radio Controller");
             var ctrl = host.GetComponent<CheckpointRadioController>();
             if (ctrl == null) ctrl = host.AddComponent<CheckpointRadioController>();
             Instance = ctrl;
+            ctrl.EnsureSubscribed();
             return ctrl;
         }
 
@@ -42,15 +48,30 @@ namespace Ward0.Gameplay
             Instance = this;
         }
 
+        private void OnEnable()
+        {
+            Subscribe();
+        }
+
         private void Start()
         {
             Subscribe();
+        }
+
+        private void OnDisable()
+        {
+            Unsubscribe();
         }
 
         private void OnDestroy()
         {
             Unsubscribe();
             if (Instance == this) Instance = null;
+        }
+
+        public void EnsureSubscribed()
+        {
+            Subscribe();
         }
 
         private void Subscribe()
@@ -81,6 +102,7 @@ namespace Ward0.Gameplay
         /// <summary>Clears played radio state when starting a fresh run from the Main Menu.</summary>
         public void ResetForNewRun()
         {
+            EnsureSubscribed();
             _playedIds.Clear();
             _wrongfulBurnRadioPlayed = false;
         }
@@ -88,6 +110,7 @@ namespace Ward0.Gameplay
         /// <summary>Marks already-heard broadcasts from earlier shifts/protocols as played when loading a saved checkpoint.</summary>
         public void RestorePlayedStateFromSave(RunSaveData save)
         {
+            EnsureSubscribed();
             _playedIds.Clear();
             _wrongfulBurnRadioPlayed = save != null && save.wrongfulBurnCount > 0;
             if (save == null) return;
@@ -124,21 +147,51 @@ namespace Ward0.Gameplay
         /// <summary>Called by ShiftManager right after the intro fade settles to play Shift 1's opening advisory.</summary>
         public void PlayShift1OpeningAdvisory()
         {
+            EnsureSubscribed();
             TriggerBroadcast("radio_s1_advisory");
         }
 
         /// <summary>Called by ShiftManager when a facility breakdown starts before Descent 1 or Descent 2.</summary>
         public void OnBreakdownStarted(int descentNumber)
         {
+            EnsureSubscribed();
             if (descentNumber == 1) TriggerBroadcast("radio_s1_descent_1");
             else if (descentNumber == 2) TriggerBroadcast("radio_s2_descent_2");
         }
 
-        private void HandleShiftStarted(int shiftNumber)
+        /// <summary>Idempotent shift-start radio check (safe to call from both event listeners and ShiftManager).</summary>
+        public void NotifyShiftStarted(int shiftNumber)
         {
+            EnsureSubscribed();
             // Shift 1's opening advisory is fired explicitly after the intro fade via PlayShift1OpeningAdvisory().
             if (shiftNumber == 2) TriggerBroadcast("radio_s2_rule_hematologic");
             else if (shiftNumber == 3) TriggerBroadcast("radio_s3_quota_drop");
+        }
+
+        /// <summary>Idempotent miner-arrival radio check (0 = Miner #1, 1 = Miner #2, 2 = Miner #3).</summary>
+        public void NotifyMinerCasePrepared(int shiftNumber, int minerIndexInShift)
+        {
+            EnsureSubscribed();
+            if (shiftNumber == 1 && minerIndexInShift == 1)
+                TriggerBroadcast("radio_s1_rule_xray_uv");
+            else if (shiftNumber == 1 && minerIndexInShift == 2)
+                TriggerBroadcast("radio_s1_rule_thermal_uv");
+            else if (shiftNumber == 2 && minerIndexInShift == 1)
+                TriggerBroadcast("radio_s2_rule_false_positives");
+        }
+
+        /// <summary>Idempotent first-wrongful-burn dynamic radio trigger.</summary>
+        public void NotifyWrongfulBurn()
+        {
+            EnsureSubscribed();
+            if (_wrongfulBurnRadioPlayed) return;
+            _wrongfulBurnRadioPlayed = true;
+            TriggerBroadcast("radio_dynamic_wrongful_burn");
+        }
+
+        private void HandleShiftStarted(int shiftNumber)
+        {
+            NotifyShiftStarted(shiftNumber);
         }
 
         private void HandleMinerCasePrepared(CharacterProfileDto profile, MinerSymptomAssignment symptom, MinerDialogueBundle bundle)
@@ -147,28 +200,19 @@ namespace Ward0.Gameplay
             var dir = NarrativeRunDirector.Instance;
             if (sm == null || dir == null) return;
 
-            int shift = dir.CurrentShiftNumber;
-            int minerIndexInShift = sm.MinersProcessed; // 0 = Miner #1, 1 = Miner #2, 2 = Miner #3
-
-            if (shift == 1 && minerIndexInShift == 1)
-                TriggerBroadcast("radio_s1_rule_xray_uv");
-            else if (shift == 1 && minerIndexInShift == 2)
-                TriggerBroadcast("radio_s1_rule_thermal_uv");
-            else if (shift == 2 && minerIndexInShift == 1)
-                TriggerBroadcast("radio_s2_rule_false_positives");
+            NotifyMinerCasePrepared(dir.CurrentShiftNumber, sm.MinersProcessed);
         }
 
         private void HandleWrongfulBurn(string characterId, int totalWrongfulBurns)
         {
-            if (_wrongfulBurnRadioPlayed) return;
-            _wrongfulBurnRadioPlayed = true;
-            TriggerBroadcast("radio_dynamic_wrongful_burn");
+            NotifyWrongfulBurn();
         }
 
         /// <summary>Plays a Dispatch radio broadcast once and logs its Pause NOTES summary if enabled.</summary>
         public bool TriggerBroadcast(string broadcastId, bool allowRepeat = false)
         {
             if (string.IsNullOrEmpty(broadcastId)) return false;
+            EnsureSubscribed();
             if (!allowRepeat && _playedIds.Contains(broadcastId)) return false;
 
             var db = NarrativeDatabase.Instance;
@@ -180,6 +224,15 @@ namespace Ward0.Gameplay
             }
 
             _playedIds.Add(broadcastId);
+
+            AudioClip clip = NarrativeSubtitlePlayer.TryLoadClip(dto.audioPath, SubtitleChannel.Radio, dto.audioId);
+            float durSec = clip != null
+                ? clip.length
+                : NarrativeSubtitlePlayer.EstimateFallbackDuration(dto.radioText);
+            string clipStatus = clip != null
+                ? ("loaded (" + clip.name + ")")
+                : ("missing (expected " + NarrativeSubtitlePlayer.NormalizeResourceKey(dto.audioPath) + ")");
+            Debug.Log("[DispatchRadio] Triggered " + dto.id + " | clip=" + clipStatus + " | duration=" + durSec.ToString("F2") + "s");
 
             var sub = NarrativeSubtitlePlayer.EnsureInstance(gameObject);
             sub.Enqueue(

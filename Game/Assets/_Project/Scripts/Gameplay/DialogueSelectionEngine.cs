@@ -12,8 +12,33 @@ namespace Ward0.Gameplay
     }
 
     /// <summary>
+    /// Configurable probability tuning for the seeded anti-tell dialogue bluff system.
+    /// Exposed on <see cref="NarrativeRunDirector"/> in the Unity Inspector with sensible horror defaults.
+    /// </summary>
+    [Serializable]
+    public struct DialogueBluffConfig
+    {
+        /// <summary>Chance an infected miner plays Intro_Infected (remaining 1 - p sound calm/healthy as an asymptomatic bluff).</summary>
+        public float InfectedShowsSuspiciousIntroChance;
+        /// <summary>Chance a healthy miner plays Intro_Infected due to coal dust, stimulants, hypothermia, or stress.</summary>
+        public float HealthyShowsSuspiciousIntroChance;
+        /// <summary>Base chance a miner's Forward_Warn / Forward_Defend line accurately reflects their partner's infection status.</summary>
+        public float ForwardIntelAccuracyChance;
+        /// <summary>Whether pair relationship biases (Hostile_Distrust, Close_Allies, etc.) shift the forward warn/defend roll.</summary>
+        public bool ApplyRelationshipBias;
+
+        public static DialogueBluffConfig Default => new DialogueBluffConfig
+        {
+            InfectedShowsSuspiciousIntroChance = 0.70f,
+            HealthyShowsSuspiciousIntroChance = 0.25f,
+            ForwardIntelAccuracyChance = 0.75f,
+            ApplyRelationshipBias = true
+        };
+    }
+
+    /// <summary>
     /// Resolved dialogue and dossier payload for the active miner in Cell A,
-    /// ready for Phase B's subtitle, dossier card, and voice playback layers.
+    /// including deterministic roll telemetry for Play Mode debugging and unit-test verification.
     /// </summary>
     public sealed class MinerDialogueBundle
     {
@@ -23,11 +48,19 @@ namespace Ward0.Gameplay
         public string VoiceDirection { get; set; }
         public CharacterDossierDto Dossier { get; set; }
 
+        public bool ActualInfected { get; set; }
+        public float IntroRoll { get; set; }
+        public float IntroSuspiciousThreshold { get; set; }
+        public bool IsIntroBluffOrFalseAlarm { get; set; }
         public string SelectedIntroSlotName { get; set; }
         public DialogueSlotDto IntroSlot { get; set; }
 
         public bool WasPartnerProcessed { get; set; }
         public MinerVerdict PartnerVerdict { get; set; }
+        public bool PartnerActualInfected { get; set; }
+        public float PairRoll { get; set; }
+        public float ForwardWarnThreshold { get; set; }
+        public bool IsForwardIntelAccurate { get; set; }
         public string SelectedPairSlotName { get; set; }
         public DialogueSlotDto PairSlot { get; set; }
 
@@ -37,21 +70,56 @@ namespace Ward0.Gameplay
     }
 
     /// <summary>
-    /// Pure C# deterministic asymmetric dialogue selector driven by <c>03_Dialogue_Probability_Rules.json</c>
-    /// and a run's <see cref="RunVerdictHistory"/>. No UnityEngine dependencies (unit-test ready).
+    /// Pure C# deterministic seeded probabilistic dialogue selector (anti-tell bluff system)
+    /// driven by <c>(dialogueSeed, shiftNumber, characterId, slotSalt)</c> bit-mixing,
+    /// configurable <see cref="DialogueBluffConfig"/> overrides, <c>03_Dialogue_Probability_Rules.json</c>,
+    /// and a run's <see cref="RunVerdictHistory"/>. Caches resolved choices per encounter so lines never flip mid-inspection.
     /// </summary>
     public sealed class DialogueSelectionEngine
     {
-        private readonly Random _rng;
+        public const uint SaltIntroSlot   = 0x51A7F00Du;
+        public const uint SaltForwardSlot = 0x6B8E29C3u;
+
+        private readonly int _dialogueSeed;
         private readonly DialogueProbabilityRulesDto _rules;
+        private readonly bool _hasExplicitConfig;
+        private readonly DialogueBluffConfig _config;
         private readonly Dictionary<string, MinerVerdict> _verdictHistory = new Dictionary<string, MinerVerdict>(StringComparer.OrdinalIgnoreCase);
+        private readonly Dictionary<string, CachedEncounter> _encounterCache = new Dictionary<string, CachedEncounter>(StringComparer.OrdinalIgnoreCase);
+
+        private struct CachedEncounter
+        {
+            public bool IsInfected;
+            public bool IsPartnerInfected;
+            public MinerVerdict PartnerVerdictAtPrep;
+            public int ShiftNumber;
+            public MinerDialogueBundle Bundle;
+        }
 
         public IReadOnlyDictionary<string, MinerVerdict> RunVerdictHistory => _verdictHistory;
+        public int DialogueSeed => _dialogueSeed;
+        public DialogueBluffConfig Config => _config;
 
         public DialogueSelectionEngine(int dialogueSeed, DialogueProbabilityRulesDto rules)
         {
-            _rng = new Random(dialogueSeed == 0 ? 1 : dialogueSeed);
+            _dialogueSeed = dialogueSeed == 0 ? 1 : dialogueSeed;
             _rules = rules;
+            _hasExplicitConfig = false;
+            _config = DialogueBluffConfig.Default;
+        }
+
+        public DialogueSelectionEngine(int dialogueSeed, DialogueProbabilityRulesDto rules, DialogueBluffConfig explicitConfig)
+        {
+            _dialogueSeed = dialogueSeed == 0 ? 1 : dialogueSeed;
+            _rules = rules;
+            _hasExplicitConfig = true;
+            _config = explicitConfig;
+        }
+
+        /// <summary>Clears cached encounter bundles (called when starting or restoring a run).</summary>
+        public void ClearEncounterCache()
+        {
+            _encounterCache.Clear();
         }
 
         /// <summary>Records a finalized verdict for <paramref name="characterId"/> so their partner's backward reaction matches history.</summary>
@@ -68,22 +136,60 @@ namespace Ward0.Gameplay
         }
 
         /// <summary>
-        /// Deterministically selects the active intro line, forward/backward partner line, test reaction,
-        /// burn scream, and dossier for <paramref name="profile"/> when they enter Cell A.
+        /// Deterministically computes a uniform [0, 1) float roll from <paramref name="dialogueSeed"/>,
+        /// <paramref name="shiftNumber"/>, <paramref name="characterId"/>, and <paramref name="slotSalt"/>
+        /// using stable FNV-1a ASCII hashing + SplitMix32 bit-mixing (100% reproducible across sessions and mid-run Continue loads).
         /// </summary>
-        public MinerDialogueBundle PrepareCase(CharacterProfileDto profile, bool isInfected, bool isPartnerInfected)
+        public static float DeriveCharacterSlotRoll01(int dialogueSeed, int shiftNumber, string characterId, uint slotSalt)
+        {
+            unchecked
+            {
+                uint charHash = StableFnv1a(characterId);
+                uint x = (uint)dialogueSeed ^ charHash ^ slotSalt ^ ((uint)Math.Max(1, shiftNumber) * 0x9E3779B1u);
+                x += 0x9E3779B9u;
+                x = (x ^ (x >> 16)) * 0x85EBCA6Bu;
+                x = (x ^ (x >> 13)) * 0xC2B2AE35u;
+                x ^= (x >> 16);
+                // Map upper 24 bits into [0.0, 1.0)
+                return (x >> 8) * (1.0f / 16777216.0f);
+            }
+        }
+
+        /// <summary>
+        /// Deterministically selects and caches the active intro line, forward/backward partner line, test reaction,
+        /// burn protest, burn scream, and dossier for <paramref name="profile"/> when they enter Cell A.
+        /// Cached per miner encounter so repeated lookups never flip dialogue mid-inspection.
+        /// </summary>
+        public MinerDialogueBundle PrepareCase(CharacterProfileDto profile, bool isInfected, bool isPartnerInfected, int shiftNumber = 1)
         {
             if (profile == null) return null;
 
-            // 1. Intro slot selection
-            float introInfectedChance = ResolveIntroInfectedChance(isInfected);
-            bool pickInfectedIntro = _rng.NextDouble() < introInfectedChance;
-            string introSlotName = pickInfectedIntro ? "Intro_Infected" : "Intro_Healthy";
-
-            // 2. Pair slot selection (Backward if partner already processed, else biased Forward roll)
             MinerVerdict partnerVerdict = GetVerdict(profile.partnerId);
+            if (!string.IsNullOrEmpty(profile.id) && _encounterCache.TryGetValue(profile.id, out var cached))
+            {
+                if (cached.IsInfected == isInfected
+                    && cached.IsPartnerInfected == isPartnerInfected
+                    && cached.PartnerVerdictAtPrep == partnerVerdict
+                    && cached.ShiftNumber == shiftNumber
+                    && cached.Bundle != null)
+                {
+                    return cached.Bundle;
+                }
+            }
+
+            // 1. Seeded probabilistic Intro slot roll (anti-tell bluff / occupational false-alarm)
+            float introSuspiciousThreshold = ResolveIntroInfectedChance(isInfected);
+            float introRoll = DeriveCharacterSlotRoll01(_dialogueSeed, shiftNumber, profile.id, SaltIntroSlot);
+            bool pickInfectedIntro = introRoll < introSuspiciousThreshold;
+            string introSlotName = pickInfectedIntro ? "Intro_Infected" : "Intro_Healthy";
+            bool introBluffOrFalseAlarm = isInfected ? !pickInfectedIntro : pickInfectedIntro;
+
+            // 2. Pair slot selection (Backward if partner already processed, else seeded Forward roll)
             bool partnerProcessed = partnerVerdict != MinerVerdict.None;
             string pairSlotName;
+            float pairRoll = 0f;
+            float warnChance = 0f;
+            bool forwardAccurate = true;
 
             if (partnerProcessed)
             {
@@ -93,38 +199,68 @@ namespace Ward0.Gameplay
             }
             else
             {
-                float warnChance = ComputeForwardWarnChance(profile, isInfected, isPartnerInfected);
-                pairSlotName = _rng.NextDouble() < warnChance ? "Forward_Warn" : "Forward_Defend";
+                warnChance = ComputeForwardWarnChance(profile, isInfected, isPartnerInfected);
+                pairRoll = DeriveCharacterSlotRoll01(_dialogueSeed, shiftNumber, profile.id, SaltForwardSlot);
+                bool pickWarn = pairRoll < warnChance;
+                pairSlotName = pickWarn ? "Forward_Warn" : "Forward_Defend";
+                forwardAccurate = isPartnerInfected ? pickWarn : !pickWarn;
             }
 
-            return new MinerDialogueBundle
+            var bundle = new MinerDialogueBundle
             {
                 CharacterId = profile.id,
                 FullName = profile.fullName,
                 PartnerId = profile.partnerId,
                 VoiceDirection = profile.voiceDirection,
                 Dossier = profile.dossier,
+                ActualInfected = isInfected,
+                IntroRoll = introRoll,
+                IntroSuspiciousThreshold = introSuspiciousThreshold,
+                IsIntroBluffOrFalseAlarm = introBluffOrFalseAlarm,
                 SelectedIntroSlotName = introSlotName,
                 IntroSlot = profile.GetSlot(introSlotName),
                 WasPartnerProcessed = partnerProcessed,
                 PartnerVerdict = partnerVerdict,
+                PartnerActualInfected = isPartnerInfected,
+                PairRoll = pairRoll,
+                ForwardWarnThreshold = warnChance,
+                IsForwardIntelAccurate = forwardAccurate,
                 SelectedPairSlotName = pairSlotName,
                 PairSlot = profile.GetSlot(pairSlotName),
                 TestReactionSlot = profile.GetSlot("Test_Reaction"),
                 BurnProtestSlot = profile.GetSlot("Burn_Protest"),
                 BurnScreamSlot = profile.GetSlot("Burn_Scream")
             };
+
+            if (!string.IsNullOrEmpty(profile.id))
+            {
+                _encounterCache[profile.id] = new CachedEncounter
+                {
+                    IsInfected = isInfected,
+                    IsPartnerInfected = isPartnerInfected,
+                    PartnerVerdictAtPrep = partnerVerdict,
+                    ShiftNumber = shiftNumber,
+                    Bundle = bundle
+                };
+            }
+
+            return bundle;
         }
 
         /// <summary>
-        /// Computes the exact clamped probability of selecting <c>Forward_Warn</c> given speaker state,
+        /// Computes the exact clamped [0.05, 0.95] probability of selecting <c>Forward_Warn</c> given speaker state,
         /// partner state, and pair relationship bias (<c>warnBias</c> / <c>defendBias</c>).
-        /// Exposed as public for direct unit-test verification.
         /// </summary>
         public float ComputeForwardWarnChance(CharacterProfileDto profile, bool isSpeakerInfected, bool isPartnerInfected)
         {
             float truthfulChance;
-            if (!isSpeakerInfected)
+            if (_hasExplicitConfig)
+            {
+                // Inspector-configured forward intel accuracy (default 0.75: 75% accurate intel, 25% false alarm / cover-up;
+                // infected speakers are still slightly less reliable when rules specify asymmetric deception).
+                truthfulChance = Clamp01(_config.ForwardIntelAccuracyChance);
+            }
+            else if (!isSpeakerInfected)
             {
                 truthfulChance = _rules != null && _rules.forwardHintProbabilities != null && _rules.forwardHintProbabilities.whenSpeakerHealthy != null
                     ? _rules.forwardHintProbabilities.whenSpeakerHealthy.truthfulHintChance
@@ -140,8 +276,9 @@ namespace Ward0.Gameplay
             // Truthful hint when partner is Infected = Forward_Warn; when partner is Healthy = Forward_Defend.
             float baseWarnChance = isPartnerInfected ? truthfulChance : (1f - truthfulChance);
 
-            float warnBias = profile != null && profile.relationshipBias != null ? profile.relationshipBias.warnBias : 0f;
-            float defendBias = profile != null && profile.relationshipBias != null ? profile.relationshipBias.defendBias : 0f;
+            bool useBias = !_hasExplicitConfig || _config.ApplyRelationshipBias;
+            float warnBias = useBias && profile != null && profile.relationshipBias != null ? profile.relationshipBias.warnBias : 0f;
+            float defendBias = useBias && profile != null && profile.relationshipBias != null ? profile.relationshipBias.defendBias : 0f;
             float adjusted = baseWarnChance + warnBias - defendBias;
 
             float minClamp = _rules != null && _rules.clampRange != null ? _rules.clampRange.min : 0.05f;
@@ -151,17 +288,55 @@ namespace Ward0.Gameplay
             return adjusted;
         }
 
-        private float ResolveIntroInfectedChance(bool isSpeakerInfected)
+        public float ResolveIntroInfectedChance(bool isSpeakerInfected)
         {
-            if (isSpeakerInfected)
+            float minClamp = _rules != null && _rules.clampRange != null ? _rules.clampRange.min : 0.05f;
+            float maxClamp = _rules != null && _rules.clampRange != null ? _rules.clampRange.max : 0.95f;
+
+            float raw;
+            if (_hasExplicitConfig)
             {
-                return _rules != null && _rules.introProbabilities != null && _rules.introProbabilities.whenSpeakerInfected != null
-                    ? _rules.introProbabilities.whenSpeakerInfected.introInfected
-                    : 0.60f;
+                raw = isSpeakerInfected
+                    ? _config.InfectedShowsSuspiciousIntroChance
+                    : _config.HealthyShowsSuspiciousIntroChance;
             }
-            return _rules != null && _rules.introProbabilities != null && _rules.introProbabilities.whenSpeakerHealthy != null
-                ? _rules.introProbabilities.whenSpeakerHealthy.introInfected
-                : 0.30f;
+            else if (isSpeakerInfected)
+            {
+                raw = _rules != null && _rules.introProbabilities != null && _rules.introProbabilities.whenSpeakerInfected != null
+                    ? _rules.introProbabilities.whenSpeakerInfected.introInfected
+                    : 0.70f;
+            }
+            else
+            {
+                raw = _rules != null && _rules.introProbabilities != null && _rules.introProbabilities.whenSpeakerHealthy != null
+                    ? _rules.introProbabilities.whenSpeakerHealthy.introInfected
+                    : 0.25f;
+            }
+
+            if (raw < minClamp) return minClamp;
+            if (raw > maxClamp) return maxClamp;
+            return raw;
+        }
+
+        private static float Clamp01(float v)
+        {
+            return v < 0f ? 0f : (v > 1f ? 1f : v);
+        }
+
+        private static uint StableFnv1a(string s)
+        {
+            unchecked
+            {
+                uint h = 2166136261u;
+                if (string.IsNullOrEmpty(s)) return h;
+                for (int i = 0; i < s.Length; i++)
+                {
+                    char c = char.ToLowerInvariant(s[i]);
+                    h ^= (byte)(c & 0xFF);
+                    h *= 16777619u;
+                }
+                return h;
+            }
         }
     }
 }

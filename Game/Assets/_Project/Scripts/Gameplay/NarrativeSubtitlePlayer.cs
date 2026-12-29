@@ -26,6 +26,9 @@ namespace Ward0.Gameplay
         private const float MinSubtitleSeconds = 3.0f;
         private const float MaxSubtitleSeconds = 9.0f;
         private const float MaxSubtitleWidth = 760f;
+        private const float BaseRadioVolume = 0.85f;
+        private const float DuckedRadioVolume = 0.20f;
+        private const float MaxSafeClipSeconds = 32.0f;
 
         public static NarrativeSubtitlePlayer Instance { get; private set; }
 
@@ -53,6 +56,9 @@ namespace Ward0.Gameplay
         private SubtitleEntry _active;
         private float _activeElapsed;
         private float _activeDuration;
+        private SubtitleEntry _duckedRadio;
+        private float _duckedRadioElapsed;
+        private float _duckedRadioDuration;
         private float _postDelayTimer;
         private bool _wasPaused;
 
@@ -67,20 +73,41 @@ namespace Ward0.Gameplay
         private string _activeMinerId = "";
 
         public bool IsPlaying => _active != null;
+        public bool IsActiveMinerSpeechPlaying => _active != null && _active.Channel == SubtitleChannel.Miner;
+        public float ActiveRemainingSeconds => _active != null ? Mathf.Max(0f, _activeDuration - _activeElapsed) : 0f;
+
+        /// <summary>True whenever a Dispatch or Ending broadcast is actively speaking, ducked, or waiting in queue.</summary>
+        public bool IsRadioPlayingOrQueued
+        {
+            get
+            {
+                if (_active != null && _active.Channel != SubtitleChannel.Miner) return true;
+                if (_duckedRadio != null) return true;
+                for (int i = 0; i < _queue.Count; i++)
+                    if (_queue[i] != null && _queue[i].Channel != SubtitleChannel.Miner) return true;
+                return false;
+            }
+        }
 
         public static NarrativeSubtitlePlayer EnsureInstance(GameObject host)
         {
-            if (Instance != null) return Instance;
+            if (Instance != null)
+            {
+                Instance.EnsureSubscribed();
+                return Instance;
+            }
             var existing = FindFirstObjectByType<NarrativeSubtitlePlayer>();
             if (existing != null)
             {
                 Instance = existing;
+                existing.EnsureSubscribed();
                 return existing;
             }
             if (host == null) host = new GameObject("Narrative Subtitle Player");
             var player = host.GetComponent<NarrativeSubtitlePlayer>();
             if (player == null) player = host.AddComponent<NarrativeSubtitlePlayer>();
             Instance = player;
+            player.EnsureSubscribed();
             return player;
         }
 
@@ -93,7 +120,7 @@ namespace Ward0.Gameplay
             }
             Instance = this;
 
-            _radioSource = CreateSource("RadioAudioSource", 0.85f);
+            _radioSource = CreateSource("RadioAudioSource", BaseRadioVolume);
             _voiceSource = CreateSource("IntercomVoiceSource", 0.90f);
 
             _hudFont = Resources.Load<Font>(HudOverlay.HudFontResource);
@@ -102,15 +129,30 @@ namespace Ward0.Gameplay
 #endif
         }
 
+        private void OnEnable()
+        {
+            SubscribeNarrativeEvents();
+        }
+
         private void Start()
         {
             SubscribeNarrativeEvents();
+        }
+
+        private void OnDisable()
+        {
+            UnsubscribeNarrativeEvents();
         }
 
         private void OnDestroy()
         {
             UnsubscribeNarrativeEvents();
             if (Instance == this) Instance = null;
+        }
+
+        public void EnsureSubscribed()
+        {
+            SubscribeNarrativeEvents();
         }
 
         private AudioSource CreateSource(string childName, float volume)
@@ -183,8 +225,19 @@ namespace Ward0.Gameplay
             {
                 if (channel == SubtitleChannel.Miner)
                 {
-                    // Flush only miner speech so active/queued [DISPATCH] radio broadcasts are never dropped.
+                    // Flush only miner speech so active/queued [DISPATCH] radio broadcasts are never dropped,
+                    // AND never delay Burn_Protest / Burn_Scream behind an ongoing radio transmission:
+                    // duck _radioSource in the background while playing the urgent miner burn line immediately on _voiceSource.
                     CancelMinerSpeech();
+                    if (_active != null && _active.Channel == SubtitleChannel.Radio)
+                    {
+                        _duckedRadio = _active;
+                        _duckedRadioElapsed = _activeElapsed;
+                        _duckedRadioDuration = _activeDuration;
+                        _active = null;
+                        if (_radioSource != null) _radioSource.volume = DuckedRadioVolume;
+                    }
+
                     if (_active == null)
                     {
                         _postDelayTimer = 0f;
@@ -202,7 +255,25 @@ namespace Ward0.Gameplay
                 return;
             }
 
-            _queue.Add(entry);
+            if (channel != SubtitleChannel.Miner)
+            {
+                // Priority Dispatch queueing: insert ahead of queued non-urgent miner chatter while keeping FIFO among Radio entries.
+                int insertIdx = _queue.Count;
+                for (int i = 0; i < _queue.Count; i++)
+                {
+                    if (_queue[i] != null && _queue[i].Channel == SubtitleChannel.Miner)
+                    {
+                        insertIdx = i;
+                        break;
+                    }
+                }
+                _queue.Insert(insertIdx, entry);
+            }
+            else
+            {
+                _queue.Add(entry);
+            }
+
             if (_active == null && _postDelayTimer <= 0f)
                 AdvanceQueue();
         }
@@ -229,7 +300,19 @@ namespace Ward0.Gameplay
                 _activeElapsed = 0f;
                 _activeDuration = 0f;
                 _postDelayTimer = 0f;
-                if (_queue.Count > 0) AdvanceQueue();
+                if (_duckedRadio != null && _duckedRadioElapsed < _duckedRadioDuration)
+                {
+                    _active = _duckedRadio;
+                    _activeElapsed = _duckedRadioElapsed;
+                    _activeDuration = _duckedRadioDuration;
+                    _duckedRadio = null;
+                    if (_radioSource != null) _radioSource.volume = BaseRadioVolume;
+                }
+                else if (_queue.Count > 0)
+                {
+                    if (_radioSource != null) _radioSource.volume = BaseRadioVolume;
+                    AdvanceQueue();
+                }
             }
         }
 
@@ -238,12 +321,21 @@ namespace Ward0.Gameplay
         {
             if (_arrivalRoutine != null) { StopCoroutine(_arrivalRoutine); _arrivalRoutine = null; }
             _queue.Clear();
-            if (_radioSource != null) _radioSource.Stop();
+            _duckedRadio = null;
+            _duckedRadioElapsed = 0f;
+            _duckedRadioDuration = 0f;
+            if (_radioSource != null) { _radioSource.Stop(); _radioSource.volume = BaseRadioVolume; }
             if (_voiceSource != null) _voiceSource.Stop();
             _active = null;
             _activeElapsed = 0f;
             _activeDuration = 0f;
             _postDelayTimer = 0f;
+        }
+
+        public static float EstimateFallbackDuration(string text)
+        {
+            if (string.IsNullOrEmpty(text)) return MinSubtitleSeconds;
+            return Mathf.Clamp(text.Length / CharsPerSecond, MinSubtitleSeconds, MaxSubtitleSeconds);
         }
 
         /// <summary>
@@ -309,6 +401,27 @@ namespace Ward0.Gameplay
 
             if (bundle == null || bundle.CharacterId != _activeMinerId) yield break;
 
+            // Yield gracefully while a [DISPATCH] radio transmission is playing or queued so arrival dialogue never talks over Dispatch.
+            bool waitedForRadio = false;
+            while (IsRadioPlayingOrQueued)
+            {
+                waitedForRadio = true;
+                if (bundle == null || bundle.CharacterId != _activeMinerId) yield break;
+                yield return null;
+            }
+            if (waitedForRadio)
+            {
+                float settle = 0.35f;
+                while (settle > 0f)
+                {
+                    if (bundle == null || bundle.CharacterId != _activeMinerId) yield break;
+                    if (!PauseMenuOverlay.IsPaused) settle -= Time.deltaTime;
+                    yield return null;
+                }
+            }
+
+            if (bundle == null || bundle.CharacterId != _activeMinerId) yield break;
+
             string speaker = !string.IsNullOrEmpty(bundle.FullName) ? bundle.FullName : bundle.CharacterId;
             if (bundle.IntroSlot != null && !string.IsNullOrEmpty(bundle.IntroSlot.text))
             {
@@ -333,7 +446,25 @@ namespace Ward0.Gameplay
             Enqueue(speaker, bundle.TestReactionSlot.text, bundle.TestReactionSlot.audioPath, SubtitleChannel.Miner, false, 0.20f, bundle.TestReactionSlot.audioId);
         }
 
-        /// <summary>Called at t=0.15s during the 2.5s pre-ignition warning countdown (plea/protest before flames).</summary>
+        /// <summary>Resolves the active miner's <c>Burn_Protest</c> <see cref="AudioClip"/> so priming duration matches exact voice length.</summary>
+        public AudioClip ResolveCurrentMinerBurnProtestClip()
+        {
+            var dir = NarrativeRunDirector.Instance;
+            var bundle = dir != null ? dir.CurrentMinerDialogueBundle : null;
+            if (bundle == null || bundle.BurnProtestSlot == null) return null;
+            return TryLoadClip(bundle.BurnProtestSlot.audioPath, SubtitleChannel.Miner, bundle.BurnProtestSlot.audioId);
+        }
+
+        /// <summary>Resolves the active miner's <c>Burn_Scream</c> <see cref="AudioClip"/> if present.</summary>
+        public AudioClip ResolveCurrentMinerBurnScreamClip()
+        {
+            var dir = NarrativeRunDirector.Instance;
+            var bundle = dir != null ? dir.CurrentMinerDialogueBundle : null;
+            if (bundle == null || bundle.BurnScreamSlot == null) return null;
+            return TryLoadClip(bundle.BurnScreamSlot.audioPath, SubtitleChannel.Miner, bundle.BurnScreamSlot.audioId);
+        }
+
+        /// <summary>Called near the start of the dynamic pre-ignition warning countdown (plea/protest before flames).</summary>
         public void PlayCurrentMinerBurnProtest()
         {
             var dir = NarrativeRunDirector.Instance;
@@ -344,7 +475,7 @@ namespace Ward0.Gameplay
             Enqueue(speaker, bundle.BurnProtestSlot.text, bundle.BurnProtestSlot.audioPath, SubtitleChannel.Miner, true, 0.05f, bundle.BurnProtestSlot.audioId);
         }
 
-        /// <summary>Called at t=2.50s when incinerator flames ignite on the current miner.</summary>
+        /// <summary>Called at incinerator ignition when flames fire on the current miner (overrides any residual miner voice cleanly).</summary>
         public void PlayCurrentMinerBurnScream()
         {
             var dir = NarrativeRunDirector.Instance;
@@ -385,6 +516,19 @@ namespace Ward0.Gameplay
             if (paused) return;
 
             float dt = Time.deltaTime;
+            if (_duckedRadio != null)
+            {
+                _duckedRadioElapsed += dt;
+                if (_duckedRadioElapsed >= _duckedRadioDuration)
+                {
+                    var doneRadio = _duckedRadio;
+                    _duckedRadio = null;
+                    if (_radioSource != null) { _radioSource.Stop(); _radioSource.volume = BaseRadioVolume; }
+                    ProceduralAudio.Play2D(ProceduralAudio.RadioSquelchEnd(), 0.18f);
+                    doneRadio.OnComplete?.Invoke();
+                }
+            }
+
             if (_active != null)
             {
                 _activeElapsed += dt;
@@ -392,10 +536,28 @@ namespace Ward0.Gameplay
                 {
                     var finished = _active;
                     _active = null;
-                    _postDelayTimer = finished.PostDelay;
-                    if (finished.Channel != SubtitleChannel.Miner)
+                    if (finished.Channel == SubtitleChannel.Miner)
+                    {
+                        if (_voiceSource != null && _voiceSource.isPlaying) _voiceSource.Stop();
+                    }
+                    else
+                    {
+                        if (_radioSource != null && _radioSource.isPlaying) _radioSource.Stop();
                         ProceduralAudio.Play2D(ProceduralAudio.RadioSquelchEnd(), 0.22f);
+                    }
                     finished.OnComplete?.Invoke();
+
+                    if (_duckedRadio != null && _duckedRadioElapsed < _duckedRadioDuration)
+                    {
+                        _active = _duckedRadio;
+                        _activeElapsed = _duckedRadioElapsed;
+                        _activeDuration = _duckedRadioDuration;
+                        _duckedRadio = null;
+                        if (_radioSource != null) _radioSource.volume = BaseRadioVolume;
+                        return;
+                    }
+                    if (_radioSource != null) _radioSource.volume = BaseRadioVolume;
+                    _postDelayTimer = finished.PostDelay;
                 }
                 return;
             }
@@ -425,9 +587,14 @@ namespace Ward0.Gameplay
             // Always play crisp analog radio squelch for Dispatch/Ending broadcasts (even once .wav clips exist)
             // and a soft low-passed booth intercom click when a miner begins speaking.
             if (entry.Channel != SubtitleChannel.Miner)
+            {
+                if (_radioSource != null) _radioSource.volume = BaseRadioVolume;
                 ProceduralAudio.Play2D(ProceduralAudio.RadioSquelchStart(), 0.24f);
+            }
             else if (!entry.Urgent)
+            {
                 ProceduralAudio.Play2D(ProceduralAudio.IntercomClick(), 0.16f);
+            }
 
             AudioClip clip = TryLoadClip(entry.AudioPath, entry.Channel, entry.FallbackAudioId);
             if (clip != null)
@@ -441,11 +608,12 @@ namespace Ward0.Gameplay
                     if (leadIn > 0f) src.PlayDelayed(leadIn);
                     else src.Play();
                 }
-                _activeDuration = leadIn + clip.length + 0.40f;
+                float safeClipLen = Mathf.Min(clip.length, MaxSafeClipSeconds);
+                _activeDuration = leadIn + safeClipLen + 0.40f;
             }
             else
             {
-                _activeDuration = Mathf.Clamp(entry.Text.Length / CharsPerSecond, MinSubtitleSeconds, MaxSubtitleSeconds);
+                _activeDuration = EstimateFallbackDuration(entry.Text);
             }
         }
 

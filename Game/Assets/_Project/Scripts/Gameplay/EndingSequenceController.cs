@@ -33,6 +33,7 @@ namespace Ward0.Gameplay
         private string _summaryText = "";
 
         private Font _font;
+        private AudioSource _part2AudioSource;
         private GUIStyle _taglineS, _titleS, _subS, _statS, _btnS;
         private int _styledHeight = -1;
         private float _s = 1f;
@@ -41,17 +42,23 @@ namespace Ward0.Gameplay
 
         public static EndingSequenceController EnsureInstance(GameObject host)
         {
-            if (Instance != null) return Instance;
+            if (Instance != null)
+            {
+                Instance.EnsureSubscribed();
+                return Instance;
+            }
             var existing = FindFirstObjectByType<EndingSequenceController>();
             if (existing != null)
             {
                 Instance = existing;
+                existing.EnsureSubscribed();
                 return existing;
             }
             if (host == null) host = new GameObject("Ending Sequence Controller");
             var ctrl = host.GetComponent<EndingSequenceController>();
             if (ctrl == null) ctrl = host.AddComponent<EndingSequenceController>();
             Instance = ctrl;
+            ctrl.EnsureSubscribed();
             return ctrl;
         }
 
@@ -70,14 +77,20 @@ namespace Ward0.Gameplay
 #endif
         }
 
+        private void OnEnable()
+        {
+            EnsureSubscribed();
+        }
+
         private void Start()
         {
+            EnsureSubscribed();
+        }
+
+        private void OnDisable()
+        {
             var dir = NarrativeRunDirector.Instance;
-            if (dir != null)
-            {
-                dir.OnFinalShiftCompleted -= BeginTrial074Ending;
-                dir.OnFinalShiftCompleted += BeginTrial074Ending;
-            }
+            if (dir != null) dir.OnFinalShiftCompleted -= BeginTrial074Ending;
         }
 
         private void OnDestroy()
@@ -88,6 +101,16 @@ namespace Ward0.Gameplay
             {
                 IsEndingActive = false;
                 Instance = null;
+            }
+        }
+
+        public void EnsureSubscribed()
+        {
+            var dir = NarrativeRunDirector.Instance;
+            if (dir != null)
+            {
+                dir.OnFinalShiftCompleted -= BeginTrial074Ending;
+                dir.OnFinalShiftCompleted += BeginTrial074Ending;
             }
         }
 
@@ -172,6 +195,12 @@ namespace Ward0.Gameplay
             yield return new WaitForSeconds(1.0f);
 
             // 2. 2.5s+: Play Dispatch Part 1 via NarrativeSubtitlePlayer (with drop-in audio hook).
+            var part1Clip = NarrativeSubtitlePlayer.TryLoadClip(part1Audio, SubtitleChannel.Ending, "radio_ending_trial_074");
+            float part1Dur = part1Clip != null ? part1Clip.length : NarrativeSubtitlePlayer.EstimateFallbackDuration(part1);
+            Debug.Log("[DispatchRadio] Triggered radio_ending_trial_074 | clip="
+                + (part1Clip != null ? ("loaded (" + part1Clip.name + ")") : ("missing (expected " + NarrativeSubtitlePlayer.NormalizeResourceKey(part1Audio) + ")"))
+                + " | duration=" + part1Dur.ToString("F2") + "s");
+
             bool part1Done = false;
             var sub = NarrativeSubtitlePlayer.EnsureInstance(gameObject);
             sub.Enqueue(
@@ -204,14 +233,28 @@ namespace Ward0.Gameplay
             // 4. Silence & Tagline (Trailer Hook)
             yield return new WaitForSeconds(blackoutHold);
 
-            // Optional drop-in Part 2 audio clip if placed at Resources/NarrativeAudio/Radio/radio_ending_trial_074_part2.wav
-            var part2Clip = NarrativeSubtitlePlayer.TryLoadClip("Resources/NarrativeAudio/Radio/radio_ending_trial_074_part2.wav", SubtitleChannel.Radio);
+            // Drop-in Part 2 audio clip at Resources/NarrativeAudio/Radio/radio_ending_trial_074_part2.wav
+            const string part2AudioPath = "Resources/NarrativeAudio/Radio/radio_ending_trial_074_part2.wav";
+            var part2Clip = NarrativeSubtitlePlayer.TryLoadClip(part2AudioPath, SubtitleChannel.Radio, "radio_ending_trial_074_part2");
+            float part2Dur = part2Clip != null ? part2Clip.length : 4.2f;
+            Debug.Log("[DispatchRadio] Triggered radio_ending_trial_074_part2 | clip="
+                + (part2Clip != null ? ("loaded (" + part2Clip.name + ")") : ("missing (expected " + NarrativeSubtitlePlayer.NormalizeResourceKey(part2AudioPath) + ")"))
+                + " | duration=" + part2Dur.ToString("F2") + "s");
+
+            ProceduralAudio.Play2D(ProceduralAudio.RadioSquelchStart(), 0.22f);
             if (part2Clip != null)
             {
-                var src = gameObject.AddComponent<AudioSource>();
-                src.spatialBlend = 0f;
-                src.volume = 0.90f;
-                src.PlayOneShot(part2Clip);
+                if (_part2AudioSource == null)
+                {
+                    _part2AudioSource = gameObject.AddComponent<AudioSource>();
+                    _part2AudioSource.playOnAwake = false;
+                    _part2AudioSource.loop = false;
+                    _part2AudioSource.spatialBlend = 0f;
+                }
+                _part2AudioSource.Stop();
+                _part2AudioSource.volume = 0.90f;
+                _part2AudioSource.clip = part2Clip;
+                _part2AudioSource.PlayDelayed(0.16f);
             }
 
             float fadeInTag = 1.2f;
@@ -219,8 +262,18 @@ namespace Ward0.Gameplay
             while (t < fadeInTag) { t += Time.deltaTime; _taglineAlpha = Mathf.Clamp01(t / fadeInTag); yield return null; }
             _taglineAlpha = 1f;
 
-            float holdTag = part2Clip != null ? Mathf.Max(3.6f, part2Clip.length + 0.8f) : 4.2f;
-            yield return new WaitForSeconds(holdTag);
+            if (part2Clip != null)
+            {
+                float remainingVoice = Mathf.Max(2.2f, (0.16f + part2Clip.length) - fadeInTag + 0.12f);
+                yield return new WaitForSeconds(remainingVoice);
+                ProceduralAudio.Play2D(ProceduralAudio.RadioSquelchEnd(), 0.20f);
+                yield return new WaitForSeconds(0.55f);
+            }
+            else
+            {
+                yield return new WaitForSeconds(4.2f);
+                ProceduralAudio.Play2D(ProceduralAudio.RadioSquelchEnd(), 0.20f);
+            }
 
             float fadeOutTag = 1.1f;
             t = 0f;

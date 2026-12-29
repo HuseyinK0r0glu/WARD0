@@ -51,6 +51,7 @@ EXPORT_SR = 22050
 SEQUENTIAL_DELAY_SEC = 0.35
 MAX_RETRIES = 4
 REQUEST_TIMEOUT_SEC = 90.0
+MAX_CLIP_DURATION_SEC = 32.0
 
 SMOKE_TEST_IDS = [
     "radio/radio_s1_advisory",
@@ -660,7 +661,13 @@ def synthesize_gemini_turn(
                 config=config_arg,
             )
             raw_bytes, mime_type = _extract_inline_audio(resp)
-            return decode_gemini_audio_bytes(raw_bytes, mime_type)
+            pcm, sr = decode_gemini_audio_bytes(raw_bytes, mime_type)
+            dur_sec = (len(pcm) / float(sr)) if sr > 0 else 0.0
+            if dur_sec > MAX_CLIP_DURATION_SEC:
+                raise RuntimeError(
+                    f"Runaway TTS duration {dur_sec:.2f}s (> {MAX_CLIP_DURATION_SEC:.1f}s timeout/loop artifact)"
+                )
+            return pcm, sr
 
         except Exception as exc:
             # If installed SDK typed wrapper rejected a new field, retry immediately once with raw dict payload
@@ -668,7 +675,7 @@ def synthesize_gemini_turn(
                 use_typed = False
                 continue
 
-            if attempt < max_retries and _is_retryable_error(exc):
+            if attempt < max_retries and (_is_retryable_error(exc) or "runaway tts duration" in str(exc).lower()):
                 backoff = (2.0 ** (attempt + 1)) + random.uniform(0.15, 0.75)
                 print(f"    [Retry {attempt + 1}/{max_retries}] Transient API error ({exc}); sleeping {backoff:.1f}s...")
                 time.sleep(backoff)
@@ -1270,6 +1277,8 @@ def verify_unity_outputs(
             errs.append(f"pcm={sampw*8}bit/{comp}")
         if dur <= 0.40:
             errs.append(f"dur={dur:.3f}s<=0.40s")
+        if dur > MAX_CLIP_DURATION_SEC:
+            errs.append(f"runaway_dur={dur:.2f}s>{MAX_CLIP_DURATION_SEC:.1f}s")
         if peak > 0.99 or peak < 0.02:
             errs.append(f"peak={peak:.4f}")
         if rms < 0.003:

@@ -42,6 +42,24 @@ namespace Ward0.Gameplay
         public static readonly int[] ShiftMinerCounts = { 3, 3, 4 };
         public static readonly int[] ShiftTestQuotas  = { 3, 3, 2 };
 
+        [Header("Probabilistic Dialogue Bluff Tuning (Anti-Tell)")]
+        [Tooltip("Chance an infected miner plays Intro_Infected (remaining 1 - p sound calm/healthy as an asymptomatic bluff).")]
+        [SerializeField, Range(0.05f, 0.95f)] private float infectedShowsSuspiciousIntroChance = 0.70f;
+        [Tooltip("Chance a healthy miner plays Intro_Infected due to coal dust, stimulants, hypothermia, or stress.")]
+        [SerializeField, Range(0.05f, 0.95f)] private float healthyShowsSuspiciousIntroChance = 0.25f;
+        [Tooltip("Base chance a miner's Forward_Warn / Forward_Defend line accurately reflects their partner's infection status.")]
+        [SerializeField, Range(0.05f, 0.95f)] private float forwardIntelAccuracyChance = 0.75f;
+        [Tooltip("Whether pair relationship biases (Hostile_Distrust, Close_Allies, etc.) shift the forward warn/defend roll.")]
+        [SerializeField] private bool applyRelationshipBias = true;
+
+        public DialogueBluffConfig ActiveBluffConfig => new DialogueBluffConfig
+        {
+            InfectedShowsSuspiciousIntroChance = infectedShowsSuspiciousIntroChance,
+            HealthyShowsSuspiciousIntroChance = healthyShowsSuspiciousIntroChance,
+            ForwardIntelAccuracyChance = forwardIntelAccuracyChance,
+            ApplyRelationshipBias = applyRelationshipBias
+        };
+
         public static NarrativeRunDirector Instance { get; private set; }
 
         /// <summary>Raised when a miner enters Cell A and their 5-channel symptoms + dialogue bundle are ready.</summary>
@@ -157,7 +175,7 @@ namespace Ward0.Gameplay
 
             _plan = BuildRunSchedule(_db.Characters, seedMgr.RosterSeed, seedMgr.SymptomSeed);
             _symptoms = SymptomMatrixEngine.BuildRunAssignments(_db.Characters, _db.SymptomMatrix, _plan.InfectionMap, seedMgr.SymptomSeed);
-            _dialogueEngine = new DialogueSelectionEngine(seedMgr.DialogueSeed, _db.DialogueRules);
+            _dialogueEngine = new DialogueSelectionEngine(seedMgr.DialogueSeed, _db.DialogueRules, ActiveBluffConfig);
             _initialized = true;
 
             Debug.Log("[Ward0] NarrativeRunDirector ready — MasterSeed=" + seedMgr.MasterSeed
@@ -195,7 +213,7 @@ namespace Ward0.Gameplay
 
             _plan = BuildRunSchedule(_db.Characters, seedMgr.RosterSeed, seedMgr.SymptomSeed);
             _symptoms = SymptomMatrixEngine.BuildRunAssignments(_db.Characters, _db.SymptomMatrix, _plan.InfectionMap, seedMgr.SymptomSeed);
-            _dialogueEngine = new DialogueSelectionEngine(seedMgr.DialogueSeed, _db.DialogueRules);
+            _dialogueEngine = new DialogueSelectionEngine(seedMgr.DialogueSeed, _db.DialogueRules, ActiveBluffConfig);
 
             int restoredVerdicts = 0;
             if (save.verdictCharIds != null && save.verdictValues != null)
@@ -259,7 +277,25 @@ namespace Ward0.Gameplay
             bool partnerInfected = !string.IsNullOrEmpty(entry.Profile.partnerId)
                 && _plan.InfectionMap.TryGetValue(entry.Profile.partnerId, out bool pInf) && pInf;
 
-            CurrentMinerDialogueBundle = _dialogueEngine.PrepareCase(entry.Profile, entry.IsInfected, partnerInfected);
+            CurrentMinerDialogueBundle = _dialogueEngine.PrepareCase(entry.Profile, entry.IsInfected, partnerInfected, CurrentShiftNumber);
+
+            if (CurrentMinerDialogueBundle != null)
+            {
+                string introNote = entry.IsInfected
+                    ? (CurrentMinerDialogueBundle.IsIntroBluffOrFalseAlarm ? "bluff" : "symptomatic")
+                    : (CurrentMinerDialogueBundle.IsIntroBluffOrFalseAlarm ? "false-alarm" : "calm");
+                string pairNote = CurrentMinerDialogueBundle.WasPartnerProcessed
+                    ? ("history:" + CurrentMinerDialogueBundle.PartnerVerdict)
+                    : ("roll=" + CurrentMinerDialogueBundle.PairRoll.ToString("F2")
+                       + ", warnThresh=" + CurrentMinerDialogueBundle.ForwardWarnThreshold.ToString("F2")
+                       + ", " + (CurrentMinerDialogueBundle.IsForwardIntelAccurate ? "accurate" : "misleading"));
+                Debug.Log("[NarrativeSelect] " + entry.Profile.id
+                    + " | shift=" + CurrentShiftNumber
+                    + " | actualInfected=" + (entry.IsInfected ? "true" : "false")
+                    + " | roll=" + CurrentMinerDialogueBundle.IntroRoll.ToString("F2")
+                    + " -> " + CurrentMinerDialogueBundle.SelectedIntroSlotName + " (" + introNote + ")"
+                    + " | pair -> " + CurrentMinerDialogueBundle.SelectedPairSlotName + " (" + pairNote + ")");
+            }
 
             Debug.Log("[Ward0] Case Prepared [Shift " + CurrentShiftNumber + " #" + (entry.IndexInShift + 1) + "]: "
                 + entry.Profile.fullName

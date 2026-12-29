@@ -332,6 +332,71 @@ namespace Ward0.Tests.EditMode
         }
 
         [Test]
+        public void DialogueSelectionEngine_SeededBluffProbabilities_Determinism_AndEncounterCaching_Across500Seeds()
+        {
+            var cfg = new DialogueBluffConfig
+            {
+                InfectedShowsSuspiciousIntroChance = 0.70f,
+                HealthyShowsSuspiciousIntroChance = 0.25f,
+                ForwardIntelAccuracyChance = 0.75f,
+                ApplyRelationshipBias = false
+            };
+
+            int infectedTotal = 0, infectedSuspicious = 0;
+            int healthyTotal = 0, healthySuspicious = 0;
+            int forwardTotal = 0, forwardAccurate = 0;
+
+            for (int i = 0; i < SeedCount; i++)
+            {
+                int masterSeed = 600011 + i * 4421;
+                int dialogueSeed = RunSeedManager.DeriveSubSeed(masterSeed, RunSeedManager.SaltDialogue);
+                var engineA = new DialogueSelectionEngine(dialogueSeed, _db.DialogueRules, cfg);
+                var engineB = new DialogueSelectionEngine(dialogueSeed, _db.DialogueRules, cfg);
+
+                for (int c = 0; c < _db.Characters.Count; c++)
+                {
+                    var profile = _db.Characters[c];
+                    bool isInf = ((i + c) & 1) == 0;
+                    bool partnerInf = ((i + c * 3) & 1) == 1;
+                    int shiftNum = (c % 3) + 1;
+
+                    var b1 = engineA.PrepareCase(profile, isInf, partnerInf, shiftNum);
+                    var bCached = engineA.PrepareCase(profile, isInf, partnerInf, shiftNum);
+                    var b2 = engineB.PrepareCase(profile, isInf, partnerInf, shiftNum);
+
+                    // Encounter cache returns exact same bundle instance mid-inspection, and independent engine reproduces exact roll.
+                    Assert.AreSame(b1, bCached, "Encounter cache failed to return identical bundle on repeated PrepareCase.");
+                    Assert.AreEqual(b1.SelectedIntroSlotName, b2.SelectedIntroSlotName);
+                    Assert.AreEqual(b1.SelectedPairSlotName, b2.SelectedPairSlotName);
+                    Assert.AreEqual(b1.IntroRoll, b2.IntroRoll, 0.000001f);
+                    Assert.AreEqual(b1.PairRoll, b2.PairRoll, 0.000001f);
+
+                    if (isInf)
+                    {
+                        infectedTotal++;
+                        if (b1.SelectedIntroSlotName == "Intro_Infected") infectedSuspicious++;
+                    }
+                    else
+                    {
+                        healthyTotal++;
+                        if (b1.SelectedIntroSlotName == "Intro_Infected") healthySuspicious++;
+                    }
+
+                    forwardTotal++;
+                    if (b1.IsForwardIntelAccurate) forwardAccurate++;
+                }
+            }
+
+            float infRate = infectedSuspicious / (float)infectedTotal;
+            float hlthRate = healthySuspicious / (float)healthyTotal;
+            float fwdRate = forwardAccurate / (float)forwardTotal;
+
+            Assert.AreEqual(0.70f, infRate, 0.045f, "Infected Intro_Infected rate drifted from 0.70 target.");
+            Assert.AreEqual(0.25f, hlthRate, 0.045f, "Healthy false-alarm Intro_Infected rate drifted from 0.25 target.");
+            Assert.AreEqual(0.75f, fwdRate, 0.045f, "Forward intel accuracy rate drifted from 0.75 target.");
+        }
+
+        [Test]
         public void TestQuotaManager_ShiftQuotas_FreeReChecks_AndBlocking()
         {
             Assert.AreEqual(3, NarrativeRunDirector.GetShiftTestQuota(1), "Shift 1 quota must be 3.");

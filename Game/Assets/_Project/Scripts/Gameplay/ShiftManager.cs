@@ -39,6 +39,12 @@ namespace Ward0.Gameplay
         [SerializeField] private float mineSeconds = 600f;
         [SerializeField] private bool[] infectedPattern = { true, false, true, false, true };
 
+        [Header("Incinerator priming (dynamic Burn_Protest sync)")]
+        [SerializeField] private float minPrimingDuration = 5.0f;
+        [SerializeField] private float maxPrimingDuration = 8.5f;
+        [SerializeField] private float fallbackPrimingDuration = 5.5f;
+        [SerializeField] private float protestPostBuffer = 0.35f;
+
         public ShiftPhase Phase { get; private set; } = ShiftPhase.Triage;
         public float TimeLeft { get; private set; }
         public int Repairs { get; private set; }
@@ -89,6 +95,9 @@ namespace Ward0.Gameplay
             _radio = CheckpointRadioController.EnsureInstance(gameObject);
             _mineNotes = MineNoteManager.EnsureInstance(gameObject);
             _ending = EndingSequenceController.EnsureInstance(gameObject);
+            if (_subtitles != null) _subtitles.EnsureSubscribed();
+            if (_radio != null) _radio.EnsureSubscribed();
+            if (_ending != null) _ending.EnsureSubscribed();
             _mainMenu = MainMenuOverlay.EnsureInstance(gameObject);
             _wakeUp = WakeUpIntroSequence.EnsureInstance(gameObject);
             CheckpointAtmosphereDresser.EnsureInstance(gameObject);
@@ -371,6 +380,7 @@ namespace Ward0.Gameplay
             if (scheduled != null && _narrative != null)
             {
                 _narrative.PrepareActiveMinerCase(scheduled);
+                if (_radio != null) _radio.NotifyMinerCasePrepared(CurrentShiftNumber, MinersProcessed);
             }
 
             if (_quota != null)
@@ -476,16 +486,18 @@ namespace Ward0.Gameplay
             {
                 // Flush prior miner chatter right before queueing Burn_Protest -> Burn_Scream (preserving Radio broadcasts).
                 if (_subtitles != null) _subtitles.CancelMinerSpeech();
-                // 2.5-second pre-ignition warning countdown: 4 escalating beeps + gas-valve hiss + amber grate flicker + Burn_Protest at t=0.15s.
+                float primingDuration = ResolveIncinerationPrimingDuration(characterId);
                 SetInterlockState(ContainmentInterlockState.Incinerating);
-                Say(GameText.VerdictIncinerate, 2.4f, true);
-                yield return IncinerationWarningCountdown();
+                Say(GameText.VerdictIncinerate, Mathf.Max(2.4f, primingDuration - 0.10f), true);
+                yield return IncinerationWarningCountdown(primingDuration, characterId);
 
-                // t = 2.50s — actual ignition: flames, heat roar, Burn_Scream, and burn death animation.
+                // Ignition: blast-furnace thump + heat roar + flames + Burn_Scream (overrides any residual voice cleanly).
+                Vector3 burnPos = minerSpawn != null ? minerSpawn.position : transform.position;
                 if (_subtitles != null) _subtitles.PlayCurrentMinerBurnScream();
                 if (incineratorFire != null) incineratorFire.Play();
                 if (incineratorLight != null) incineratorLight.enabled = true;
-                ProceduralAudio.PlayAt(ProceduralAudio.Whoosh(), minerSpawn.position, 1f, 30f, 0.6f);
+                ProceduralAudio.PlayAt(ProceduralAudio.FurnaceIgnitionThump(), burnPos, 0.88f, 32f, 1.0f);
+                ProceduralAudio.PlayAt(ProceduralAudio.Whoosh(), burnPos, 1f, 30f, 0.6f);
                 yield return m.Burn();
                 if (incineratorFire != null) incineratorFire.Stop();
                 if (incineratorLight != null) incineratorLight.enabled = false;
@@ -503,9 +515,14 @@ namespace Ward0.Gameplay
 
             if (_narrative != null && _narrative.IsInitialized)
                 _narrative.RecordVerdict(characterId, incinerate, m.Infected);
+            if (incinerate && !m.Infected && _radio != null)
+                _radio.NotifyWrongfulBurn();
 
             MinersProcessed++;
-            yield return new WaitForSeconds(2.5f);
+            float postVerdictWait = 2.5f;
+            if (incinerate && _subtitles != null && _subtitles.IsActiveMinerSpeechPlaying)
+                postVerdictWait = Mathf.Clamp(_subtitles.ActiveRemainingSeconds + 0.35f, 2.5f, 4.8f);
+            yield return new WaitForSeconds(postVerdictWait);
 
             if (MinersProcessed >= minersToProcess)
             {
@@ -517,6 +534,7 @@ namespace Ward0.Gameplay
                     _busy = false;
                     RunSaveStore.Clear();
                     if (SanitySystem.Instance != null) SanitySystem.Instance.ClearTemporaryDecay();
+                    if (_ending != null) _ending.EnsureSubscribed();
                     _narrative.NotifyFinalShiftCompleted();
                 }
                 else
@@ -533,19 +551,59 @@ namespace Ward0.Gameplay
         }
 
         /// <summary>
-        /// 2.5-second pre-ignition priming sequence: 4 escalating industrial beeps (880 -> 1040 Hz),
-        /// subtle gas-valve hiss, amber warning flicker on the cell grate light, and the miner's
-        /// <c>Burn_Protest</c> plea at t = 0.15s before flames and <c>Burn_Scream</c> trigger at t = 2.50s.
+        /// Computes dynamic pre-ignition priming duration from the active miner's <c>Burn_Protest</c> <see cref="AudioClip"/>
+        /// so the full plea plays cleanly before flames ignite (clamped to [minPrimingDuration, maxPrimingDuration],
+        /// with an outlier guard against corrupt/hallucinated clips &gt; 25s).
         /// </summary>
-        private IEnumerator IncinerationWarningCountdown()
+        private float ResolveIncinerationPrimingDuration(string characterId)
         {
-            const float totalDuration = 2.50f;
-            float[] beepTimes = { 0.00f, 0.65f, 1.30f, 1.95f };
-            int nextBeep = 0;
+            const float protestLeadOffset = 0.12f;
+            float minDur = Mathf.Max(2.5f, minPrimingDuration);
+            float maxDur = Mathf.Max(minDur + 0.5f, maxPrimingDuration);
+            float fallbackDur = Mathf.Clamp(fallbackPrimingDuration, minDur, maxDur);
+
+            AudioClip protestClip = _subtitles != null ? _subtitles.ResolveCurrentMinerBurnProtestClip() : null;
+            if (protestClip == null) return fallbackDur;
+
+            if (protestClip.length > 25.0f)
+            {
+                Debug.LogWarning("[Incinerator] Burn_Protest clip '" + protestClip.name + "' for " + characterId
+                    + " has outlier duration " + protestClip.length.ToString("F2")
+                    + "s (>25s); clamping priming countdown to maxPrimingDuration (" + maxDur.ToString("F2") + "s).");
+                return maxDur;
+            }
+
+            return Mathf.Clamp(protestLeadOffset + protestClip.length + Mathf.Max(0.10f, protestPostBuffer), minDur, maxDur);
+        }
+
+        /// <summary>
+        /// Dynamic pre-ignition priming sequence (5.0-8.5s): 2-3 heavy, ominous industrial blast-furnace horn blasts
+        /// (low-passed below speech formants so <c>Burn_Protest</c> stays crystal-clear), gas-valve hiss,
+        /// synchronized amber warning glow on the cell grate light, leading directly into ignition and <c>Burn_Scream</c>.
+        /// </summary>
+        private IEnumerator IncinerationWarningCountdown(float totalDuration, string characterId)
+        {
+            bool useThreeBlasts = totalDuration >= 5.45f;
+            float firstBlast = 0.04f;
+            float finalBlast = Mathf.Max(firstBlast + 1.85f, totalDuration - 1.44f);
+            float[] blastTimes = useThreeBlasts
+                ? new[] { firstBlast, (firstBlast + finalBlast) * 0.5f, finalBlast }
+                : new[] { firstBlast, finalBlast };
+            int[] blastVariants = useThreeBlasts
+                ? new[] { 0, 1, 2 }
+                : new[] { 0, 2 };
+
+            int nextBlast = 0;
             bool protestFired = false;
 
+            AudioClip protestClip = _subtitles != null ? _subtitles.ResolveCurrentMinerBurnProtestClip() : null;
+            Debug.Log("[Incinerator] Priming started | miner=" + (string.IsNullOrEmpty(characterId) ? "-" : characterId)
+                + " | protestClip=" + (protestClip != null ? (protestClip.length.ToString("F2") + "s") : "missing")
+                + " | primingDuration=" + totalDuration.ToString("F2") + "s"
+                + " | hornBlasts=" + blastTimes.Length);
+
             Vector3 gratePos = minerSpawn != null ? minerSpawn.position : transform.position;
-            ProceduralAudio.PlayAt(ProceduralAudio.Hiss(), gratePos, 0.34f, 24f, 1.15f);
+            ProceduralAudio.PlayAt(ProceduralAudio.Hiss(), gratePos, 0.32f, 24f, 1.05f);
 
             Color savedLightCol = Color.white;
             float savedLightIntensity = 10f;
@@ -553,7 +611,7 @@ namespace Ward0.Gameplay
             {
                 savedLightCol = incineratorLight.color;
                 savedLightIntensity = incineratorLight.intensity;
-                incineratorLight.color = new Color(0.847f, 0.608f, 0.235f); // muted industrial amber #D89B3C
+                incineratorLight.color = new Color(0.847f, 0.480f, 0.160f); // deep blast-furnace warning amber
             }
 
             float elapsed = 0f;
@@ -561,13 +619,16 @@ namespace Ward0.Gameplay
             {
                 if (!PauseMenuOverlay.IsPaused)
                 {
-                    while (nextBeep < beepTimes.Length && elapsed >= beepTimes[nextBeep])
+                    while (nextBlast < blastTimes.Length && elapsed >= blastTimes[nextBlast])
                     {
-                        ProceduralAudio.Play2D(ProceduralAudio.IncineratorWarningBeep(nextBeep), 0.45f);
-                        nextBeep++;
+                        var hornClip = ProceduralAudio.IncineratorKlaxonBlast(blastVariants[nextBlast]);
+                        // Controlled gain + low-pass horn design keeps panicked Burn_Protest dialogue completely intelligible.
+                        ProceduralAudio.Play2D(hornClip, 0.36f);
+                        ProceduralAudio.PlayAt(hornClip, gratePos, 0.22f, 26f, 0.99f);
+                        nextBlast++;
                     }
 
-                    if (!protestFired && elapsed >= 0.15f)
+                    if (!protestFired && elapsed >= 0.12f)
                     {
                         protestFired = true;
                         if (_subtitles != null) _subtitles.PlayCurrentMinerBurnProtest();
@@ -575,11 +636,22 @@ namespace Ward0.Gameplay
 
                     if (incineratorLight != null)
                     {
-                        // Pulse amber warning glow in sync with the 4 beeps (intensifying toward ignition).
-                        float phase = (elapsed % 0.65f) / 0.65f;
-                        bool lit = phase < 0.34f || (elapsed > 2.15f && ((int)(elapsed * 18f) & 1) == 0);
+                        // Swell amber cell glow in sync with each heavy industrial horn blast, then rapid thermal strobe right before ignition.
+                        float hornGlow = 0f;
+                        for (int i = 0; i < blastTimes.Length; i++)
+                        {
+                            float dtBlast = elapsed - blastTimes[i];
+                            if (dtBlast >= 0f && dtBlast <= 1.25f)
+                            {
+                                float swell = Mathf.Clamp01(dtBlast / 0.11f) * Mathf.Clamp01((1.25f - dtBlast) / 0.28f);
+                                hornGlow = Mathf.Max(hornGlow, swell);
+                            }
+                        }
+                        bool preIgnitionStrobe = elapsed >= (totalDuration - 0.34f) && (((int)(elapsed * 20f) & 1) == 0);
+                        bool lit = hornGlow > 0.04f || preIgnitionStrobe;
                         incineratorLight.enabled = lit;
-                        incineratorLight.intensity = lit ? savedLightIntensity * Mathf.Lerp(0.32f, 0.68f, elapsed / totalDuration) : 0f;
+                        float baseScale = Mathf.Lerp(0.36f, 0.78f, elapsed / Mathf.Max(0.1f, totalDuration));
+                        incineratorLight.intensity = lit ? savedLightIntensity * baseScale * (preIgnitionStrobe ? 1.0f : Mathf.Lerp(0.45f, 1.0f, hornGlow)) : 0f;
                     }
 
                     elapsed += Time.deltaTime;
@@ -655,6 +727,7 @@ namespace Ward0.Gameplay
                     Repairs = 0;
 
                     _narrative.AdvanceToNextShift();
+                    if (_radio != null) _radio.NotifyShiftStarted(_narrative.CurrentShiftNumber);
                     if (ZoneStreamer.Instance != null) ZoneStreamer.Instance.ResetForNextDescent();
                     if (MineMap.Instance != null) MineMap.Instance.ResetForNextDescent(_narrative.CurrentShiftNumber);
                     if (_mineNotes != null) _mineNotes.ClearSpawnedNotes();

@@ -65,9 +65,113 @@ namespace Ward0.Gameplay
         }
 
         /// <summary>
-        /// Escalating industrial pre-ignition warning beep (steps 0..3: 880 Hz -> 930 Hz -> 985 Hz -> 1040 Hz)
-        /// synthesized via <see cref="AudioClip.Create"/>.
+        /// Heavy, dread-inducing industrial blast-furnace / containment klaxon blast (~1.24-1.36s).
+        /// Uses a low brass fundamental (116.5-123.5 Hz) + sub-octave (58 Hz) + dissonant tritone/minor-second
+        /// split-reed cluster with pneumatic release pitch sag, low-passed below ~680 Hz with Cell A metallic
+        /// slapback echo so the miner's panicked Burn_Protest voice (800-3300 Hz) remains razor-clear on top.
         /// </summary>
+        public static AudioClip IncineratorKlaxonBlast(int blastIndex)
+        {
+            int idx = Mathf.Clamp(blastIndex, 0, 2);
+            float[] baseFreqs = { 116.5f, 120.0f, 123.5f };
+            float[] durations = { 1.24f, 1.30f, 1.38f };
+            float f0Base = baseFreqs[idx];
+            float dur = durations[idx];
+            float tailStart = dur - 0.30f;
+
+            // Pre-render dry low-passed horn buffer first so we can add authentic 3-tap steel-chamber slapback echo
+            string clipName = "inc_klaxon_" + idx;
+            if (cache.TryGetValue(clipName, out var existing) && existing != null) return existing;
+
+            int n = Mathf.CeilToInt(dur * Rate);
+            var dry = new float[n];
+            float p0 = 0f, pSub = 0f, pMin2 = 0f, pTritone = 0f, pFifth = 0f;
+            float lp1 = 0f, lp2 = 0f;
+            const float twoPi = 6.2831853f;
+            float dtSample = 1f / Rate;
+
+            for (int i = 0; i < n; i++)
+            {
+                float t = i * dtSample;
+                bool inHorn = t <= tailStart;
+
+                // Pneumatic pressure envelope: heavy 55 ms brass swell, sustained pressure with 5.5 Hz reed throb,
+                // then 110 ms valve shutoff sag into chamber echo tail.
+                float attack = Mathf.Clamp01(t / 0.055f);
+                float release = t < (tailStart - 0.11f) ? 1f : Mathf.Clamp01((tailStart - t) / 0.11f);
+                float env = inHorn ? (attack * release) : 0f;
+
+                // Slight pneumatic pitch rise on attack and ominous -7% pitch sag as air valve closes
+                float sag = t > (tailStart - 0.18f) ? Mathf.Clamp01((t - (tailStart - 0.18f)) / 0.18f) : 0f;
+                float pitchMult = (1f - 0.03f * (1f - attack)) * (1f - 0.075f * sag * sag);
+                float f0 = f0Base * pitchMult;
+
+                p0 = (p0 + f0 * dtSample) % 1f;
+                pSub = (pSub + (f0 * 0.5f) * dtSample) % 1f;
+                pMin2 = (pMin2 + (f0 * 1.0595f) * dtSample) % 1f;     // dissonant minor-second industrial reed beat
+                pTritone = (pTritone + (f0 * 1.4142f) * dtSample) % 1f; // tritone containment alarm tension
+                pFifth = (pFifth + (f0 * 1.498f) * dtSample) % 1f;
+
+                // Band-rich brassy saw/pulse blend
+                float saw0 = (p0 * 2f - 1f) * 0.52f + Mathf.Sin(p0 * twoPi) * 0.38f;
+                float sub = Mathf.Sin(pSub * twoPi) * 0.42f;
+                float reedBeat = (pMin2 * 2f - 1f) * 0.24f;
+                float tritone = (Mathf.Sin(pTritone * twoPi) * 0.26f + (pTritone * 2f - 1f) * 0.16f);
+                float fifth = Mathf.Sin(pFifth * twoPi) * 0.16f;
+                float grit = Noise(i, 151 + idx * 13) * 0.08f;
+
+                float throb = 0.88f + 0.12f * Mathf.Sin(t * 5.8f * twoPi);
+                float raw = (saw0 + sub + reedBeat + tritone + fifth + grit) * env * throb;
+
+                // Warm brass waveshaper saturation
+                float driven = raw * 1.85f;
+                float shaped = driven / (1f + Mathf.Abs(driven) * 0.75f);
+
+                // 2-pole low-pass around ~680 Hz so 800-3300 Hz speech formants stay wide open for Burn_Protest
+                const float cutoffCoeff = 0.175f;
+                lp1 += (shaped - lp1) * cutoffCoeff;
+                lp2 += (lp1 - lp2) * cutoffCoeff;
+                dry[i] = lp2;
+            }
+
+            // Apply 3-tap metallic Cell A chamber slapback resonance (38 ms, 79 ms, 134 ms) + smooth end taper
+            var outBuf = new float[n];
+            int d1 = Mathf.RoundToInt(0.038f * Rate);
+            int d2 = Mathf.RoundToInt(0.079f * Rate);
+            int d3 = Mathf.RoundToInt(0.134f * Rate);
+            for (int i = 0; i < n; i++)
+            {
+                float t = i * dtSample;
+                float s = dry[i];
+                if (i >= d1) s += dry[i - d1] * 0.30f;
+                if (i >= d2) s += dry[i - d2] * 0.19f;
+                if (i >= d3) s += dry[i - d3] * 0.11f;
+                float endFade = Mathf.Clamp01((dur - t) / 0.045f);
+                outBuf[i] = Mathf.Clamp(s * 0.78f * endFade, -1f, 1f);
+            }
+
+            var clip = AudioClip.Create(clipName, n, 1, Rate, false);
+            clip.SetData(outBuf, 0);
+            cache[clipName] = clip;
+            return clip;
+        }
+
+        /// <summary>Deep low-end pressurized blast-furnace ignition thump layered with Whoosh() when flames fire.</summary>
+        public static AudioClip FurnaceIgnitionThump()
+        {
+            float lp = 0f;
+            return Make("furnace_ignition_thump", 0.95f, (t, i) =>
+            {
+                float n = Noise(i, 163);
+                lp += (n - lp) * 0.09f;
+                float freq = 46f + 68f * Mathf.Exp(-t * 9.5f);
+                float thump = Mathf.Sin(t * freq * 6.2832f) * Mathf.Exp(-t * 5.2f) * 0.85f;
+                float roar = lp * 2.4f * Mathf.Clamp01(t * 24f) * Mathf.Exp(-t * 2.6f);
+                return (thump + roar) * Mathf.Clamp01((0.95f - t) * 10f);
+            });
+        }
+
+        /// <summary>Legacy short warning beep retained for backward compatibility.</summary>
         public static AudioClip IncineratorWarningBeep(int stepIndex)
         {
             int idx = Mathf.Clamp(stepIndex, 0, 3);
@@ -399,7 +503,8 @@ namespace Ward0.Gameplay
                 ThermalScanHum, ThermalLockChime,
                 () => UVSwitchSnap(true), () => UVSwitchSnap(false), UVStarterCrackle,
                 SyringeDraw, WakeUpRustle, ToxicGasLoop,
-                () => IncineratorWarningBeep(0), () => IncineratorWarningBeep(1), () => IncineratorWarningBeep(2), () => IncineratorWarningBeep(3),
+                () => IncineratorKlaxonBlast(0), () => IncineratorKlaxonBlast(1), () => IncineratorKlaxonBlast(2),
+                FurnaceIgnitionThump,
                 () => Step(0), () => Step(1), () => Step(2)
             };
             foreach (var make in all) { make(); yield return null; }

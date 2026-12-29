@@ -1,0 +1,137 @@
+{
+  "schema_version": "1.0",
+  "model": "gemini-3.8-flash-tts",
+  "total_prebuilt_voices_scanned": 2150,
+  "excluded_default_studio_count": 30,
+  "speakers": {
+    "dispatch": {
+      "speaker_id": "dispatch",
+      "character_name": "Dispatch Supervisor",
+      "voice_id": "en-us-cruz",
+      "display_name": "Cruz",
+      "locked": true,
+      "gender": "male",
+      "accent": "Northwest",
+      "pitch": "low",
+      "description": "37-year-old Lawyer from the Northwest. Speaks with a Northwest accent. Currently in a bookstore. Tone is professional yet approachable. (High-Trust Advisor / Authoritative Advisor (Lawyer))"
+    },
+    "rauf_demir": {
+      "speaker_id": "rauf_demir",
+      "character_name": "Rauf Demir",
+      "voice_id": "en-us-neno",
+      "display_name": "Neno",
+      "locked": true,
+      "gender": "male",
+      "accent": "Inland Southern",
+      "pitch": "low",
+      "description": "29-year-old Sibling from the Inland South. Speaks with an Inland Southern accent. Voice is deep, velvety, and unhurried. (Companion & Peer / Digital Assistant (Sibling))"
+    },
+    "leyla_karaca": {
+      "speaker_id": "leyla_karaca",
+      "character_name": "Leyla Karaca",
+      "voice_id": "en-us-nyla",
+      "display_name": "Nyla",
+      "locked": true,
+      "gender": "female",
+      "accent": "Northwest",
+      "pitch": "high",
+      "description": "31-year-old Architect from the Northwest. Speaks with a Northwest accent. Currently sitting next to you on an airplane. Tone is professional yet approachable. (Tech Support Agent / Tech Advisor (Architect))"
+    },
+    "ece_yilmaz": {
+      "speaker_id": "ece_yilmaz",
+      "character_name": "Ece Yilmaz",
+      "voice_id": "en-us-tutor-23",
+      "display_name": "Tutor 23",
+      "locked": false,
+      "score": 51.0,
+      "gender": "female",
+      "accent": "West Coast",
+      "pitch": "medium",
+      "description": "55-year-old Librarian from the West Coast. Speaks with a West Coast accent. Currently sitting next to you on the bus. Sounds confident and clear. (Tech Support Agent / Tech Advisor (Librarian))"
+    },
+    "mert_aslan": {
+      "speaker_id": "mert_aslan",
+      "character_name": "Mert Aslan",
+      "voice_id": "en-us-commercial-4",
+      "display_name": "Commercial Voiceover 4",
+      "locked": false,
+      "score": 48.0,
+      "gender": "male",
+      "accent": "East Coast",
+      "pitch": "medium",
+      "description": "34-year-old Fashion Consultant from the East Coast. Speaks with an East Coast accent. Currently in a bookstore. Sounds confident and clear. (Advertising Pitch & Commerce / Commercial Voiceover (Fashion Consultant))"
+    },
+    "hakan_sonmez": {
+      "speaker_id": "hakan_sonmez",
+      "character_name": "Hakan Sonmez",
+      "voice_id": "en-us-tutor-25",
+      "display_name": "Tutor 25",
+      "locked": false,
+      "score": 39.0,
+      "gender": "male",
+      "accent": "West Coast",
+      "pitch": "low",
+      "description": "53-year-old Writing Tutor from the West Coast. Speaks with a West Coast accent. Tone is conversational, slightly dry humor, and warm (Educational Tutor (Writing Tutor))"
+    },
+    "nisan_korkmaz": {
+      "speaker_id": "nisan_korkmaz",
+      "character_name": "Nisan Korkmaz",
+      "voice_id": "en-us-training-4",
+      "display_name": "Training Voiceover 4",
+      "locked": false,
+      "score": 56.0,
+      "gender": "female",
+      "accent": "East Coast",
+      "pitch": "medium",
+      "description": "26-year-old Cooking Show Host from the East Coast. Speaks with an East Coast accent. Voice is fast-paced, articulate, energetic. (Video Voiceover & Host / Training Voiceover (Cooking Show Host))"
+    },
+    "samuel_okoye": {
+      "speaker_id": "samuel_okoye",
+      "character_name": "Samuel Okoye",
+      "voice_id": "en-ke-advisor-1",
+      "display_name": "Authoritative Advisor 1",
+      "locked": false,
+      "score": 51.0,
+      "gender": "male",
+      "accent": "East African English",
+      "pitch": "low",
+      "description": "35-year-old Advisor from Kenya. Speaks with an East African English accent. Voice is deep, calm, and reassuring. (High-Trust Advisor / Authoritative Advisor)"
+    },
+    "mei_chen": {
+      "speaker_id": "mei_chen",
+      "character_name": "Mei Chen",
+      "voice_id": "en-za-tutor-3",
+      "display_name": "Tutor 3",
+      "locked": false,
+      "score": 33.0,
+      "gender": "female",
+      "accent": "Cape Town English",
+      "pitch": "low",
+      "description": "48-year-old Tutor from Cape Town South Africa. Speaks with a Cape Town South Africa English accent. Voice is cool, confident, and collaborative. (Educational Tutor)"
+    },
+    "ibrahim_kaya": {
+      "speaker_id": "ibrahim_kaya",
+      "character_name": "Ibrahim Kaya",
+      "voice_id": "en-us-varo",
+      "display_name": "Varo",
+      "locked": false,
+      "score": 38.0,
+      "gender": "male",
+      "accent": "Northwest",
+      "pitch": "low",
+      "description": "36-year-old Writing Tutor from the Northwest. Speaks with a Northwest accent. Voice is laid-back, encouraging, and chill. (Educational Tutor (Writing Tutor))"
+    },
+    "amina_diallo": {
+      "speaker_id": "amina_diallo",
+      "character_name": "Amina Diallo",
+      "voice_id": "en-ke-podcaster-1",
+      "display_name": "Podcaster 1",
+      "locked": false,
+      "score": 50.0,
+      "gender": "female",
+      "accent": "East African English",
+      "pitch": "medium",
+      "description": "38-year-old Podcaster from East Africa. Speaks with an East African English accent. Voice is warm and engaging. (News & Podcast Host / Podcaster)"
+    }
+  }
+}

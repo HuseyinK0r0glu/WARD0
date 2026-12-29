@@ -608,6 +608,7 @@ def synthesize_gemini_turn(
     style_instruction: str,
     voice_id: str,
     max_retries: int = MAX_RETRIES,
+    max_duration_sec: float = MAX_CLIP_DURATION_SEC,
 ) -> tuple[np.ndarray, int]:
     """
     Calls gemini-3.8-flash-tts sequentially with strict transcript vs speech_metadata.style separation
@@ -663,9 +664,9 @@ def synthesize_gemini_turn(
             raw_bytes, mime_type = _extract_inline_audio(resp)
             pcm, sr = decode_gemini_audio_bytes(raw_bytes, mime_type)
             dur_sec = (len(pcm) / float(sr)) if sr > 0 else 0.0
-            if dur_sec > MAX_CLIP_DURATION_SEC:
+            if dur_sec > max_duration_sec:
                 raise RuntimeError(
-                    f"Runaway TTS duration {dur_sec:.2f}s (> {MAX_CLIP_DURATION_SEC:.1f}s timeout/loop artifact)"
+                    f"Runaway TTS duration {dur_sec:.2f}s (> {max_duration_sec:.1f}s timeout/loop artifact)"
                 )
             return pcm, sr
 
@@ -1154,6 +1155,7 @@ def run_synthesis_batch(
                 transcript_text=entry["tts_text"],
                 style_instruction=style,
                 voice_id=voice_id,
+                max_duration_sec=float(entry.get("max_duration_sec", MAX_CLIP_DURATION_SEC)),
             )
             if entry.get("enforce_dramatic_pause"):
                 raw_audio = ensure_dramatic_pause(

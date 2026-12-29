@@ -96,7 +96,7 @@
       "slotId": "burn_scream",
       "audioId": "mei_chen_burn_scream",
       "audioPath": "Resources/NarrativeAudio/Dialogue/mei_chen/Burn_Scream.wav",
-      "text": "STOP IT—AHHH!",
+      "text": "[SCREAMING] Aaaah—stop! Aaaaagh!",
       "actingDirection": "Sharp, abrupt outcry as ignition triggers.",
       "suggestedTestHint": "Ignition scream triggered at t=2.50s when incinerator flames fire."
     }

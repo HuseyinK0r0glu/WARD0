@@ -96,7 +96,7 @@
       "slotId": "burn_scream",
       "audioId": "samuel_okoye_burn_scream",
       "audioPath": "Resources/NarrativeAudio/Dialogue/samuel_okoye/Burn_Scream.wav",
-      "text": "MERCY—NO—AAARGH!",
+      "text": "[SCREAMING] Mercy—aaaargh! Aaaaagh!",
       "actingDirection": "Deep, muffled ignition scream.",
       "suggestedTestHint": "Ignition scream triggered at t=2.50s when incinerator flames fire."
     }

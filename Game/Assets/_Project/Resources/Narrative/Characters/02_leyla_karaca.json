@@ -96,7 +96,7 @@
       "slotId": "burn_scream",
       "audioId": "leyla_karaca_burn_scream",
       "audioPath": "Resources/NarrativeAudio/Dialogue/leyla_karaca/Burn_Scream.wav",
-      "text": "DON'T—AHHH!",
+      "text": "[SCREAMING] Don't—aaaah! Aaaaaah!",
       "actingDirection": "Complete breakdown of composure into a sharp ignition scream.",
       "suggestedTestHint": "Ignition scream triggered at t=2.50s when incinerator flames fire."
     }

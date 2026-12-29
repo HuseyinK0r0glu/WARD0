@@ -44,6 +44,14 @@ namespace Ward0.Gameplay
         [SerializeField] private float maxPrimingDuration = 8.5f;
         [SerializeField] private float fallbackPrimingDuration = 5.5f;
         [SerializeField] private float protestPostBuffer = 0.35f;
+        [Tooltip("Playback volume of the apocalyptic incinerator horn blasts (balanced so Burn_Protest stays intelligible).")]
+        [SerializeField, Range(0f, 1f)] private float incineratorHornVolume = 0.68f;
+        [Tooltip("Playback volume of the monumental furnace ignition roar.")]
+        [SerializeField, Range(0f, 1f)] private float incineratorIgnitionVolume = 0.85f;
+        [Tooltip("How long before ignition the final horn blast starts, so its release + cavern tail slams into the ignition.")]
+        [SerializeField] private float finalHornLeadSeconds = 1.75f;
+        [Tooltip("Minimum breathing gap between horn blast onsets; below this the sequence uses 2 blasts instead of 3.")]
+        [SerializeField] private float minHornBlastSpacing = 2.2f;
 
         public ShiftPhase Phase { get; private set; } = ShiftPhase.Triage;
         public float TimeLeft { get; private set; }
@@ -496,8 +504,8 @@ namespace Ward0.Gameplay
                 if (_subtitles != null) _subtitles.PlayCurrentMinerBurnScream();
                 if (incineratorFire != null) incineratorFire.Play();
                 if (incineratorLight != null) incineratorLight.enabled = true;
-                ProceduralAudio.PlayAt(ProceduralAudio.FurnaceIgnitionThump(), burnPos, 0.88f, 32f, 1.0f);
-                ProceduralAudio.PlayAt(ProceduralAudio.Whoosh(), burnPos, 1f, 30f, 0.6f);
+                ProceduralAudio.Play2D(ProceduralAudio.IncineratorIgnition(), incineratorIgnitionVolume);
+                ProceduralAudio.PlayAt(ProceduralAudio.Whoosh(), burnPos, 0.75f, 30f, 0.6f);
                 yield return m.Burn();
                 if (incineratorFire != null) incineratorFire.Stop();
                 if (incineratorLight != null) incineratorLight.enabled = false;
@@ -577,15 +585,18 @@ namespace Ward0.Gameplay
         }
 
         /// <summary>
-        /// Dynamic pre-ignition priming sequence (5.0-8.5s): 2-3 heavy, ominous industrial blast-furnace horn blasts
+        /// Dynamic pre-ignition priming sequence (5.0-8.5s): 2-3 apocalyptic cathedral-mine horn blasts
+        /// (Resources/SFX/sfx_incinerator_horn_01..03, procedural klaxon fallback) spaced >= minHornBlastSpacing apart
         /// (low-passed below speech formants so <c>Burn_Protest</c> stays crystal-clear), gas-valve hiss,
         /// synchronized amber warning glow on the cell grate light, leading directly into ignition and <c>Burn_Scream</c>.
         /// </summary>
         private IEnumerator IncinerationWarningCountdown(float totalDuration, string characterId)
         {
-            bool useThreeBlasts = totalDuration >= 5.45f;
+            // Monumental 2.7-3.2s horn blasts need room to breathe: the final blast starts finalHornLeadSeconds before
+            // ignition so its release + cavern reverb tail slams straight into the ignition roar and Burn_Scream.
             float firstBlast = 0.04f;
-            float finalBlast = Mathf.Max(firstBlast + 1.85f, totalDuration - 1.44f);
+            float finalBlast = Mathf.Max(firstBlast + minHornBlastSpacing, totalDuration - Mathf.Max(0.5f, finalHornLeadSeconds));
+            bool useThreeBlasts = (finalBlast - firstBlast) * 0.5f >= minHornBlastSpacing;
             float[] blastTimes = useThreeBlasts
                 ? new[] { firstBlast, (firstBlast + finalBlast) * 0.5f, finalBlast }
                 : new[] { firstBlast, finalBlast };
@@ -621,10 +632,9 @@ namespace Ward0.Gameplay
                 {
                     while (nextBlast < blastTimes.Length && elapsed >= blastTimes[nextBlast])
                     {
-                        var hornClip = ProceduralAudio.IncineratorKlaxonBlast(blastVariants[nextBlast]);
-                        // Controlled gain + low-pass horn design keeps panicked Burn_Protest dialogue completely intelligible.
-                        ProceduralAudio.Play2D(hornClip, 0.36f);
-                        ProceduralAudio.PlayAt(hornClip, gratePos, 0.22f, 26f, 0.99f);
+                        var hornClip = ProceduralAudio.IncineratorHorn(blastVariants[nextBlast]);
+                        // Balanced gain + 1.8 kHz voice-clarity dip baked into the WAVs keeps Burn_Protest intelligible.
+                        ProceduralAudio.Play2D(hornClip, incineratorHornVolume);
                         nextBlast++;
                     }
 
@@ -641,9 +651,9 @@ namespace Ward0.Gameplay
                         for (int i = 0; i < blastTimes.Length; i++)
                         {
                             float dtBlast = elapsed - blastTimes[i];
-                            if (dtBlast >= 0f && dtBlast <= 1.25f)
+                            if (dtBlast >= 0f && dtBlast <= 1.9f)
                             {
-                                float swell = Mathf.Clamp01(dtBlast / 0.11f) * Mathf.Clamp01((1.25f - dtBlast) / 0.28f);
+                                float swell = Mathf.Clamp01(dtBlast / 0.40f) * Mathf.Clamp01((1.9f - dtBlast) / 0.55f);
                                 hornGlow = Mathf.Max(hornGlow, swell);
                             }
                         }

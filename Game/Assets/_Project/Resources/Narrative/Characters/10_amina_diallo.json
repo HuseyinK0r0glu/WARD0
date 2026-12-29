@@ -96,7 +96,7 @@
       "slotId": "burn_scream",
       "audioId": "amina_diallo_burn_scream",
       "audioPath": "Resources/NarrativeAudio/Dialogue/amina_diallo/Burn_Scream.wav",
-      "text": "PLEASE—AAAHH!",
+      "text": "[SCREAMING] Please—aaaah! Aaaaaah!",
       "actingDirection": "Terrified scream as the flames ignite.",
       "suggestedTestHint": "Ignition scream triggered at t=2.50s when incinerator flames fire."
     }

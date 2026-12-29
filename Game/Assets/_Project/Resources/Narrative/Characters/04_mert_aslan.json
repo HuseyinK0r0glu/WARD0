@@ -97,7 +97,7 @@
       "slotId": "burn_scream",
       "audioId": "mert_aslan_burn_scream",
       "audioPath": "Resources/NarrativeAudio/Dialogue/mert_aslan/Burn_Scream.wav",
-      "text": "LET ME OUT—AAARGH!",
+      "text": "[SCREAMING] Let me—aaaargh! Aaaaagh!",
       "actingDirection": "Raw, desperate scream as ignition hits.",
       "suggestedTestHint": "Ignition scream triggered at t=2.50s when incinerator flames fire."
     }

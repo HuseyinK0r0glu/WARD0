@@ -96,7 +96,7 @@
       "slotId": "burn_scream",
       "audioId": "hakan_sonmez_burn_scream",
       "audioPath": "Resources/NarrativeAudio/Dialogue/hakan_sonmez/Burn_Scream.wav",
-      "text": "STOP THE VENT—AAARGH!",
+      "text": "[SCREAMING] Kid—aaaargh! Aaaaagh!",
       "actingDirection": "Agonized ignition scream cut short by the incinerator roar.",
       "suggestedTestHint": "Ignition scream triggered at t=2.50s when incinerator flames fire."
     }

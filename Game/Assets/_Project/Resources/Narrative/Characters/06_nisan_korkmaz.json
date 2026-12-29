@@ -97,7 +97,7 @@
       "slotId": "burn_scream",
       "audioId": "nisan_korkmaz_burn_scream",
       "audioPath": "Resources/NarrativeAudio/Dialogue/nisan_korkmaz/Burn_Scream.wav",
-      "text": "OPEN THE DOOR—AAAHH!",
+      "text": "[SCREAMING] No, no—aaaaah! Aaaaaah!",
       "actingDirection": "Desperate high-pitched scream as the grate ignites.",
       "suggestedTestHint": "Ignition scream triggered at t=2.50s when incinerator flames fire."
     }

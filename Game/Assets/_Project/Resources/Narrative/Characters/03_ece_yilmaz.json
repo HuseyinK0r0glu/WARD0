@@ -96,7 +96,7 @@
       "slotId": "burn_scream",
       "audioId": "ece_yilmaz_burn_scream",
       "audioPath": "Resources/NarrativeAudio/Dialogue/ece_yilmaz/Burn_Scream.wav",
-      "text": "PLEASE—AAAHH!",
+      "text": "[SCREAMING] Aaaagh—no! Aaaaah!",
       "actingDirection": "Muffled terror erupting as the flames ignite.",
       "suggestedTestHint": "Ignition scream triggered at t=2.50s when incinerator flames fire."
     }

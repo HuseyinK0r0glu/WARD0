@@ -97,7 +97,7 @@
       "slotId": "burn_scream",
       "audioId": "ibrahim_kaya_burn_scream",
       "audioPath": "Resources/NarrativeAudio/Dialogue/ibrahim_kaya/Burn_Scream.wav",
-      "text": "OPEN IT—NO—AAARGH!",
+      "text": "[SCREAMING] Damn you—aaaargh! Aaaaagh!",
       "actingDirection": "Muffled rage breaking into an ignition scream.",
       "suggestedTestHint": "Ignition scream triggered at t=2.50s when incinerator flames fire."
     }

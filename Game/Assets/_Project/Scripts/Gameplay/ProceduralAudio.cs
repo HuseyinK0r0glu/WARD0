@@ -156,6 +156,50 @@ namespace Ward0.Gameplay
             return clip;
         }
 
+        // ------------------------------------------------------------ Offline-rendered cinematic SFX (Resources/SFX)
+
+        public const string SfxResourceFolder = "SFX/";
+        static readonly string[] IncineratorHornResourceNames =
+        {
+            "sfx_incinerator_horn_01", "sfx_incinerator_horn_02", "sfx_incinerator_horn_03"
+        };
+        static readonly Dictionary<string, AudioClip> resourceCache = new Dictionary<string, AudioClip>();
+        static readonly HashSet<string> missingResources = new HashSet<string>();
+
+        /// <summary>Loads (and caches) an offline-rendered SFX clip from Resources/SFX; returns null if absent.</summary>
+        public static AudioClip LoadSfx(string resourceName)
+        {
+            if (string.IsNullOrEmpty(resourceName)) return null;
+            if (resourceCache.TryGetValue(resourceName, out var c) && c != null) return c;
+            if (missingResources.Contains(resourceName)) return null;
+            c = Resources.Load<AudioClip>(SfxResourceFolder + resourceName);
+            if (c != null) resourceCache[resourceName] = c;
+            else
+            {
+                missingResources.Add(resourceName);
+                Debug.LogWarning("[ProceduralAudio] Missing Resources/" + SfxResourceFolder + resourceName + " - using procedural fallback.");
+            }
+            return c;
+        }
+
+        /// <summary>
+        /// Apocalyptic cathedral-mine incinerator horn blast (0..2, escalating). Prefers the offline-rendered
+        /// 44.1 kHz WAVs from Tools/AudioPipeline/generate_apocalyptic_horn.py, falling back to the procedural klaxon.
+        /// </summary>
+        public static AudioClip IncineratorHorn(int blastIndex)
+        {
+            int idx = Mathf.Clamp(blastIndex, 0, IncineratorHornResourceNames.Length - 1);
+            var clip = LoadSfx(IncineratorHornResourceNames[idx]);
+            return clip != null ? clip : IncineratorKlaxonBlast(idx);
+        }
+
+        /// <summary>Monumental furnace ignition sub-drop/roar WAV, falling back to the procedural ignition thump.</summary>
+        public static AudioClip IncineratorIgnition()
+        {
+            var clip = LoadSfx("sfx_incinerator_ignition");
+            return clip != null ? clip : FurnaceIgnitionThump();
+        }
+
         /// <summary>Deep low-end pressurized blast-furnace ignition thump layered with Whoosh() when flames fire.</summary>
         public static AudioClip FurnaceIgnitionThump()
         {

@@ -96,7 +96,7 @@
       "slotId": "burn_scream",
       "audioId": "rauf_demir_burn_scream",
       "audioPath": "Resources/NarrativeAudio/Dialogue/rauf_demir/Burn_Scream.wav",
-      "text": "GODDAMN IT, NO—AAARGH!",
+      "text": "[SCREAMING] Goddamn it—aaaargh! Aaaaagh!",
       "actingDirection": "Raw ignition scream cut off by roaring heat.",
       "suggestedTestHint": "Ignition scream triggered at t=2.50s when incinerator flames fire."
     }

@@ -553,10 +553,11 @@
       "speaker_name": "Rauf Demir",
       "channel": "miner",
       "slot": "Burn_Scream",
-      "subtitle_text": "GODDAMN IT, NO—AAARGH!",
-      "tts_text": "<gasp> Goddamn it, no! Stop, open the valve! Don't, no!",
-      "style_instruction": "50s veteran underground mine foreman; raspy, sturdy baritone, short clipped breaths from years of coal dust, gruff near-commanding cadence. Peak terror and frantic desperation behind armored glass at the exact instant the chamber ignites. Loud, ragged, breathless outcry pleading for life before cutting off abruptly. (Raw ignition scream cut off by roaring heat.)",
-      "dsp_profile": "intercom_burn"
+      "subtitle_text": "[SCREAMING] Goddamn it—aaaargh! Aaaaagh!",
+      "tts_text": "<gasp> Goddamn it, aaaargh! Aaaaagh!",
+      "style_instruction": "50s veteran underground mine foreman; raspy, sturdy baritone, short clipped breaths from years of coal dust, gruff near-commanding cadence. Blood-curdling, raw, shredded full-throat agony scream of sheer mortal terror behind thick quarantine glass as intense flames engulf the chamber. Strained, cracking, desperate, loud howling scream of pain, abruptly cut off by roaring fire. Do not speak calmly and do not plead politely - scream at full volume with real vocal strain. Short burst, under four seconds. Gravelly baritone roar tearing apart into a hoarse, ragged howl.",
+      "dsp_profile": "intercom_burn",
+      "max_duration_sec": 6.5
     },
     {
       "id": "02_leyla_karaca/Intro_Healthy",
@@ -679,10 +680,11 @@
       "speaker_name": "Leyla Karaca",
       "channel": "miner",
       "slot": "Burn_Scream",
-      "subtitle_text": "DON'T—AHHH!",
-      "tts_text": "<gasp> Don't! Open the latch! No, don't, please!",
-      "style_instruction": "Late-30s female medical compliance officer exhausted on double-shift stimulants; cold, crisp clinical diction that speeds up sharply under pressure. Peak terror and frantic desperation behind armored glass at the exact instant the chamber ignites. Loud, ragged, breathless outcry pleading for life before cutting off abruptly. (Complete breakdown of composure into a sharp ignition scream.)",
-      "dsp_profile": "intercom_burn"
+      "subtitle_text": "[SCREAMING] Don't—aaaah! Aaaaaah!",
+      "tts_text": "<gasp> Don't, aaaah! Aaaaaah!",
+      "style_instruction": "Late-30s female medical compliance officer exhausted on double-shift stimulants; cold, crisp clinical diction that speeds up sharply under pressure. Blood-curdling, raw, shredded full-throat agony scream of sheer mortal terror behind thick quarantine glass as intense flames engulf the chamber. Strained, cracking, desperate, loud howling scream of pain, abruptly cut off by roaring fire. Do not speak calmly and do not plead politely - scream at full volume with real vocal strain. Short burst, under four seconds. Clinical composure shattering into a piercing, shrill shriek.",
+      "dsp_profile": "intercom_burn",
+      "max_duration_sec": 6.5
     },
     {
       "id": "03_ece_yilmaz/Intro_Healthy",
@@ -805,10 +807,11 @@
       "speaker_name": "Ece Yilmaz",
       "channel": "miner",
       "slot": "Burn_Scream",
-      "subtitle_text": "PLEASE—AAAHH!",
-      "tts_text": "<gasp> Please! Open the hatch! No, stop, please!",
-      "style_instruction": "Late-20s female senior mine geologist; sharp, impatient, dryly sarcastic delivery with frustrated anger sitting right beneath the surface. Peak terror and frantic desperation behind armored glass at the exact instant the chamber ignites. Loud, ragged, breathless outcry pleading for life before cutting off abruptly. (Muffled terror erupting as the flames ignite.)",
-      "dsp_profile": "intercom_burn"
+      "subtitle_text": "[SCREAMING] Aaaagh—no! Aaaaah!",
+      "tts_text": "<gasp> Aaaagh, no! Aaaaah!",
+      "style_instruction": "Late-20s female senior mine geologist; sharp, impatient, dryly sarcastic delivery with frustrated anger sitting right beneath the surface. Blood-curdling, raw, shredded full-throat agony scream of sheer mortal terror behind thick quarantine glass as intense flames engulf the chamber. Strained, cracking, desperate, loud howling scream of pain, abruptly cut off by roaring fire. Do not speak calmly and do not plead politely - scream at full volume with real vocal strain. Short burst, under four seconds. Sharp, furious scream that breaks into raw, sobbing terror.",
+      "dsp_profile": "intercom_burn",
+      "max_duration_sec": 6.5
     },
     {
       "id": "04_mert_aslan/Intro_Healthy",
@@ -931,10 +934,11 @@
       "speaker_name": "Mert Aslan",
       "channel": "miner",
       "slot": "Burn_Scream",
-      "subtitle_text": "LET ME OUT—AAARGH!",
-      "tts_text": "<gasp> Let me out! Open the glass! No, stop!",
-      "style_instruction": "Early-30s male blasting specialist; casual, mildly cocky, colloquial street-edge cadence that turns hard and defensive when cornered. Peak terror and frantic desperation behind armored glass at the exact instant the chamber ignites. Loud, ragged, breathless outcry pleading for life before cutting off abruptly. (Raw, desperate scream as ignition hits.)",
-      "dsp_profile": "intercom_burn"
+      "subtitle_text": "[SCREAMING] Let me—aaaargh! Aaaaagh!",
+      "tts_text": "<gasp> Let me, aaaargh! Aaaaagh!",
+      "style_instruction": "Early-30s male blasting specialist; casual, mildly cocky, colloquial street-edge cadence that turns hard and defensive when cornered. Blood-curdling, raw, shredded full-throat agony scream of sheer mortal terror behind thick quarantine glass as intense flames engulf the chamber. Strained, cracking, desperate, loud howling scream of pain, abruptly cut off by roaring fire. Do not speak calmly and do not plead politely - scream at full volume with real vocal strain. Short burst, under four seconds. Cocky voice collapsing into a cracked, desperate full-chest bellow.",
+      "dsp_profile": "intercom_burn",
+      "max_duration_sec": 6.5
     },
     {
       "id": "05_hakan_sonmez/Intro_Healthy",
@@ -1057,10 +1061,11 @@
       "speaker_name": "Hakan Sonmez",
       "channel": "miner",
       "slot": "Burn_Scream",
-      "subtitle_text": "STOP THE VENT—AAARGH!",
-      "tts_text": "<gasp> Stop the vent! Kid, don't! No, please!",
-      "style_instruction": "Late-40s male elevator technician shivering from cold shaft drafts; warm yet tired mid-low voice with dry protective humor that turns deadly serious under stress. Peak terror and frantic desperation behind armored glass at the exact instant the chamber ignites. Loud, ragged, breathless outcry pleading for life before cutting off abruptly. (Agonized ignition scream cut short by the incinerator roar.)",
-      "dsp_profile": "intercom_burn"
+      "subtitle_text": "[SCREAMING] Kid—aaaargh! Aaaaagh!",
+      "tts_text": "<gasp> Kid, aaaargh! Aaaaagh!",
+      "style_instruction": "Late-40s male elevator technician shivering from cold shaft drafts; warm yet tired mid-low voice with dry protective humor that turns deadly serious under stress. Blood-curdling, raw, shredded full-throat agony scream of sheer mortal terror behind thick quarantine glass as intense flames engulf the chamber. Strained, cracking, desperate, loud howling scream of pain, abruptly cut off by roaring fire. Do not speak calmly and do not plead politely - scream at full volume with real vocal strain. Short burst, under four seconds. Warm weary mid-low voice ripped into a deep, guttural, agonized howl.",
+      "dsp_profile": "intercom_burn",
+      "max_duration_sec": 6.5
     },
     {
       "id": "06_nisan_korkmaz/Intro_Healthy",
@@ -1183,10 +1188,11 @@
       "speaker_name": "Nisan Korkmaz",
       "channel": "miner",
       "slot": "Burn_Scream",
-      "subtitle_text": "OPEN THE DOOR—AAAHH!",
-      "tts_text": "<gasp> Open the door! Please, let me out! No, stop!",
-      "style_instruction": "Early-20s female rookie electrical engineer rattled by an arc-flash shock; fast-talking, anxious, self-correcting mid-sentence, short of breath when frightened. Peak terror and frantic desperation behind armored glass at the exact instant the chamber ignites. Loud, ragged, breathless outcry pleading for life before cutting off abruptly. (Desperate high-pitched scream as the grate ignites.)",
-      "dsp_profile": "intercom_burn"
+      "subtitle_text": "[SCREAMING] No, no—aaaaah! Aaaaaah!",
+      "tts_text": "<gasp> No, no, aaaaah! Aaaaaah!",
+      "style_instruction": "Early-20s female rookie electrical engineer rattled by an arc-flash shock; fast-talking, anxious, self-correcting mid-sentence, short of breath when frightened. Blood-curdling, raw, shredded full-throat agony scream of sheer mortal terror behind thick quarantine glass as intense flames engulf the chamber. Strained, cracking, desperate, loud howling scream of pain, abruptly cut off by roaring fire. Do not speak calmly and do not plead politely - scream at full volume with real vocal strain. Short burst, under four seconds. Young, high-pitched, panicked shriek, breathless and hysterical.",
+      "dsp_profile": "intercom_burn",
+      "max_duration_sec": 6.5
     },
     {
       "id": "07_samuel_okoye/Intro_Healthy",
@@ -1309,10 +1315,11 @@
       "speaker_name": "Samuel Okoye",
       "channel": "miner",
       "slot": "Burn_Scream",
-      "subtitle_text": "MERCY—NO—AAARGH!",
-      "tts_text": "<gasp> Mercy! No, God, open the door! Please, no!",
-      "style_instruction": "Mid-30s male pump operator with a deep, measured, polite Nigerian English cadence; speaks deliberately with dignified courtesy even while chilled to the bone. Peak terror and frantic desperation behind armored glass at the exact instant the chamber ignites. Loud, ragged, breathless outcry pleading for life before cutting off abruptly. (Deep, muffled ignition scream.)",
-      "dsp_profile": "intercom_burn"
+      "subtitle_text": "[SCREAMING] Mercy—aaaargh! Aaaaagh!",
+      "tts_text": "<gasp> Mercy, aaaargh! Aaaaagh!",
+      "style_instruction": "Mid-30s male pump operator with a deep, measured, polite Nigerian English cadence; speaks deliberately with dignified courtesy even while chilled to the bone. Blood-curdling, raw, shredded full-throat agony scream of sheer mortal terror behind thick quarantine glass as intense flames engulf the chamber. Strained, cracking, desperate, loud howling scream of pain, abruptly cut off by roaring fire. Do not speak calmly and do not plead politely - scream at full volume with real vocal strain. Short burst, under four seconds. Deep resonant voice losing all dignity in a booming, anguished roar.",
+      "dsp_profile": "intercom_burn",
+      "max_duration_sec": 6.5
     },
     {
       "id": "08_mei_chen/Intro_Healthy",
@@ -1435,10 +1442,11 @@
       "speaker_name": "Mei Chen",
       "channel": "miner",
       "slot": "Burn_Scream",
-      "subtitle_text": "STOP IT—AHHH!",
-      "tts_text": "<gasp> Stop it! Open the door! No, stop!",
-      "style_instruction": "Late-20s female rail and lamp maintenance tech with a subtle East Asian English cadence; low, flat, economical delivery with zero wasted words, crisp like an inspection log. Peak terror and frantic desperation behind armored glass at the exact instant the chamber ignites. Loud, ragged, breathless outcry pleading for life before cutting off abruptly. (Sharp, abrupt outcry as ignition triggers.)",
-      "dsp_profile": "intercom_burn"
+      "subtitle_text": "[SCREAMING] Aaaah—stop! Aaaaagh!",
+      "tts_text": "<gasp> Aaaah, stop! Aaaaagh!",
+      "style_instruction": "Late-20s female rail and lamp maintenance tech with a subtle East Asian English cadence; low, flat, economical delivery with zero wasted words, crisp like an inspection log. Blood-curdling, raw, shredded full-throat agony scream of sheer mortal terror behind thick quarantine glass as intense flames engulf the chamber. Strained, cracking, desperate, loud howling scream of pain, abruptly cut off by roaring fire. Do not speak calmly and do not plead politely - scream at full volume with real vocal strain. Short burst, under four seconds. Flat stoic voice suddenly erupting into a harsh, piercing, shocked scream.",
+      "dsp_profile": "intercom_burn",
+      "max_duration_sec": 6.5
     },
     {
       "id": "09_ibrahim_kaya/Intro_Healthy",
@@ -1561,10 +1569,11 @@
       "speaker_name": "Ibrahim Kaya",
       "channel": "miner",
       "slot": "Burn_Scream",
-      "subtitle_text": "OPEN IT—NO—AAARGH!",
-      "tts_text": "<gasp> Open it! Damn you, open the hatch! No!",
-      "style_instruction": "Mid-30s male materials depot quartermaster; hushed, suspicious, conspiratorial tone as if leaning close to the armored glass so management microphones cannot overhear. Peak terror and frantic desperation behind armored glass at the exact instant the chamber ignites. Loud, ragged, breathless outcry pleading for life before cutting off abruptly. (Muffled rage breaking into an ignition scream.)",
-      "dsp_profile": "intercom_burn"
+      "subtitle_text": "[SCREAMING] Damn you—aaaargh! Aaaaagh!",
+      "tts_text": "<gasp> Damn you, aaaargh! Aaaaagh!",
+      "style_instruction": "Mid-30s male materials depot quartermaster; hushed, suspicious, conspiratorial tone as if leaning close to the armored glass so management microphones cannot overhear. Blood-curdling, raw, shredded full-throat agony scream of sheer mortal terror behind thick quarantine glass as intense flames engulf the chamber. Strained, cracking, desperate, loud howling scream of pain, abruptly cut off by roaring fire. Do not speak calmly and do not plead politely - scream at full volume with real vocal strain. Short burst, under four seconds. Hushed dark voice exploding into a savage, rage-filled throat-shredding scream.",
+      "dsp_profile": "intercom_burn",
+      "max_duration_sec": 6.5
     },
     {
       "id": "10_amina_diallo/Intro_Healthy",
@@ -1687,10 +1696,11 @@
       "speaker_name": "Amina Diallo",
       "channel": "miner",
       "slot": "Burn_Scream",
-      "subtitle_text": "PLEASE—AAAHH!",
-      "tts_text": "<gasp> Please! Let me out of here! No, God, please!",
-      "style_instruction": "Early-30s female shift headcount clerk with an articulate West African English cadence; orderly and fixated on numbers and names, voice trembling with acute claustrophobia. Peak terror and frantic desperation behind armored glass at the exact instant the chamber ignites. Loud, ragged, breathless outcry pleading for life before cutting off abruptly. (Terrified scream as the flames ignite.)",
-      "dsp_profile": "intercom_burn"
+      "subtitle_text": "[SCREAMING] Please—aaaah! Aaaaaah!",
+      "tts_text": "<gasp> Please, aaaah! Aaaaaah!",
+      "style_instruction": "Early-30s female shift headcount clerk with an articulate West African English cadence; orderly and fixated on numbers and names, voice trembling with acute claustrophobia. Blood-curdling, raw, shredded full-throat agony scream of sheer mortal terror behind thick quarantine glass as intense flames engulf the chamber. Strained, cracking, desperate, loud howling scream of pain, abruptly cut off by roaring fire. Do not speak calmly and do not plead politely - scream at full volume with real vocal strain. Short burst, under four seconds. Articulate trembling voice breaking into a long, claustrophobic, wailing shriek.",
+      "dsp_profile": "intercom_burn",
+      "max_duration_sec": 6.5
     },
     {
       "id": "radio/radio_s1_advisory",

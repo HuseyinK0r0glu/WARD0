@@ -695,8 +695,8 @@ def ensure_dramatic_pause(
     min_pause = float(entry.get("min_pause_sec", 0.60))
     target_pause = float(entry.get("target_pause_sec", 0.95))
 
-    y = trim_dead_air(audio, sr, pad_ms=40.0)
-    if len(y) < int(0.8 * sr):
+    y = np.nan_to_num(np.asarray(audio, dtype=np.float32).squeeze(), nan=0.0, posinf=0.0, neginf=0.0)
+    if y.ndim != 1 or len(y) < int(0.8 * sr):
         return y
 
     # Compute 20 ms frame RMS inside the interior [18% .. 82%] of the clip
@@ -750,8 +750,8 @@ def ensure_dramatic_pause(
         if sr2 != sr1:
             g = math.gcd(sr1, sr2)
             a2 = sps.resample_poly(a2, sr1 // g, sr2 // g).astype(np.float32)
-        c1 = trim_dead_air(a1, sr1, pad_ms=30.0)
-        c2 = trim_dead_air(a2, sr1, pad_ms=30.0)
+        c1 = trim_dead_air(a1, sr1, lead_pad_ms=65.0, trail_pad_ms=160.0)
+        c2 = trim_dead_air(a2, sr1, lead_pad_ms=65.0, trail_pad_ms=240.0)
         joined = np.concatenate([c1, np.zeros(int(target_pause * sr1), dtype=np.float32), c2])
         if sr1 != sr:
             g = math.gcd(sr, sr1)
@@ -786,8 +786,19 @@ def stable_clip_seed(entry_id: str) -> int:
     return int.from_bytes(digest[:4], "little") & 0x7FFFFFFF
 
 
-def trim_dead_air(audio: np.ndarray, sr: int, rel_db: float = -36.0, pad_ms: float = 40.0) -> np.ndarray:
-    """Trims leading/trailing dead air and faint trailing artifact tails, keeping a clean 40 ms pad."""
+def trim_dead_air(
+    audio: np.ndarray,
+    sr: int,
+    rel_db: float = -48.0,
+    lead_pad_ms: float = 75.0,
+    trail_pad_ms: float = 240.0,
+) -> np.ndarray:
+    """
+    Gently trims only genuine leading/trailing dead air while preserving soft trailing consonants
+    (-r, -v, -s, -t, -d, breath releases) and opening breath/gasp intakes.
+    Uses a low -48 dB threshold relative to peak plus a generous 75 ms pre-speech margin and
+    240 ms post-speech holdover margin, without fading over spoken syllables.
+    """
     y = np.nan_to_num(np.asarray(audio, dtype=np.float32).squeeze(), nan=0.0, posinf=0.0, neginf=0.0)
     if y.ndim != 1 or len(y) < int(0.06 * sr):
         return y
@@ -797,55 +808,51 @@ def trim_dead_air(audio: np.ndarray, sr: int, rel_db: float = -36.0, pad_ms: flo
     if peak < 1e-5:
         return y
 
-    win = max(1, int(0.016 * sr))
-    hop = max(1, win // 2)
-    thresh = max(1e-4, peak * (10.0 ** (rel_db / 20.0)))
+    win = max(1, int(0.010 * sr))  # 10 ms analysis window
+    hop = max(1, win // 2)         # 5 ms hop for consonant-accurate boundaries
+    rms_thresh = max(3.5e-4, peak * (10.0 ** (rel_db / 20.0)))
+    peak_thresh = rms_thresh * 1.8
 
-    # Collect contiguous active speech islands
-    islands: list[tuple[int, int, float]] = []
-    in_island = False
-    s_idx = 0
-    isl_peak = 0.0
+    first_active: int | None = None
+    last_active: int | None = None
 
     for pos in range(0, max(1, len(y) - win + 1), hop):
         seg = y[pos : pos + win]
         rms = float(np.sqrt(np.mean(seg * seg)))
-        if rms >= thresh:
-            seg_pk = float(np.max(np.abs(seg)))
-            if not in_island:
-                in_island = True
-                s_idx = pos
-                isl_peak = seg_pk
-            else:
-                isl_peak = max(isl_peak, seg_pk)
-        elif in_island:
-            islands.append((s_idx, min(len(y), pos + win), isl_peak))
-            in_island = False
+        seg_pk = float(np.max(np.abs(seg)))
+        if rms >= rms_thresh or seg_pk >= peak_thresh:
+            if first_active is None:
+                first_active = pos
+            last_active = min(len(y), pos + win)
 
-    if in_island:
-        islands.append((s_idx, len(y), isl_peak))
+    # Check final partial tail frame (< win samples) at buffer end so tight raw clips never lose final samples
+    rem_start = max(0, len(y) - win)
+    rem_seg = y[rem_start:]
+    if len(rem_seg) > 0:
+        rem_rms = float(np.sqrt(np.mean(rem_seg * rem_seg)))
+        rem_pk = float(np.max(np.abs(rem_seg)))
+        if rem_rms >= rms_thresh or rem_pk >= peak_thresh:
+            if first_active is None:
+                first_active = rem_start
+            last_active = len(y)
 
-    if not islands:
+    if first_active is None or last_active is None:
         return y
 
-    # Drop tiny isolated trailing/leading click artifacts (< 40 ms AND < 10% of clip peak)
-    kept = [
-        (s, e) for (s, e, pk) in islands
-        if ((e - s) / float(sr) >= 0.040) or (pk >= 0.10 * peak)
-    ]
-    if not kept:
-        kept = [(islands[0][0], islands[-1][1])]
-
-    pad = int((pad_ms / 1000.0) * sr)
-    start = max(0, kept[0][0] - pad)
-    end = min(len(y), kept[-1][1] + pad)
+    lead_pad = int((lead_pad_ms / 1000.0) * sr)
+    trail_pad = int((trail_pad_ms / 1000.0) * sr)
+    start = max(0, first_active - lead_pad)
+    end = min(len(y), last_active + trail_pad)
     out = y[start:end].copy()
 
-    fade_n = min(int(0.015 * sr), len(out) // 6)
-    if fade_n > 1:
-        ramp = np.linspace(0.0, 1.0, fade_n, dtype=np.float32)
-        out[:fade_n] *= ramp
-        out[-fade_n:] *= ramp[::-1]
+    # Tiny 6 ms edge anti-click de-step ONLY if we actually sliced inside the buffer
+    declick_n = min(int(0.006 * sr), len(out) // 12)
+    if declick_n > 1:
+        ramp = np.linspace(0.0, 1.0, declick_n, dtype=np.float32)
+        if start > 0:
+            out[:declick_n] *= ramp
+        if end < len(y):
+            out[-declick_n:] *= ramp[::-1]
     return out
 
 
@@ -899,11 +906,18 @@ def _loudness_normalize(x: np.ndarray, target_rms_db: float = -18.0, ceiling_db:
 
 def apply_analog_dsp(audio: np.ndarray, sr: int, dsp_profile: str, seed: int = 0) -> np.ndarray:
     """Applies WARD 0's studio analog radio / quarantine-booth intercom DSP and resamples to 22,050 Hz."""
-    x = trim_dead_air(audio, sr, pad_ms=40.0)
-    if len(x) == 0:
+    voice = trim_dead_air(audio, sr, rel_db=-48.0, lead_pad_ms=75.0, trail_pad_ms=240.0)
+    if len(voice) == 0:
         raise ValueError("Cannot apply DSP to empty audio buffer.")
 
     rng = np.random.default_rng(seed % (2 ** 32 - 1))
+
+    # Append post-speech digital silence BEFORE filtering & chamber reflections so filter ringing,
+    # 11/23/37 ms booth reflections, and carrier/heat tails decay naturally instead of slamming into EOF.
+    tail_sec = 0.190 if dsp_profile == "intercom_burn" else 0.185
+    tail_pad_n = int(tail_sec * sr)
+    voice_end_idx = len(voice)
+    x = np.concatenate([voice, np.zeros(tail_pad_n, dtype=np.float32)])
 
     if dsp_profile in ("radio", "radio_ending"):
         # 4th-order Butterworth bandpass 340 - 2750 Hz + 1450 Hz (+2.5 dB) presence + light tanh drive 1.5
@@ -920,21 +934,26 @@ def apply_analog_dsp(audio: np.ndarray, sr: int, dsp_profile: str, seed: int = 0
         y = _rms_compress(y, sr, threshold_db=-20.0, ratio=3.0, release_ms=52.0)
         y = _loudness_normalize(y, target_rms_db=-18.0, ceiling_db=-1.5)
 
-        # Subtle band-limited radio static floor (-42 dB standard, -46 dB Trial 074 ending) with 15 ms edge fades
+        # Subtle band-limited radio static floor (-42 dB standard, -46 dB Trial 074 ending)
         static_db = -46.0 if dsp_profile == "radio_ending" else -42.0
         noise = rng.standard_normal(len(y)).astype(np.float32)
         noise = sps.sosfilt(sos_bp, noise).astype(np.float32)
         noise /= (float(np.sqrt(np.mean(noise * noise))) + 1e-8)
         noise *= (10.0 ** (static_db / 20.0))
-        ramp_n = min(int(0.015 * sr), len(noise) // 6)
-        if ramp_n > 1:
-            ramp = np.linspace(0.0, 1.0, ramp_n, dtype=np.float32)
-            noise[:ramp_n] *= ramp
-            noise[-ramp_n:] *= ramp[::-1]
+        in_ramp_n = min(int(0.015 * sr), len(noise) // 8)
+        if in_ramp_n > 1:
+            noise[:in_ramp_n] *= np.linspace(0.0, 1.0, in_ramp_n, dtype=np.float32)
         y = _loudness_normalize(y + noise, target_rms_db=-18.0, ceiling_db=-1.5)
 
+        # Gentle 35 ms fade-out strictly on the final appended carrier/decay tail (never over speech)
+        end_fade_n = min(int(0.035 * sr), tail_pad_n)
+        if end_fade_n > 1:
+            cos_fade = 0.5 * (1.0 + np.cos(np.linspace(0.0, math.pi, end_fade_n, dtype=np.float32)))
+            y[-end_fade_n:] *= cos_fade
+
     elif dsp_profile == "intercom_burn":
-        # Tighter chamber resonance (220 - 3300 Hz), heavier booth-mic overload saturation (drive 2.2), thermal rumble, 60 ms cutoff
+        # Full outcry finishes intact; chamber reflections + thermal roar extend ~190 ms past voice end,
+        # then fade across the final 70 ms of that post-voice heat tail (never chopping the last word).
         sos_bp = sps.butter(4, [220.0, min(3300.0, 0.45 * sr)], btype="bandpass", fs=sr, output="sos")
         y = sps.sosfiltfilt(sos_bp, x).astype(np.float32)
 
@@ -952,18 +971,29 @@ def apply_analog_dsp(audio: np.ndarray, sr: int, dsp_profile: str, seed: int = 0
         y = sps.sosfilt(sos_bp, y).astype(np.float32)
         y = _rms_compress(y, sr, threshold_db=-18.0, ratio=3.5, release_ms=42.0)
 
-        rumble = rng.standard_normal(len(y)).astype(np.float32)
-        sos_rumble = sps.butter(2, [65.0, 185.0], btype="bandpass", fs=sr, output="sos")
-        rumble = sps.sosfilt(sos_rumble, rumble).astype(np.float32)
+        # Low-end thermal rumble + subtle booth-mic heat crackle extending through the 190 ms post-voice tail
+        rumble_raw = rng.standard_normal(len(y)).astype(np.float32)
+        sos_rumble = sps.butter(2, [65.0, 195.0], btype="bandpass", fs=sr, output="sos")
+        rumble = sps.sosfilt(sos_rumble, rumble_raw).astype(np.float32)
         rumble /= (float(np.sqrt(np.mean(rumble * rumble))) + 1e-8)
-        swell = np.linspace(0.15, 1.0, len(y), dtype=np.float32) ** 1.6
-        y = y + rumble * swell * (10.0 ** (-30.0 / 20.0))
 
-        cut_n = min(int(0.060 * sr), len(y) // 4)
-        if cut_n > 1:
-            fade_curve = np.linspace(1.0, 0.0, cut_n, dtype=np.float32) ** 1.8
-            y[-cut_n:] *= fade_curve
+        crackle_raw = rng.standard_normal(len(y)).astype(np.float32)
+        sos_crackle = sps.butter(2, [350.0, 1600.0], btype="bandpass", fs=sr, output="sos")
+        crackle = np.clip(sps.sosfilt(sos_crackle, crackle_raw), -2.5, 2.5).astype(np.float32)
+        crackle /= (float(np.sqrt(np.mean(crackle * crackle))) + 1e-8)
+
+        # Swell thermal bed smoothly toward voice_end_idx and sustain across the 190 ms post-voice tail
+        t_norm = np.minimum(1.0, np.arange(len(y), dtype=np.float32) / float(max(1, voice_end_idx)))
+        swell = 0.15 + 0.85 * (t_norm ** 1.5)
+        thermal_tail = (rumble * (10.0 ** (-27.5 / 20.0)) + crackle * (10.0 ** (-35.0 / 20.0))) * swell
+        y = y + thermal_tail
         y = _loudness_normalize(y, target_rms_db=-16.8, ceiling_db=-1.5)
+
+        # 70 ms fade-out strictly inside the trailing 190 ms thermal tail (~120 ms AFTER the voice ended)
+        cut_n = min(int(0.070 * sr), tail_pad_n)
+        if cut_n > 1:
+            cos_fade = 0.5 * (1.0 + np.cos(np.linspace(0.0, math.pi, cut_n, dtype=np.float32)))
+            y[-cut_n:] *= cos_fade
 
     else:  # "intercom" (Normal miner dialogue & Burn_Protest behind armored glass)
         sos_bp = sps.butter(4, [180.0, min(3800.0, 0.45 * sr)], btype="bandpass", fs=sr, output="sos")
@@ -983,6 +1013,12 @@ def apply_analog_dsp(audio: np.ndarray, sr: int, dsp_profile: str, seed: int = 0
         y = np.tanh(norm_pre * 1.18)
         y = _rms_compress(y, sr, threshold_db=-20.0, ratio=2.3, release_ms=58.0)
         y = _loudness_normalize(y, target_rms_db=-18.0, ceiling_db=-1.5)
+
+        # Gentle 35 ms fade-out strictly on the final appended chamber decay tail (never over speech)
+        end_fade_n = min(int(0.035 * sr), tail_pad_n)
+        if end_fade_n > 1:
+            cos_fade = 0.5 * (1.0 + np.cos(np.linspace(0.0, math.pi, end_fade_n, dtype=np.float32)))
+            y[-end_fade_n:] *= cos_fade
 
     if sr != EXPORT_SR:
         g = math.gcd(EXPORT_SR, sr)

@@ -157,7 +157,7 @@ namespace Ward0.Gameplay
         private void Update()
         {
             if (PauseMenuOverlay.IsPaused || Time.timeScale <= 0.0001f) return;
-            if (MainMenuOverlay.IsOpen || WakeUpIntroSequence.IsPlaying || NarrativeDocumentOverlay.IsOpen || EndingSequenceController.IsEndingActive) return;
+            if (MainMenuOverlay.IsOpen || WakeUpIntroSequence.IsPlaying || NarrativeDocumentOverlay.IsOpen || NarrativeDocumentOverlay.ClosedFrame == Time.frameCount || EndingSequenceController.IsEndingActive) return;
 
             UpdateHandSocketMotion();
 
@@ -261,7 +261,7 @@ namespace Ward0.Gameplay
         private void OnGUI()
         {
             if (_heldTool == null || Event.current.type != EventType.Repaint) return;
-            if (MainMenuOverlay.IsOpen || WakeUpIntroSequence.IsPlaying || NarrativeDocumentOverlay.IsOpen || EndingSequenceController.IsEndingActive) return;
+            if (MainMenuOverlay.IsOpen || WakeUpIntroSequence.IsPlaying || NarrativeDocumentOverlay.IsOpen || NarrativeDocumentOverlay.ClosedFrame == Time.frameCount || EndingSequenceController.IsEndingActive) return;
             float dim = 1f - PauseMenuOverlay.OpenAmount;
             if (dim <= 0.01f) return;
 

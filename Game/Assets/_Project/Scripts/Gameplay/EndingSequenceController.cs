@@ -163,8 +163,10 @@ namespace Ward0.Gameplay
 
         private IEnumerator Trial074Routine()
         {
-            // Close any open document overlay and pull radio_ending_trial_074 from NarrativeDatabase.
-            if (NarrativeDocumentOverlay.Instance != null) NarrativeDocumentOverlay.Instance.Close();
+            // Close any open document overlay, reset desk dossier sheet to standby, and pull radio_ending_trial_074 from NarrativeDatabase.
+            if (NarrativeDocumentOverlay.Instance != null) NarrativeDocumentOverlay.Instance.Close(silent: true);
+            if (NarrativeRunDirector.Instance != null) NarrativeRunDirector.Instance.ClearActiveMinerCase();
+            else if (NarrativeLogStore.Instance != null) NarrativeLogStore.Instance.SetCurrentDossier(null);
 
             var db = NarrativeDatabase.Instance;
             var dto = db != null ? db.GetRadioBroadcast("radio_ending_trial_074") : null;

@@ -461,9 +461,11 @@ namespace Ward0.Gameplay
                 _promptW = _promptS.CalcSize(C(_promptText)).x;
             }
             const float lh = 20f;
-            float tagW = hold ? _tagW + 6f : 0f, total = tagW + _keyW + 12f + _promptW, x = cx - total / 2f, y = cy + 20f;
+            string keyCap = !string.IsNullOrEmpty(focus.KeyLabel) ? focus.KeyLabel : GameText.KeyInteract;
+            float curKeyW = keyCap == GameText.KeyInteract ? _keyW : _keyS.CalcSize(C(keyCap)).x;
+            float tagW = hold ? _tagW + 6f : 0f, total = tagW + curKeyW + 12f + _promptW, x = cx - total / 2f, y = cy + 20f;
             if (hold) { Label(new Rect(x, y, tagW, lh), GameText.KeyHold, _tagS, A(Amber, 0.85f * f)); x += tagW; }
-            Label(new Rect(x, y, _keyW + 2f, lh), GameText.KeyInteract, _keyS, A(Amber, f)); x += _keyW + 12f;
+            Label(new Rect(x, y, curKeyW + 2f, lh), keyCap, _keyS, A(Amber, f)); x += curKeyW + 12f;
             Label(new Rect(x, y, _promptW + 4f, lh), _promptText, _promptS, A(Bone, 0.95f * f));
             if (!hold) return;
             float hp = Mathf.Clamp01(interactor.HoldProgress), lw = Mathf.Max(total, 72f);

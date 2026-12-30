@@ -343,6 +343,26 @@ namespace Ward0.Gameplay
             });
         }
 
+        /// <summary>Crisp electromagnetic latch engage click + rising suppressor coil hum when Cell A containment arms to GREEN.</summary>
+        public static AudioClip InterlockArm()
+        {
+            float lp = 0f;
+            return Make("interlock_arm", 0.36f, (t, i) =>
+            {
+                float n = Noise(i, 59);
+                lp += (n - lp) * 0.22f;
+                // Crisp magnetic bolt lock snap at t = 0
+                float snap = (Mathf.Sin(t * 210f * 6.2832f) * 0.55f + Mathf.Sin(t * 620f * 6.2832f) * 0.32f) * Mathf.Exp(-t * 36f)
+                    + lp * Mathf.Exp(-t * 58f) * 0.70f;
+                // Rising suppressor charge hum (75 Hz -> 165 Hz) settling cleanly
+                float dt = Mathf.Max(0f, t - 0.03f);
+                float freq = 165f - 90f * Mathf.Exp(-dt * 9.5f);
+                float hum = (Mathf.Sin(dt * freq * 6.2832f) * 0.34f + Mathf.Sin(dt * freq * 2f * 6.2832f) * 0.14f)
+                    * Mathf.Clamp01(dt * 24f) * Mathf.Exp(-dt * 5.2f);
+                return (snap * 0.72f + hum * 0.65f) * Mathf.Clamp01((0.36f - t) * 18f);
+            });
+        }
+
         /// <summary>Heavy low-frequency electromagnetic relay clunk + power-down drop when CLEAR disarms Cell A interlock.</summary>
         public static AudioClip InterlockDisarm()
         {
@@ -536,14 +556,37 @@ namespace Ward0.Gameplay
             }, true);
         }
 
+        /// <summary>Subtle tactile cardstock / clipboard paper slide and crinkle when opening or closing a desk dossier.</summary>
+        public static AudioClip PaperRustle(bool open)
+        {
+            float lp = 0f, hp = 0f;
+            int seed = open ? 149 : 157;
+            float pitchBias = open ? 0.34f : 0.26f;
+            return Make(open ? "paper_open" : "paper_close", 0.20f, (t, i) =>
+            {
+                float n = Noise(i, seed);
+                hp += (n - hp) * 0.22f;
+                float band = n - hp;
+                lp += (band - lp) * pitchBias;
+
+                float swish1 = Mathf.Exp(-Mathf.Pow((t - 0.038f) * 26f, 2f)) * 0.85f;
+                float swish2 = Mathf.Exp(-Mathf.Pow((t - 0.105f) * 20f, 2f)) * 0.50f;
+                float tap = open
+                    ? Mathf.Sin(t * 240f * 6.2832f) * Mathf.Exp(-t * 70f) * 0.14f
+                    : ((t > 0.08f) ? Mathf.Sin((t - 0.08f) * 175f * 6.2832f) * Mathf.Exp(-(t - 0.08f) * 65f) * 0.18f : 0f);
+                return (lp * (swish1 + swish2) * 1.25f + tap) * Mathf.Clamp01(t * 160f) * Mathf.Clamp01((0.20f - t) * 28f);
+            });
+        }
+
         /// <summary>Generates every synthesised clip once, one per frame, so none of them hitches the frame it is first heard in.</summary>
         public static IEnumerator PrewarmRoutine()
         {
             var all = new System.Func<AudioClip>[]
             {
                 Drone, Beep, Clank, Hiss, Rumble, Alarm, Whoosh, Growl, Heartbeat,
-                GlassShatter, RadioSquelchStart, RadioSquelchEnd, IntercomClick, InterlockDisarm, LeverPull,
+                GlassShatter, RadioSquelchStart, RadioSquelchEnd, IntercomClick, InterlockArm, InterlockDisarm, LeverPull,
                 () => ToolHandle(true), () => ToolHandle(false),
+                () => PaperRustle(true), () => PaperRustle(false),
                 ThermalScanHum, ThermalLockChime,
                 () => UVSwitchSnap(true), () => UVSwitchSnap(false), UVStarterCrackle,
                 SyringeDraw, WakeUpRustle, ToxicGasLoop,

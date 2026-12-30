@@ -185,11 +185,11 @@ namespace Ward0.Gameplay
             OnShiftStarted?.Invoke(CurrentShiftNumber);
         }
 
-        /// <summary>Re-rolls a fresh MasterSeed and rebuilds the 3-3-4 schedule, symptoms, and dialogue engine for NEW GAME.</summary>
+        /// <summary>Re-rolls a fresh MasterSeed (or consumes a pending custom seed) and rebuilds the 3-3-4 schedule for NEW GAME / RESTART.</summary>
         public void StartFreshRun()
         {
             var seedMgr = RunSeedManager.EnsureInstance(gameObject);
-            seedMgr.InitializeSeed(null);
+            seedMgr.PrepareFreshRunSeed();
             InitializeRun();
         }
 
@@ -304,8 +304,21 @@ namespace Ward0.Gameplay
                 + " | Intro=" + (CurrentMinerDialogueBundle != null ? CurrentMinerDialogueBundle.SelectedIntroSlotName : "-")
                 + " | PairLine=" + (CurrentMinerDialogueBundle != null ? CurrentMinerDialogueBundle.SelectedPairSlotName : "-"));
 
+            if (NarrativeLogStore.Instance != null)
+                NarrativeLogStore.Instance.SetCurrentDossier(CurrentMinerProfile);
+
             OnMinerCasePrepared?.Invoke(CurrentMinerProfile, CurrentMinerSymptom, CurrentMinerDialogueBundle);
             return CurrentMinerDialogueBundle;
+        }
+
+        /// <summary>Clears the active miner profile/dossier when a miner exits Cell A or is incinerated.</summary>
+        public void ClearActiveMinerCase()
+        {
+            CurrentMinerProfile = null;
+            CurrentMinerSymptom = null;
+            CurrentMinerDialogueBundle = null;
+            if (NarrativeLogStore.Instance != null)
+                NarrativeLogStore.Instance.SetCurrentDossier(null);
         }
 
         /// <summary>Records the player's Clear or Incinerate verdict for the current miner.</summary>

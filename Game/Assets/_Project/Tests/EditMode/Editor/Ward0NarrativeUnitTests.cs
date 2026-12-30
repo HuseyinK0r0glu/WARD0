@@ -455,5 +455,92 @@ namespace Ward0.Tests.EditMode
                 UnityEngine.Object.DestroyImmediate(go);
             }
         }
+
+        [Test]
+        public void RunSeedManager_CustomSeedParsing_PendingConsumption_AndRepeatedRunDeterminism()
+        {
+            RunSeedManager.ClearPendingCustomSeed();
+            Assert.IsFalse(RunSeedManager.HasPendingCustomSeed);
+
+            // 1. Numeric seed strings resolve directly to their normalized positive integer value.
+            Assert.IsTrue(RunSeedManager.TryParseSeedInput("42074", out int numSeed));
+            Assert.AreEqual(42074, numSeed);
+            Assert.IsTrue(RunSeedManager.TryParseSeedInput("  740001  ", out int paddedSeed));
+            Assert.AreEqual(740001, paddedSeed);
+            Assert.IsTrue(RunSeedManager.TryParseSeedInput("0", out int zeroSeed));
+            Assert.AreEqual(1, zeroSeed, "Zero seed must normalize to non-zero positive 1.");
+
+            // 2. Arbitrary alphanumeric string seeds hash deterministically via 32-bit FNV-1a.
+            Assert.IsTrue(RunSeedManager.TryParseSeedInput("WARD-074-TRIAL", out int strSeedA));
+            Assert.IsTrue(RunSeedManager.TryParseSeedInput("WARD-074-TRIAL", out int strSeedB));
+            Assert.IsTrue(RunSeedManager.TryParseSeedInput("WARD-075-TRIAL", out int strSeedDifferent));
+            Assert.Greater(strSeedA, 0);
+            Assert.AreEqual(strSeedA, strSeedB, "String seed FNV-1a hash must be deterministic.");
+            Assert.AreNotEqual(strSeedA, strSeedDifferent, "Distinct string seeds must not trivially collide.");
+
+            // Blank input returns false on TryParseSeedInput, while ParseSeedInput falls back to a valid random seed > 0.
+            Assert.IsFalse(RunSeedManager.TryParseSeedInput("   ", out _));
+            Assert.Greater(RunSeedManager.ParseSeedInput(""), 0);
+
+            // 3. Pending custom seed consumption lifecycle & repeated-run determinism across schedule, symptoms, and dialogue.
+            var hostA = new GameObject("TempSeedHostA");
+            var hostB = new GameObject("TempSeedHostB");
+            try
+            {
+                RunSeedManager.SetPendingCustomSeed(strSeedA);
+                Assert.IsTrue(RunSeedManager.HasPendingCustomSeed);
+
+                var mgrA = hostA.AddComponent<RunSeedManager>();
+                mgrA.PrepareFreshRunSeed();
+                Assert.IsFalse(RunSeedManager.HasPendingCustomSeed, "Pending custom seed must be consumed after PrepareFreshRunSeed.");
+                Assert.AreEqual(strSeedA, mgrA.MasterSeed);
+
+                // Second run restarted with the exact same custom seed string must reproduce 100% identical state.
+                int parsedAgain = RunSeedManager.ParseSeedInput("WARD-074-TRIAL");
+                RunSeedManager.SetPendingCustomSeed(parsedAgain);
+                var mgrB = hostB.AddComponent<RunSeedManager>();
+                mgrB.PrepareFreshRunSeed();
+                Assert.IsFalse(RunSeedManager.HasPendingCustomSeed);
+
+                Assert.AreEqual(mgrA.MasterSeed, mgrB.MasterSeed);
+                Assert.AreEqual(mgrA.CorridorSeed, mgrB.CorridorSeed);
+                Assert.AreEqual(mgrA.RosterSeed, mgrB.RosterSeed);
+                Assert.AreEqual(mgrA.SymptomSeed, mgrB.SymptomSeed);
+                Assert.AreEqual(mgrA.DialogueSeed, mgrB.DialogueSeed);
+
+                var planA = NarrativeRunDirector.BuildRunSchedule(_db.Characters, mgrA.RosterSeed, mgrA.SymptomSeed);
+                var planB = NarrativeRunDirector.BuildRunSchedule(_db.Characters, mgrB.RosterSeed, mgrB.SymptomSeed);
+                var symA = SymptomMatrixEngine.BuildRunAssignments(_db.Characters, _db.SymptomMatrix, planA.InfectionMap, mgrA.SymptomSeed);
+                var symB = SymptomMatrixEngine.BuildRunAssignments(_db.Characters, _db.SymptomMatrix, planB.InfectionMap, mgrB.SymptomSeed);
+                var dlgA = new DialogueSelectionEngine(mgrA.DialogueSeed, _db.DialogueRules, DialogueBluffConfig.Default);
+                var dlgB = new DialogueSelectionEngine(mgrB.DialogueSeed, _db.DialogueRules, DialogueBluffConfig.Default);
+
+                for (int s = 0; s < 3; s++)
+                {
+                    Assert.AreEqual(planA.Shifts[s].Count, planB.Shifts[s].Count);
+                    for (int k = 0; k < planA.Shifts[s].Count; k++)
+                    {
+                        var ea = planA.Shifts[s][k];
+                        var eb = planB.Shifts[s][k];
+                        Assert.AreEqual(ea.Profile.id, eb.Profile.id);
+                        Assert.AreEqual(ea.IsInfected, eb.IsInfected);
+                        Assert.AreEqual(symA[ea.Profile.id].Syndrome, symB[eb.Profile.id].Syndrome);
+
+                        bool pInfA = !string.IsNullOrEmpty(ea.Profile.partnerId) && planA.InfectionMap[ea.Profile.partnerId];
+                        bool pInfB = !string.IsNullOrEmpty(eb.Profile.partnerId) && planB.InfectionMap[eb.Profile.partnerId];
+                        var ba = dlgA.PrepareCase(ea.Profile, ea.IsInfected, pInfA, s + 1);
+                        var bb = dlgB.PrepareCase(eb.Profile, eb.IsInfected, pInfB, s + 1);
+                        Assert.AreEqual(ba.SelectedIntroSlotName, bb.SelectedIntroSlotName);
+                        Assert.AreEqual(ba.SelectedPairSlotName, bb.SelectedPairSlotName);
+                    }
+                }
+            }
+            finally
+            {
+                RunSeedManager.ClearPendingCustomSeed();
+                UnityEngine.Object.DestroyImmediate(hostA);
+                UnityEngine.Object.DestroyImmediate(hostB);
+            }
+        }
     }
 }

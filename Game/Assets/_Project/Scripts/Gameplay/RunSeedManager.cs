@@ -1,4 +1,5 @@
 using System;
+using System.Globalization;
 using UnityEngine;
 
 namespace Ward0.Gameplay
@@ -20,6 +21,12 @@ namespace Ward0.Gameplay
 
         public static RunSeedManager Instance { get; private set; }
 
+        private static bool _hasPendingCustomSeed;
+        private static int _pendingCustomSeed;
+
+        /// <summary>True when a custom seed is queued for the next run initialization / scene reload.</summary>
+        public static bool HasPendingCustomSeed => _hasPendingCustomSeed;
+
         [Header("Master Seed (QA / Repro Override)")]
         [Tooltip("Enable to lock a specific MasterSeed for reproducible QA runs.")]
         [SerializeField] private bool useSeedOverride = false;
@@ -27,6 +34,7 @@ namespace Ward0.Gameplay
 
         private int _masterSeed;
         private bool _initialized;
+        private bool _preserveConsumedSeedOnce;
 
         public int MasterSeed
         {
@@ -69,7 +77,10 @@ namespace Ward0.Gameplay
                 return;
             }
             Instance = this;
+            bool hadPending = _hasPendingCustomSeed;
             InitializeSeed();
+            // Preserve a pending seed consumed in Awake() across ShiftManager.Start() -> StartFreshRun() on the same scene reload.
+            if (hadPending) _preserveConsumedSeedOnce = true;
         }
 
         private void OnDestroy()
@@ -77,12 +88,116 @@ namespace Ward0.Gameplay
             if (Instance == this) Instance = null;
         }
 
-        /// <summary>Initializes the run's MasterSeed (uses Inspector override if enabled, else auto-generates).</summary>
+        /// <summary>Queues a specific custom seed to be consumed by the next run initialization or scene reload.</summary>
+        public static void SetPendingCustomSeed(int seed)
+        {
+            _pendingCustomSeed = NormalizeSeed(seed);
+            _hasPendingCustomSeed = true;
+        }
+
+        /// <summary>Clears any queued pending custom seed so subsequent standard restarts roll random seeds.</summary>
+        public static void ClearPendingCustomSeed()
+        {
+            _hasPendingCustomSeed = false;
+            _pendingCustomSeed = 0;
+        }
+
+        /// <summary>Atomically consumes the pending custom seed if one was queued.</summary>
+        public static bool TryConsumePendingCustomSeed(out int seed)
+        {
+            if (_hasPendingCustomSeed)
+            {
+                seed = _pendingCustomSeed;
+                _hasPendingCustomSeed = false;
+                _pendingCustomSeed = 0;
+                return true;
+            }
+            seed = 0;
+            return false;
+        }
+
+        /// <summary>
+        /// Parses a user-entered custom seed string into a deterministic positive MasterSeed:
+        /// numeric strings (e.g. "42074") resolve directly to their normalized integer value;
+        /// arbitrary text strings (e.g. "WARD-074") hash deterministically via 32-bit FNV-1a.
+        /// Returns false only when <paramref name="input"/> is null or whitespace.
+        /// </summary>
+        public static bool TryParseSeedInput(string input, out int resolvedSeed)
+        {
+            if (string.IsNullOrWhiteSpace(input))
+            {
+                resolvedSeed = 0;
+                return false;
+            }
+
+            string trimmed = input.Trim();
+            if (long.TryParse(trimmed, NumberStyles.Integer, CultureInfo.InvariantCulture, out long numeric))
+            {
+                if (numeric > 0L && numeric <= int.MaxValue)
+                {
+                    resolvedSeed = NormalizeSeed((int)numeric);
+                    return true;
+                }
+                if (numeric == 0L)
+                {
+                    resolvedSeed = 1;
+                    return true;
+                }
+            }
+
+            // Arbitrary string or out-of-range/negative integer literal -> session-stable 32-bit FNV-1a hash
+            resolvedSeed = NormalizeSeed((int)StableFnv1a32(trimmed));
+            return true;
+        }
+
+        /// <summary>
+        /// Resolves <paramref name="input"/> via <see cref="TryParseSeedInput"/>, falling back to a fresh random seed if blank.
+        /// </summary>
+        public static int ParseSeedInput(string input)
+        {
+            return TryParseSeedInput(input, out int parsed) ? parsed : GenerateRandomSeed();
+        }
+
+        /// <summary>Generates a fresh positive random MasterSeed.</summary>
+        public static int GenerateRandomSeed()
+        {
+            int raw = Environment.TickCount ^ (int)(DateTime.UtcNow.Ticks & 0x7FFFFFFF) ^ Guid.NewGuid().GetHashCode();
+            return NormalizeSeed(raw);
+        }
+
+        /// <summary>
+        /// Called by <see cref="NarrativeRunDirector.StartFreshRun"/>: honours any pending custom seed
+        /// (including one just consumed during <see cref="Awake"/> on a seeded scene reload), otherwise rolls a new seed.
+        /// </summary>
+        public void PrepareFreshRunSeed()
+        {
+            if (TryConsumePendingCustomSeed(out int pending))
+            {
+                _preserveConsumedSeedOnce = false;
+                InitializeSeed(pending);
+                return;
+            }
+            if (_preserveConsumedSeedOnce && _initialized)
+            {
+                _preserveConsumedSeedOnce = false;
+                PushCorridorSeedToMap();
+                return;
+            }
+            InitializeSeed(null);
+        }
+
+        /// <summary>Initializes the run's MasterSeed (explicit -> pending custom seed -> Inspector override -> random).</summary>
         public void InitializeSeed(int? explicitSeed = null)
         {
+            _preserveConsumedSeedOnce = false;
             if (explicitSeed.HasValue)
             {
+                ClearPendingCustomSeed();
                 _masterSeed = NormalizeSeed(explicitSeed.Value);
+            }
+            else if (TryConsumePendingCustomSeed(out int pendingSeed))
+            {
+                _masterSeed = pendingSeed;
             }
             else if (useSeedOverride)
             {
@@ -90,19 +205,21 @@ namespace Ward0.Gameplay
             }
             else
             {
-                int raw = Environment.TickCount ^ (int)(DateTime.UtcNow.Ticks & 0x7FFFFFFF) ^ Guid.NewGuid().GetHashCode();
-                _masterSeed = NormalizeSeed(raw);
+                _masterSeed = GenerateRandomSeed();
             }
 
             _initialized = true;
-
-            // Push derived CorridorSeed immediately into MineMap if already present in scene.
-            var map = MineMap.Instance != null ? MineMap.Instance : FindFirstObjectByType<MineMap>();
-            if (map != null) map.SetCorridorSeed(CorridorSeed);
+            PushCorridorSeedToMap();
 
             Debug.Log("[Ward0] RunSeedManager initialized — MasterSeed: " + _masterSeed
                 + " (Corridor=" + CorridorSeed + ", Roster=" + RosterSeed
                 + ", Symptom=" + SymptomSeed + ", Dialogue=" + DialogueSeed + ")");
+        }
+
+        private void PushCorridorSeedToMap()
+        {
+            var map = MineMap.Instance != null ? MineMap.Instance : FindFirstObjectByType<MineMap>();
+            if (map != null) map.SetCorridorSeed(CorridorSeed);
         }
 
         /// <summary>
@@ -127,6 +244,26 @@ namespace Ward0.Gameplay
         {
             int positive = seed & 0x7FFFFFFF;
             return positive == 0 ? 1 : positive;
+        }
+
+        private static uint StableFnv1a32(string text)
+        {
+            unchecked
+            {
+                uint h = 2166136261u;
+                for (int i = 0; i < text.Length; i++)
+                {
+                    char c = text[i];
+                    h ^= (byte)(c & 0xFF);
+                    h *= 16777619u;
+                    if ((c >> 8) != 0)
+                    {
+                        h ^= (byte)((c >> 8) & 0xFF);
+                        h *= 16777619u;
+                    }
+                }
+                return h;
+            }
         }
     }
 }

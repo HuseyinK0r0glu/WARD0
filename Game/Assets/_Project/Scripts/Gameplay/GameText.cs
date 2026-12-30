@@ -23,6 +23,7 @@ namespace Ward0.Gameplay
         public const string HintsOn = "Hints on. Press H to hide them.";
         public const string HintsOff = "Hints off. Press H to turn them back on.";
         public const string KeyInteract = "E";
+        public const string KeyClickOrInteract = "CLICK / E";
         public const string KeyHold = "HOLD";
         public const string TorchLabel = "TORCH  [F]";
         public const string TorchCaption = "TORCH";
@@ -61,6 +62,13 @@ namespace Ward0.Gameplay
         public const string PauseAmbience = "PAUSE AMBIENCE";
         public const string PauseSensitivity = "MOUSE SENSITIVITY";
         public const string PauseStepHints = "STEP HINTS";
+        public const string PauseAdvancedSettings = "ADVANCED SETTINGS";
+        public const string PauseCurrentSeed = "CURRENT RUN SEED";
+        public const string PauseCustomSeed = "CUSTOM SEED";
+        public const string PauseCopy = "COPY";
+        public const string PauseCopied = "COPIED";
+        public const string PauseRandom = "RANDOM";
+        public const string PauseApplySeedRestart = "APPLY & RESTART RUN";
         public const string PauseOn = "ON";
         public const string PauseOff = "OFF";
         public const string PauseLogTitle = "SHIFT LOG";
@@ -130,8 +138,10 @@ namespace Ward0.Gameplay
         private const string FmtScansRemaining = "SCANS: {0} / {1}";
         public static string ScansRemaining(int remaining, int max) { return F(FmtScansRemaining, remaining, max); }
         public const string PromptReadDossier = "Read Dossier";
+        public const string PromptInspectMinerFile = "Inspect Miner File";
         public const string PromptReadNote = "Read Note";
         public const string DocumentCloseHint = "E / ESC   CLOSE";
+        public const string DocumentCloseHintInteractive = "CLICK OUTSIDE / RMB / ESC   CLOSE";
         public const string ProtocolLoggedToast = "[PROTOCOL LOGGED — ESC > NOTES]";
         public const string MineNoteLoggedToast = "[NOTE LOGGED — ESC > NOTES]";
         public const string ThermalHeader = "THERMAL 7A";

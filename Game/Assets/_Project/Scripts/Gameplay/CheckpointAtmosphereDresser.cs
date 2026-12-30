@@ -131,10 +131,7 @@ namespace Ward0.Gameplay
 
         private void HandleInterlockChanged(ContainmentInterlockState state)
         {
-            var prev = _interlockState;
             _interlockState = state;
-            if (state == ContainmentInterlockState.Disarmed && prev != ContainmentInterlockState.Disarmed)
-                ProceduralAudio.PlayAt(ProceduralAudio.InterlockDisarm(), new Vector3(3.92f, Y0 + 2.74f, 0.40f), 0.78f, 18f, 1.0f);
             ApplyInterlockVisuals(Time.time);
         }
 
@@ -236,52 +233,14 @@ namespace Ward0.Gameplay
             BuildCellAAtmosphere(litShader, matIron, matSteel);
         }
 
-        // ------------------------------------------------------------ 1. Containment Interlock Hardware
+        // ------------------------------------------------------------ 1. Containment Interlock Conduit Routing
         private void BuildContainmentInterlock(Shader litShader, Material matIron, Material matSteel, Material matBrass)
         {
             var root = new GameObject("ContainmentInterlock").transform;
             root.SetParent(_decorRoot.transform, false);
 
-            // Mounted directly above the Cell A observation window top frame (y = 32.66) and below "CELL A // CONTAINMENT" (y = 33.0).
-            // Completely clear of ObservationGlass (y = 30.95..32.60) so GlassShatterBurst is 100% unobstructed.
-            var box = new GameObject("InterlockSensorBox").transform;
-            box.SetParent(root, false);
-            box.position = new Vector3(3.92f, Y0 + 2.74f, 0.40f);
-            box.rotation = Quaternion.Euler(0f, 90f, 0f); // local -Z faces -X (into booth)
-
-            // Armored cast-steel enclosure + side mounting flanges
-            Part(PrimitiveType.Cube, "ArmorBody", box, new Vector3(0f, 0f, 0f), Vector3.zero, new Vector3(0.46f, 0.13f, 0.14f), matIron);
-            Part(PrimitiveType.Cube, "MountBracketL", box, new Vector3(-0.255f, 0f, 0.04f), Vector3.zero, new Vector3(0.05f, 0.10f, 0.06f), matSteel);
-            Part(PrimitiveType.Cube, "MountBracketR", box, new Vector3( 0.255f, 0f, 0.04f), Vector3.zero, new Vector3(0.05f, 0.10f, 0.06f), matSteel);
-            foreach (float sx in new[] { -0.255f, 0.255f })
-                foreach (float sy in new[] { -0.03f, 0.03f })
-                    Part(PrimitiveType.Cylinder, "Bolt", box, new Vector3(sx, sy, 0.008f), new Vector3(90f, 0f, 0f), new Vector3(0.012f, 0.006f, 0.012f), matBrass);
-
-            // Recessed LED indicator shroud + glass status dome on the booth-facing (-Z) front
-            Part(PrimitiveType.Cylinder, "LedBezelBrass", box, new Vector3(-0.14f, 0f, -0.072f), new Vector3(90f, 0f, 0f), new Vector3(0.056f, 0.012f, 0.056f), matBrass);
-            Part(PrimitiveType.Cube,     "LedVisorHood",  box, new Vector3(-0.14f, 0.030f, -0.088f), Vector3.zero, new Vector3(0.068f, 0.008f, 0.038f), matIron);
-
-            _interlockLedMat = MakeMat(litShader, "InterlockStatusLed", new Color(0.12f, 0.05f, 0.04f), 0.1f, 0.72f);
-            _interlockLedMat.EnableKeyword("_EMISSION");
-            _interlockLedMat.SetColor("_EmissionColor", Color.black);
-            Part(PrimitiveType.Sphere, "StatusLedDome", box, new Vector3(-0.14f, 0f, -0.078f), Vector3.zero, new Vector3(0.038f, 0.038f, 0.026f), _interlockLedMat);
-
-            // Tiny shadowless indicator glow (LightShadows.None strictly!)
-            var ledLightGo = new GameObject("InterlockLedLight");
-            ledLightGo.transform.SetParent(box, false);
-            ledLightGo.transform.localPosition = new Vector3(-0.14f, 0f, -0.14f);
-            _interlockLedLight = ledLightGo.AddComponent<Light>();
-            _interlockLedLight.type = LightType.Point;
-            _interlockLedLight.color = InterlockRed;
-            _interlockLedLight.intensity = 0f;
-            _interlockLedLight.range = 0.85f;
-            _interlockLedLight.shadows = LightShadows.None;
-            _interlockLedLight.enabled = false;
-
-            // Compact weathered stencil label on right side of sensor box
-            CreatePlateText(box, "INTERLOCK\nCELL A", new Vector3(0.06f, 0f, -0.073f), 0.034f, new Vector2(0.28f, 0.09f), OffCream * 0.82f);
-
-            // Armored steel conduit rising from sensor box to ceiling and routing cleanly to the scanner desk
+            // Live status beacon + housing + flanking emitters are built by ChamberSecurityIndicator.
+            // Keep the armored steel conduit rising from the suppressor housing to the ceiling and routing to QuarantineDesk.
             Part(PrimitiveType.Cylinder, "InterlockRisePipe", root, new Vector3(3.93f, Y0 + 3.12f, 0.40f), Vector3.zero, new Vector3(0.036f, 0.34f, 0.036f), matSteel);
             Part(PrimitiveType.Cylinder, "InterlockEastRun",  root, new Vector3(3.93f, Y0 + 3.43f, 1.57f), new Vector3(90f, 0f, 0f), new Vector3(0.036f, 1.19f, 0.036f), matSteel);
             Part(PrimitiveType.Cylinder, "InterlockNorthRun", root, new Vector3(2.19f, Y0 + 3.43f, 2.74f), new Vector3(0f, 0f, 90f), new Vector3(0.036f, 1.76f, 0.036f), matSteel);

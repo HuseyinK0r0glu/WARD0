@@ -20,7 +20,7 @@ namespace Ward0.Gameplay
     public class PauseMenuOverlay : MonoBehaviour
     {
         private enum RootRow { Resume, Restart, Settings, MainMenu, Quit }
-        private enum SetRow { Master, Ambience, Sensitivity, Hints, Back }
+        private enum SetRow { Master, Ambience, Sensitivity, Hints, Advanced, Back }
 
         /// <summary>One letter-spaced line: its characters and where each one starts.</summary>
         private sealed class Run { public string[] Ch; public float[] X; public float Width; }
@@ -66,6 +66,16 @@ namespace Ward0.Gameplay
         // settings
         private float _master = 1f, _amb = DefaultAmbience, _sens = 1f; private string _masterStr = "", _ambStr = "", _sensStr = "";
 
+        // advanced settings (custom seed input & seeded restart)
+        private bool _advExpanded;
+        private bool _seedInputFocused;
+        private string _seedInputText = "";
+        private float _copiedFlashTimer;
+        private float _backspaceRepeatTimer;
+        private int _hoverAdvBtn = -1; // 0 = copy, 1 = input field, 2 = random, 3 = apply & restart
+        private Rect _advCopyRect, _advInputRect, _advRandomRect, _advApplyRect;
+        private Keyboard _subscribedKb;
+
         // layout (real pixels)
         private float _W, _H, _s = 1f, _mx, _my, _pad, _pw, _cw, _rowH, _rowGap, _rowsY, _ga = 1f; private int _styledFor = -1;
 
@@ -93,13 +103,46 @@ namespace Ward0.Gameplay
             FindMenuScene(); BuildRows(); LoadSettings(); MakeTextures(); MakeAudio(); Metrics();
         }
 
+        private void OnEnable()
+        {
+            BindTextInput(true);
+        }
+
+        private void OnDisable()
+        {
+            BindTextInput(false);
+        }
+
         private void OnDestroy()
         {
+            BindTextInput(false);
             if (IsPaused) Release();
             EndDuck();
             if (_lpOurs && _lp != null) Destroy(_lp);
             if (_ownGrunge) Destroy(_grunge); if (_ownPaper) Destroy(_paper);
             Destroy(_edgeShade); Destroy(_vignette); Destroy(_grain); Destroy(_scan); Destroy(_edgeFade);
+        }
+
+        private void BindTextInput(bool attach)
+        {
+            if (_subscribedKb != null)
+            {
+                _subscribedKb.onTextInput -= HandleSeedCharInput;
+                _subscribedKb = null;
+            }
+            if (attach && Keyboard.current != null)
+            {
+                _subscribedKb = Keyboard.current;
+                _subscribedKb.onTextInput += HandleSeedCharInput;
+            }
+        }
+
+        private void HandleSeedCharInput(char ch)
+        {
+            if (!IsPaused || _view != 1 || !_advExpanded || !_seedInputFocused) return;
+            if (char.IsControl(ch)) return;
+            if (_seedInputText.Length >= 28) return;
+            _seedInputText += ch;
         }
 
         /// <summary>A main-menu row exists only when the build really contains another scene that looks like one.</summary>
@@ -118,7 +161,9 @@ namespace Ward0.Gameplay
         {
             _rootRows = new[] { RootRow.Resume, RootRow.Restart, RootRow.Settings, RootRow.MainMenu, RootRow.Quit };
             // the sensitivity slider is only offered when there is a look script to drive
-            _setRows = _player != null ? new[] { SetRow.Master, SetRow.Ambience, SetRow.Sensitivity, SetRow.Hints, SetRow.Back } : new[] { SetRow.Master, SetRow.Ambience, SetRow.Hints, SetRow.Back };
+            _setRows = _player != null
+                ? new[] { SetRow.Master, SetRow.Ambience, SetRow.Sensitivity, SetRow.Hints, SetRow.Advanced, SetRow.Back }
+                : new[] { SetRow.Master, SetRow.Ambience, SetRow.Hints, SetRow.Advanced, SetRow.Back };
             _rootHover = new float[_rootRows.Length]; _setHover = new float[_setRows.Length];
         }
 
@@ -149,14 +194,18 @@ namespace Ward0.Gameplay
             var kb = Keyboard.current; var mouse = Mouse.current;
             Metrics();
 
+            if (_subscribedKb != Keyboard.current) BindTextInput(true);
+            if (_copiedFlashTimer > 0f) _copiedFlashTimer = Mathf.Max(0f, _copiedFlashTimer - dt);
+
             bool toggle = kb != null && kb.escapeKey.wasPressedThisFrame;
 #if UNITY_EDITOR
-            // the Game view can swallow the first Escape to release the cursor; P is otherwise unused
-            if (kb != null && kb.pKey.wasPressedThisFrame) toggle = true;
+            // the Game view can swallow the first Escape to release the cursor; P is otherwise unused (except while typing a text seed!)
+            if (!_seedInputFocused && kb != null && kb.pKey.wasPressedThisFrame) toggle = true;
 #endif
             if (toggle)
             {
                 if (!IsPaused) { if (CanOpen()) Open(); }
+                else if (_seedInputFocused) { _seedInputFocused = false; Sfx(_clickClip, 0.55f); }
                 else if (_confirm >= 0) _confirm = -1;
                 else if (_view == 1) SetView(0);
                 else Close();
@@ -183,11 +232,15 @@ namespace Ward0.Gameplay
         private void Open()
         {
             LoadSettings();
+            BindTextInput(true);
             _savedTimeScale = Time.timeScale; _savedLock = Cursor.lockState; _savedCursor = Cursor.visible;
             Time.timeScale = 0f; Cursor.lockState = CursorLockMode.None; Cursor.visible = true;
             IsPaused = true; _unpauseLate = false; _opening = true; _openFrame = Time.frameCount;
             _lin = 1f - Mathf.Pow(1f - _vis, 1f / 3f); _sinceOpen = _lin * OpenSeconds;
             _view = 0; _viewT = 0f; _sel = 0; _selByMouse = false; _confirm = -1; _drag = -1;
+            _seedInputFocused = false; _hoverAdvBtn = -1;
+            var seedMgr = RunSeedManager.Instance;
+            _seedInputText = seedMgr != null ? seedMgr.MasterSeed.ToString(CultureInfo.InvariantCulture) : "";
             for (int i = 0; i < _rootHover.Length; i++) _rootHover[i] = 0f;
             for (int i = 0; i < _setHover.Length; i++) _setHover[i] = 0f;
             if (Mouse.current != null) _lastMouse = MousePos(Mouse.current);
@@ -196,6 +249,7 @@ namespace Ward0.Gameplay
 
         private void Close()
         {
+            _seedInputFocused = false;
             Time.timeScale = _savedTimeScale; Cursor.lockState = _savedLock; Cursor.visible = _savedCursor;
             _unpauseLate = true; _opening = false; _confirm = -1; _drag = -1;
             _lin = 1f - Mathf.Sqrt(1f - _vis);
@@ -205,6 +259,7 @@ namespace Ward0.Gameplay
         /// <summary>Hard reset before the scene goes away (restart, main menu, quit, destroy): time runs, audio is back.</summary>
         private void Release()
         {
+            _seedInputFocused = false;
             Time.timeScale = 1f; IsPaused = false; _unpauseLate = false; _opening = false; OpenAmount = 0f; _vis = 0f; _lin = 0f;
             _duckT = 0f; EndDuck();
             if (_drone != null) { _drone.Stop(); _drone.volume = 0f; _droneStarted = false; }
@@ -213,7 +268,9 @@ namespace Ward0.Gameplay
 
         private void SetView(int view)
         {
-            _view = view; _confirm = -1; _drag = -1; _selByMouse = false;
+            _view = view; _confirm = -1; _drag = -1; _selByMouse = false; _seedInputFocused = false; _hoverAdvBtn = -1;
+            if (view == 1 && string.IsNullOrEmpty(_seedInputText) && RunSeedManager.Instance != null)
+                _seedInputText = RunSeedManager.Instance.MasterSeed.ToString(CultureInfo.InvariantCulture);
             _sel = view == 1 ? 0 : System.Array.IndexOf(_rootRows, RootRow.Settings);
             if (view == 0) PlayerPrefs.Save();
             Sfx(_clickClip);
@@ -227,6 +284,17 @@ namespace Ward0.Gameplay
             if (mouse != null)
             {
                 var mp = MousePos(mouse); bool moved = (mp - _lastMouse).sqrMagnitude > 0.25f; _lastMouse = mp;
+
+                // Track hover over Advanced Settings interactive sub-controls when expanded
+                _hoverAdvBtn = -1;
+                if (_view == 1 && _advExpanded)
+                {
+                    if (_advCopyRect.width > 1f && _advCopyRect.Contains(mp)) _hoverAdvBtn = 0;
+                    else if (_advInputRect.width > 1f && _advInputRect.Contains(mp)) _hoverAdvBtn = 1;
+                    else if (_advRandomRect.width > 1f && _advRandomRect.Contains(mp)) _hoverAdvBtn = 2;
+                    else if (_advApplyRect.width > 1f && _advApplyRect.Contains(mp)) _hoverAdvBtn = 3;
+                }
+
                 for (int i = 0; i < n; i++) if (RowRect(i).Contains(mp)) { hit = i; break; }
                 if (_drag >= 0)
                 {
@@ -237,6 +305,17 @@ namespace Ward0.Gameplay
                 if (moved) { if (hit >= 0) { _sel = hit; _selByMouse = true; } else if (_selByMouse) _sel = -1; }
                 if (mouse.leftButton.wasPressedThisFrame)
                 {
+                    // Handle Advanced Settings sub-panel clicks first so clicking inside the drawer doesn't collapse it
+                    if (_view == 1 && _advExpanded && _hoverAdvBtn >= 0)
+                    {
+                        if (_hoverAdvBtn == 0) CopyCurrentSeedToClipboard();
+                        else if (_hoverAdvBtn == 1) { _seedInputFocused = true; Sfx(_clickClip, 0.65f); }
+                        else if (_hoverAdvBtn == 2) { _seedInputFocused = false; RollRandomCustomSeedInput(); }
+                        else if (_hoverAdvBtn == 3) { _seedInputFocused = false; ApplyCustomSeedAndRestartRun(); }
+                        return;
+                    }
+                    _seedInputFocused = false;
+
                     // Check right-hand card tab clicks (SHIFT LOG / NOTES / DOSSIER)
                     for (int t = 0; t < _tabRects.Length; t++)
                     {
@@ -276,6 +355,11 @@ namespace Ward0.Gameplay
             }
             if (kb != null)
             {
+                if (_view == 1 && _advExpanded && _seedInputFocused)
+                {
+                    HandleFocusedSeedKeyboard(kb);
+                    return;
+                }
                 if (kb.tabKey.wasPressedThisFrame) { _cardTab = (_cardTab + 1) % 3; _notesScroll = 0f; Sfx(_clickClip, 0.65f); }
                 if (kb.downArrowKey.wasPressedThisFrame || kb.sKey.wasPressedThisFrame) { _sel = _sel < 0 ? 0 : (_sel + 1) % n; _selByMouse = false; }
                 if (kb.upArrowKey.wasPressedThisFrame || kb.wKey.wasPressedThisFrame) { _sel = _sel < 0 ? n - 1 : (_sel + n - 1) % n; _selByMouse = false; }
@@ -286,6 +370,83 @@ namespace Ward0.Gameplay
             if (_sel != prev && _sel >= 0) Sfx(_hoverClip);
         }
 
+        private void HandleFocusedSeedKeyboard(Keyboard kb)
+        {
+            bool ctrl = kb.leftCtrlKey.isPressed || kb.rightCtrlKey.isPressed;
+            if (ctrl && kb.vKey.wasPressedThisFrame)
+            {
+                string clip = GUIUtility.systemCopyBuffer;
+                if (!string.IsNullOrEmpty(clip))
+                {
+                    for (int i = 0; i < clip.Length && _seedInputText.Length < 28; i++)
+                        if (!char.IsControl(clip[i])) _seedInputText += clip[i];
+                    Sfx(_hoverClip);
+                }
+                return;
+            }
+            if ((ctrl && kb.backspaceKey.wasPressedThisFrame) || kb.deleteKey.wasPressedThisFrame)
+            {
+                _seedInputText = "";
+                Sfx(_hoverClip);
+                return;
+            }
+            if (kb.backspaceKey.wasPressedThisFrame)
+            {
+                if (_seedInputText.Length > 0) _seedInputText = _seedInputText.Substring(0, _seedInputText.Length - 1);
+                _backspaceRepeatTimer = 0.36f;
+            }
+            else if (kb.backspaceKey.isPressed)
+            {
+                _backspaceRepeatTimer -= Mathf.Min(Time.unscaledDeltaTime, 0.05f);
+                if (_backspaceRepeatTimer <= 0f)
+                {
+                    if (_seedInputText.Length > 0) _seedInputText = _seedInputText.Substring(0, _seedInputText.Length - 1);
+                    _backspaceRepeatTimer = 0.045f;
+                }
+            }
+            if (kb.enterKey.wasPressedThisFrame || kb.numpadEnterKey.wasPressedThisFrame)
+            {
+                _seedInputFocused = false;
+                ApplyCustomSeedAndRestartRun();
+            }
+        }
+
+        private void CopyCurrentSeedToClipboard()
+        {
+            int cur = RunSeedManager.Instance != null ? RunSeedManager.Instance.MasterSeed : 0;
+            if (cur > 0) GUIUtility.systemCopyBuffer = cur.ToString(CultureInfo.InvariantCulture);
+            _copiedFlashTimer = 1.6f;
+            Sfx(_clickClip, 0.8f);
+        }
+
+        private void RollRandomCustomSeedInput()
+        {
+            int rnd = RunSeedManager.GenerateRandomSeed() % 100000000;
+            if (rnd < 100000) rnd += 100000;
+            _seedInputText = rnd.ToString(CultureInfo.InvariantCulture);
+            Sfx(_clickClip, 0.75f);
+        }
+
+        private void ApplyCustomSeedAndRestartRun()
+        {
+            int resolved = RunSeedManager.ParseSeedInput(_seedInputText);
+            RunSeedManager.SetPendingCustomSeed(resolved);
+            ExecuteRestartSceneReload();
+        }
+
+        private void ExecuteRestartSceneReload()
+        {
+            Sfx(_clickClip);
+            RunSaveStore.Clear();
+            MainMenuOverlay.SkipMenuOnNextLoad = true;
+            if (NarrativeLogStore.Instance != null) NarrativeLogStore.Instance.ResetFullRun();
+            if (SanitySystem.Instance != null) SanitySystem.Instance.ResetFullRun();
+            Release();
+            var sc = SceneManager.GetActiveScene();
+            if (sc.buildIndex >= 0) SceneManager.LoadScene(sc.buildIndex);
+            else SceneManager.LoadScene(sc.name);
+        }
+
         private static bool IsSlider(SetRow r) { return r == SetRow.Master || r == SetRow.Ambience || r == SetRow.Sensitivity; }
 
         private void Activate(int i)
@@ -294,6 +455,14 @@ namespace Ward0.Gameplay
             {
                 var row = _setRows[i];
                 if (row == SetRow.Hints) ToggleHints();
+                else if (row == SetRow.Advanced)
+                {
+                    _advExpanded = !_advExpanded;
+                    _seedInputFocused = false;
+                    if (_advExpanded && string.IsNullOrEmpty(_seedInputText) && RunSeedManager.Instance != null)
+                        _seedInputText = RunSeedManager.Instance.MasterSeed.ToString(CultureInfo.InvariantCulture);
+                    Sfx(_clickClip);
+                }
                 else if (row == SetRow.Back) SetView(0);
                 return;
             }
@@ -305,7 +474,10 @@ namespace Ward0.Gameplay
             {
                 case RootRow.Resume: Close(); break;
                 case RootRow.Settings: SetView(1); break;
-                case RootRow.Restart: { Sfx(_clickClip); RunSaveStore.Clear(); MainMenuOverlay.SkipMenuOnNextLoad = true; if (NarrativeLogStore.Instance != null) NarrativeLogStore.Instance.ResetFullRun(); if (SanitySystem.Instance != null) SanitySystem.Instance.ResetFullRun(); Release(); var sc = SceneManager.GetActiveScene(); if (sc.buildIndex >= 0) SceneManager.LoadScene(sc.buildIndex); else SceneManager.LoadScene(sc.name); break; }
+                case RootRow.Restart:
+                    RunSeedManager.ClearPendingCustomSeed();
+                    ExecuteRestartSceneReload();
+                    break;
                 case RootRow.MainMenu:
                     {
                         Sfx(_clickClip);
@@ -421,13 +593,31 @@ namespace Ward0.Gameplay
             return new Rect(0f, y, _pw, _rowH);
         }
 
-        private float SetHeight(SetRow r) { return IsSlider(r) ? 58f * _s : _rowH; }
+        private float SettingsStartY()
+        {
+            float minTop = _H * 0.13f + (_advExpanded ? 112f * _s : 128f * _s);
+            return _advExpanded ? Mathf.Round(minTop) : _rowsY;
+        }
+
+        private float AdvancedDrawerHeight => _advExpanded ? 156f * _s : 0f;
+
+        private float SetHeight(SetRow r)
+        {
+            if (IsSlider(r)) return 56f * _s;
+            if (r == SetRow.Advanced) return 44f * _s;
+            return _rowH;
+        }
 
         private Rect SetRect(int i)
         {
-            float y = _rowsY;
-            for (int k = 0; k < i; k++) y += SetHeight(_setRows[k]) + _rowGap;
-            if (_setRows[i] == SetRow.Back) y += 16f * _s;
+            float y = SettingsStartY();
+            for (int k = 0; k < i; k++)
+            {
+                y += SetHeight(_setRows[k]) + _rowGap;
+                if (_setRows[k] == SetRow.Advanced && _advExpanded)
+                    y += AdvancedDrawerHeight + _rowGap;
+            }
+            if (_setRows[i] == SetRow.Back) y += (_advExpanded ? 10f : 16f) * _s;
             return new Rect(0f, y, _pw, SetHeight(_setRows[i]));
         }
 
@@ -621,7 +811,7 @@ namespace Ward0.Gameplay
                     case SetRow.Master: SliderRow(r, x0, inner, GameText.PauseMasterVolume, _masterStr, _master, h); break;
                     case SetRow.Ambience: SliderRow(r, x0, inner, GameText.PauseAmbience, _ambStr, _amb, h); break;
                     case SetRow.Sensitivity: SliderRow(r, x0, inner, GameText.PauseSensitivity, _sensStr, Mathf.InverseLerp(SensMin, SensMax, _sens), h); break;
-                    case SetRow.Hints:
+                        case SetRow.Hints:
                         {
                             bool on = HintsOn; float ty = r.y + (r.height - _lblS.lineHeight) * 0.5f, bh = r.height * 0.5f * h;
                             Tex(_edgeFade, new Rect(x0 - 14f * s, r.y, inner + 14f * s, r.height), Line, 0.045f * h);
@@ -633,11 +823,121 @@ namespace Ward0.Gameplay
                             Tracked(xr, ty, GameText.PauseOff, _lblS, 0.14f, on ? Second : Amber, on ? 0.34f : 0.95f, true);
                             break;
                         }
-                    default:
-                        Hair(x0, r.y - 8f * s - _rowGap * 0.5f, 24f * s, 1f, Line, 0.16f);
-                        ButtonRow(r, x0, inner, GameText.PauseBack, h, Amber, Main, 0.80f); break;
+                        case SetRow.Advanced:
+                        {
+                            float ty = r.y + (r.height - _lblS.lineHeight) * 0.5f, bh = r.height * 0.5f * h;
+                            Tex(_edgeFade, new Rect(x0 - 14f * s, r.y, inner + 14f * s, r.height), Line, 0.045f * h);
+                            if (bh > 0.5f) Fill(x0 - 12f * s, r.y + (r.height - bh) * 0.5f, 2.5f * s, bh, Amber, 0.95f);
+                            Color hdrCol = _advExpanded ? Amber : Color.Lerp(Second, Main, h);
+                            Tracked(x0, ty, GameText.PauseAdvancedSettings, _lblS, 0.14f, hdrCol, _advExpanded ? 0.96f : Mathf.Lerp(0.66f, 0.95f, h));
+                            TextRight(x0 + inner, ty, _advExpanded ? "[-]" : "[+]", _lblS, _advExpanded ? Amber : Second, 0.88f);
+                            if (_advExpanded)
+                                DrawAdvancedSeedDrawer(x0, r.yMax + 2f * s, inner);
+                            break;
+                        }
+                        default:
+                            Hair(x0, r.y - 8f * s - _rowGap * 0.5f, 24f * s, 1f, Line, 0.16f);
+                            ButtonRow(r, x0, inner, GameText.PauseBack, h, Amber, Main, 0.80f); break;
                 }
             }
+        }
+
+        private void DrawAdvancedSeedDrawer(float x0, float topY, float inner)
+        {
+            float s = _s;
+            float drawerH = AdvancedDrawerHeight;
+            float padX = 12f * s;
+            float ix = x0 + padX;
+            float iw = inner - padX * 2f;
+
+            // Recessed industrial sub-panel with left amber accent bar
+            Fill(x0, topY, inner, drawerH, new Color(0.032f, 0.036f, 0.034f, 0.88f));
+            Hair(x0, topY, inner, 1f, Line, 0.14f);
+            Hair(x0, topY + drawerH - 1f, inner, 1f, Line, 0.14f);
+            Fill(x0, topY, Mathf.Max(2f, Mathf.Round(2f * s)), drawerH, Amber, 0.72f);
+
+            float cy = topY + 10f * s;
+
+            // 1. Current Run Seed + COPY button
+            int curSeed = RunSeedManager.Instance != null ? RunSeedManager.Instance.MasterSeed : 0;
+            string curSeedStr = curSeed > 0 ? curSeed.ToString(CultureInfo.InvariantCulture) : "-";
+            float copyW = Mathf.Round(66f * s);
+            float copyH = Mathf.Round(24f * s);
+            _advCopyRect = new Rect(Mathf.Round(ix + iw - copyW), Mathf.Round(cy - 1f * s), copyW, copyH);
+
+            Tracked(ix, cy + 4f * s, GameText.PauseCurrentSeed, _statS, 0.12f, Second, 0.62f);
+            Text(new Rect(ix + 114f * s, cy + 3f * s, iw - copyW - 118f * s, _valS.lineHeight + 2f), curSeedStr, _valS, Main, 0.95f);
+
+            bool copied = _copiedFlashTimer > 0f;
+            DrawSmallIndustrialButton(_advCopyRect, copied ? GameText.PauseCopied : GameText.PauseCopy, _hoverAdvBtn == 0, copied ? Sage : Amber);
+
+            cy += copyH + 10f * s;
+
+            // 2. Custom Seed Label + resolved preview (when alphanumeric seed text is entered)
+            Tracked(ix, cy, GameText.PauseCustomSeed, _statS, 0.12f, Second, 0.62f);
+            if (!string.IsNullOrWhiteSpace(_seedInputText)
+                && !long.TryParse(_seedInputText.Trim(), NumberStyles.Integer, CultureInfo.InvariantCulture, out _)
+                && RunSeedManager.TryParseSeedInput(_seedInputText, out int previewHash))
+            {
+                TextRight(ix + iw, cy, "#" + previewHash.ToString(CultureInfo.InvariantCulture), _statS, Amber, 0.75f);
+            }
+            cy += _statS.lineHeight + 5f * s;
+
+            // 3. Input Box + RANDOM button
+            float rndW = Mathf.Round(74f * s);
+            float boxH = Mathf.Round(30f * s);
+            float gap = Mathf.Round(8f * s);
+            float inputW = iw - rndW - gap;
+            _advInputRect = new Rect(Mathf.Round(ix), Mathf.Round(cy), Mathf.Round(inputW), boxH);
+            _advRandomRect = new Rect(Mathf.Round(ix + inputW + gap), Mathf.Round(cy), rndW, boxH);
+
+            bool inputHot = _seedInputFocused || _hoverAdvBtn == 1;
+            Fill(_advInputRect.x, _advInputRect.y, _advInputRect.width, _advInputRect.height, new Color(0.018f, 0.020f, 0.019f, 0.95f));
+            Color borderCol = _seedInputFocused ? Amber : (inputHot ? Main : Line);
+            float borderA = _seedInputFocused ? 0.90f : (inputHot ? 0.40f : 0.20f);
+            Hair(_advInputRect.x, _advInputRect.y, _advInputRect.width, 1f, borderCol, borderA);
+            Hair(_advInputRect.x, _advInputRect.yMax - 1f, _advInputRect.width, 1f, borderCol, borderA);
+            Hair(_advInputRect.x, _advInputRect.y, 1f, _advInputRect.height, borderCol, borderA);
+            Hair(_advInputRect.xMax - 1f, _advInputRect.y, 1f, _advInputRect.height, borderCol, borderA);
+
+            string shown = _seedInputText;
+            bool isPlaceholder = string.IsNullOrEmpty(shown) && !_seedInputFocused;
+            if (isPlaceholder) shown = curSeedStr;
+            if (_seedInputFocused && ((int)(Time.unscaledTime * 2.4f) & 1) == 0) shown += "_";
+
+            Text(
+                new Rect(_advInputRect.x + 8f * s, _advInputRect.y + (boxH - _valS.lineHeight) * 0.5f, _advInputRect.width - 14f * s, _valS.lineHeight + 2f),
+                shown,
+                _valS,
+                isPlaceholder ? Second : (_seedInputFocused ? Amber : Main),
+                isPlaceholder ? 0.42f : 0.96f);
+
+            DrawSmallIndustrialButton(_advRandomRect, GameText.PauseRandom, _hoverAdvBtn == 2, Main);
+            cy += boxH + 10f * s;
+
+            // 4. Full-width APPLY & RESTART RUN button
+            float applyH = Mathf.Round(32f * s);
+            _advApplyRect = new Rect(Mathf.Round(ix), Mathf.Round(cy), Mathf.Round(iw), applyH);
+            DrawSmallIndustrialButton(_advApplyRect, GameText.PauseApplySeedRestart, _hoverAdvBtn == 3, Amber, true);
+        }
+
+        private void DrawSmallIndustrialButton(Rect r, string label, bool hovered, Color accent, bool prominent = false)
+        {
+            float bgA = hovered ? 0.92f : (prominent ? 0.24f : 0.52f);
+            Color bgCol = prominent && !hovered ? new Color(accent.r * 0.22f, accent.g * 0.18f, accent.b * 0.08f, 1f) : new Color(0.075f, 0.082f, 0.078f, 1f);
+            Fill(r.x, r.y, r.width, r.height, bgCol, bgA);
+
+            Color bCol = hovered || prominent ? accent : Line;
+            float bA = hovered ? 0.92f : (prominent ? 0.58f : 0.22f);
+            Hair(r.x, r.y, r.width, 1f, bCol, bA);
+            Hair(r.x, r.yMax - 1f, r.width, 1f, bCol, bA);
+            Hair(r.x, r.y, hovered ? 2.5f * _s : 1f, r.height, bCol, bA);
+            Hair(r.xMax - 1f, r.y, 1f, r.height, bCol, bA);
+
+            float tw = _statS.CalcSize(C(label)).x;
+            float tx = Mathf.Round(r.x + (r.width - tw) * 0.5f);
+            float ty = Mathf.Round(r.y + (r.height - _statS.lineHeight) * 0.5f);
+            Text(new Rect(tx, ty, tw + 6f, _statS.lineHeight + 2f), label, _statS, hovered || prominent ? accent : Main, hovered ? 1.0f : 0.88f);
         }
 
         /// <summary>Frameless slider: small label top-left, faint value top-right, a thin track with an amber fill and a small upright handle.</summary>

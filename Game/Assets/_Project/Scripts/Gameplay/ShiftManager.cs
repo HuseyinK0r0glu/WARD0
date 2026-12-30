@@ -109,6 +109,7 @@ namespace Ward0.Gameplay
             _mainMenu = MainMenuOverlay.EnsureInstance(gameObject);
             _wakeUp = WakeUpIntroSequence.EnsureInstance(gameObject);
             CheckpointAtmosphereDresser.EnsureInstance(gameObject);
+            ChamberSecurityIndicator.EnsureOnChamber(cellGlass, this);
             RunSaveStore.ApplyStoredSettings();
             if (_narrative != null && _narrative.IsInitialized)
             {
@@ -127,6 +128,7 @@ namespace Ward0.Gameplay
 
         private void Start()
         {
+            ChamberSecurityIndicator.EnsureOnChamber(cellGlass, this);
             PersonnelDossierInteractable.EnsureOnDesk(desk);
             if (_mainMenu != null)
             {
@@ -155,6 +157,7 @@ namespace Ward0.Gameplay
 
         private void BeginNewGameFlow()
         {
+            if (_docOverlay != null) _docOverlay.Close(silent: true);
             RunSaveStore.Clear();
             RunSaveStore.ApplyStoredSettings(SanitySystem.Instance);
             if (_logStore != null) _logStore.ResetFullRun();
@@ -459,6 +462,7 @@ namespace Ward0.Gameplay
             if (string.IsNullOrEmpty(resolvedCharId) && m != null && m.DiagnosticProfile != null) resolvedCharId = m.DiagnosticProfile.CharacterId;
             if (desk != null) desk.SetSubject(null);
             if (_quota != null) _quota.ClearMinerCase();
+            if (_docOverlay != null) _docOverlay.CloseIfShowingDossier();
             StartCoroutine(VerdictRoutine(m, incinerate, resolvedCharId));
         }
 
@@ -522,7 +526,10 @@ namespace Ward0.Gameplay
             if (_subtitles != null) _subtitles.ClearActiveMiner();
 
             if (_narrative != null && _narrative.IsInitialized)
+            {
                 _narrative.RecordVerdict(characterId, incinerate, m.Infected);
+                _narrative.ClearActiveMinerCase();
+            }
             if (incinerate && !m.Infected && _radio != null)
                 _radio.NotifyWrongfulBurn();
 
@@ -681,6 +688,8 @@ namespace Ward0.Gameplay
         {
             Phase = ShiftPhase.Descent; _busy = false;
             SetInterlockState(ContainmentInterlockState.Standby);
+            if (_docOverlay != null) _docOverlay.CloseIfShowingDossier();
+            if (_narrative != null) _narrative.ClearActiveMinerCase();
             if (_subtitles != null) _subtitles.CancelMinerSpeech();
             ProceduralAudio.Play2D(ProceduralAudio.Alarm(), 0.5f);
             StartCoroutine(AlarmLoop());

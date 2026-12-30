@@ -18,13 +18,18 @@ namespace Ward0.Gameplay
 
         private void Awake() { _rest = transform.localRotation; }
 
+        /// <summary>Resets toggle position to OFF without triggering a sound (used between miners).</summary>
+        public void ForceOff() { _on = false; }
+
         public override void OnInteract(PlayerController player)
         {
             if (role == DeskRole.Clear) { _on = true; controller.OnToggle(role, true); StartCoroutine(Bounce()); return; }
             if (role == DeskRole.Analysis) { _on = true; controller.OnToggle(role, true); StartCoroutine(Bounce()); return; }
             if (role == DeskRole.Log) { controller.OnToggle(role, true); StartCoroutine(Bounce()); return; }
             if (role != DeskRole.Power && !controller.PowerOn) { if (ShiftManager.Instance != null) ShiftManager.Instance.Say(GameText.DeskNoPower, 2.5f); ProceduralAudio.PlayAt(ProceduralAudio.Beep(), transform.position, 0.3f, 10f, 0.6f); return; }
-            _on = !_on; controller.OnToggle(role, _on);
+            bool want = !_on;
+            if (!controller.OnToggle(role, want)) return;
+            _on = want;
             ProceduralAudio.PlayAt(ProceduralAudio.Clank(), transform.position, 0.25f, 10f, 2f);
         }
 

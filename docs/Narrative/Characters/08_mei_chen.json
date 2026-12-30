@@ -1,0 +1,104 @@
+{
+  "schemaVersion": "1.0",
+  "id": "mei_chen",
+  "fullName": "Mei Chen",
+  "role": "Rail & Lamps",
+  "pairId": "pair_04",
+  "partnerId": "samuel_okoye",
+  "mineLocation": "Pump Chamber & Rail Line",
+  "relationshipType": "Crisis_Bond",
+  "relationshipBias": {
+    "warnBias": 0.0,
+    "defendBias": 0.1
+  },
+  "fixedFalsePositives": [
+    "UV"
+  ],
+  "falsePositiveReason": "Rail grease, rust residue, and fine wire abrasions on skin.",
+  "mineNoteId": "note_09_mei_chalk_map",
+  "mineNoteHook": "Grease-smudged thank-you and equipment handover note confirming Samuel gave his lamp to Mei.",
+  "voiceDirection": "Late 20s female, low, flat, highly economical delivery; zero wasted words, crisp like an observation log.",
+  "dossier": {
+    "id": "W0-044",
+    "role": "RAIL & LAMP MAINTENANCE",
+    "sector": "PUMP CHAMBER / RAIL SPUR",
+    "medFlag": "INDUSTRIAL GREASE & RUST ABRASIONS",
+    "note": "DREW MAJORITY OF TUNNEL CHALK LANDMARKS."
+  },
+  "dialogueSlots": [
+    {
+      "slot": "Intro_Healthy",
+      "slotId": "intro_healthy",
+      "audioId": "mei_chen_intro_healthy",
+      "audioPath": "Resources/NarrativeAudio/Dialogue/mei_chen/Intro_Healthy.wav",
+      "text": "Rail grease on my collar. Rust scratches on both wrists. UV will light up. Check lungs or temp instead.",
+      "suggestedTestHint": "Calmly points out rail grease, rust, and wire cuts on her forearms that trigger the UV lamp."
+    },
+    {
+      "slot": "Intro_Infected",
+      "slotId": "intro_infected",
+      "audioId": "mei_chen_intro_infected",
+      "audioPath": "Resources/NarrativeAudio/Dialogue/mei_chen/Intro_Infected.wav",
+      "text": "Lights flickered. Wall bled yellow. No point explaining. Scan or pull.",
+      "suggestedTestHint": "Guarded, rushed tone; downplays her condition and tries to skip Thermal and X-Ray verification."
+    },
+    {
+      "slot": "Forward_Defend",
+      "slotId": "forward_defend",
+      "audioId": "mei_chen_forward_defend",
+      "audioPath": "Resources/NarrativeAudio/Dialogue/mei_chen/Forward_Defend.wav",
+      "text": "Samuel gave me his lamp. Stayed in chest-deep ice water to shut the pump. Thermal will drop off the chart. Not the seam.",
+      "suggestedTestHint": "Defends Samuel by noting he spent the shift waist-deep in freezing sump water (Thermal trap); suggests checking UV or Blood."
+    },
+    {
+      "slot": "Forward_Warn",
+      "slotId": "forward_warn",
+      "audioId": "mei_chen_forward_warn",
+      "audioPath": "Resources/NarrativeAudio/Dialogue/mei_chen/Forward_Warn.wav",
+      "text": "Watch Samuel. Water wasn't why he stopped shivering. Saw pale lines under his jaw when my lamp hit him. Check his skin under UV.",
+      "suggestedTestHint": "Conflicted warning that Samuel's shaking looked worse than cold water; recommends pairing UV with Thermal."
+    },
+    {
+      "slot": "Backward_PartnerCleared",
+      "slotId": "backward_partner_cleared",
+      "audioId": "mei_chen_backward_partner_cleared",
+      "audioPath": "Resources/NarrativeAudio/Dialogue/mei_chen/Backward_PartnerCleared.wav",
+      "text": "Samuel cleared. Good. He earned it.",
+      "suggestedTestHint": "Sincere relief upon hearing Samuel Okoye was cleared."
+    },
+    {
+      "slot": "Backward_PartnerIncinerated",
+      "slotId": "backward_partner_incinerated",
+      "audioId": "mei_chen_backward_partner_incinerated",
+      "audioPath": "Resources/NarrativeAudio/Dialogue/mei_chen/Backward_PartnerIncinerated.wav",
+      "text": "Ash on the floor. ...Samuel? He pulled me out of the dark. You burned the wrong one.",
+      "suggestedTestHint": "Shaken, guilt-heavy reaction upon hearing Samuel Okoye was incinerated."
+    },
+    {
+      "slot": "Test_Reaction",
+      "slotId": "test_reaction",
+      "audioId": "mei_chen_test_reaction",
+      "audioPath": "Resources/NarrativeAudio/Dialogue/mei_chen/Test_Reaction.wav",
+      "text": "Done? Keep it moving.",
+      "suggestedTestHint": "Short tense remark when UV lamp or Thermal scanner sweeps across her."
+    },
+    {
+      "slot": "Burn_Protest",
+      "slotId": "burn_protest",
+      "audioId": "mei_chen_burn_protest",
+      "audioPath": "Resources/NarrativeAudio/Dialogue/mei_chen/Burn_Protest.wav",
+      "text": "No—just grease! Look at the chart! Stop—",
+      "actingDirection": "Clipped, flat composure cracking for the very first time.",
+      "suggestedTestHint": "Pre-ignition 2.5s countdown plea before flames trigger."
+    },
+    {
+      "slot": "Burn_Scream",
+      "slotId": "burn_scream",
+      "audioId": "mei_chen_burn_scream",
+      "audioPath": "Resources/NarrativeAudio/Dialogue/mei_chen/Burn_Scream.wav",
+      "text": "STOP IT—AHHH!",
+      "actingDirection": "Sharp, abrupt outcry as ignition triggers.",
+      "suggestedTestHint": "Ignition scream triggered at t=2.50s when incinerator flames fire."
+    }
+  ]
+}

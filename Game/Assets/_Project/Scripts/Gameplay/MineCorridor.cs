@@ -68,6 +68,17 @@ namespace Ward0.Gameplay
             RefreshEnds();
         }
 
+        /// <summary>Resets runtime block/shift flags and cached room ends before regenerating a new shift layout.</summary>
+        internal void ResetForNewLayout()
+        {
+            Blocked = false;
+            OpensOnRepair = false;
+            ShiftsOnRepair = false;
+            Hidden = false;
+            _ends.Clear();
+            if (gate != null) gate.SetActive(false);
+        }
+
         internal void RegisterEnd(MineNode room, GameObject tunnel, GameObject wall)
         {
             _ends[room] = (tunnel, wall);

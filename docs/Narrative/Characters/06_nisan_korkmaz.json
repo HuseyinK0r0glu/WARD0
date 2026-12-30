@@ -1,0 +1,105 @@
+{
+  "schemaVersion": "1.0",
+  "id": "nisan_korkmaz",
+  "fullName": "Nisan Korkmaz",
+  "role": "Electrical",
+  "pairId": "pair_03",
+  "partnerId": "hakan_sonmez",
+  "mineLocation": "Breaker Hall",
+  "relationshipType": "Close_Allies",
+  "relationshipBias": {
+    "warnBias": 0.0,
+    "defendBias": 0.15
+  },
+  "fixedFalsePositives": [
+    "ECG",
+    "UV"
+  ],
+  "falsePositiveReason": "Breaker panel electrical shock causing cardiac palpitations and mild arc-flash burns.",
+  "mineNoteId": "note_08_nisan_panel_log",
+  "mineNoteHook": "Breaker fault log and warning note left by Nisan Korkmaz for Hakan.",
+  "voiceDirection": "Early-to-mid 20s female, fast-talking young engineer who self-corrects mid-sentence; loses breath and clips phrases short when panicked.",
+  "dossier": {
+    "id": "W0-035",
+    "role": "ELECTRICAL ENGINEER (1ST TERM)",
+    "sector": "BREAKER HALL / SUB-GRID",
+    "medFlag": "PANEL ARC FLASH — SKIN MARK & PALPITATIONS",
+    "note": "FIRST DEEP-MINE CONTRACT."
+  },
+  "dialogueSlots": [
+    {
+      "slot": "Intro_Healthy",
+      "slotId": "intro_healthy",
+      "audioId": "nisan_korkmaz_intro_healthy",
+      "audioPath": "Resources/NarrativeAudio/Dialogue/nisan_korkmaz/Intro_Healthy.wav",
+      "text": "Wait—okay, before you scan, Panel Four blew right in front of me. My heart's still hammering and the arc left a flash mark on my wrist, so ECG and UV are—yeah, they're gonna look awful. Please check something else.",
+      "suggestedTestHint": "Clearly explains taking a panel jolt in Breaker Hall, accounting for both ECG palpitations and UV arc-flash marks."
+    },
+    {
+      "slot": "Intro_Infected",
+      "slotId": "intro_infected",
+      "audioId": "nisan_korkmaz_intro_infected",
+      "audioPath": "Resources/NarrativeAudio/Dialogue/nisan_korkmaz/Intro_Infected.wav",
+      "text": "No, listen, I'm fine—actually, wait, is the ceiling light supposed to hum like that? Sorry, I just... I need out of this box. My glasses are fogging, just finish the check.",
+      "suggestedTestHint": "Jittery, contradictory explanation; tries to steer the operator away from Thermal and X-Ray."
+    },
+    {
+      "slot": "Forward_Defend",
+      "slotId": "forward_defend",
+      "audioId": "nisan_korkmaz_forward_defend",
+      "audioPath": "Resources/NarrativeAudio/Dialogue/nisan_korkmaz/Forward_Defend.wav",
+      "text": "Hakan's right behind me—or maybe later, I lost track. Point is, he's been leaning over the open shaft for four hours, so his thermal's always tanked. Don't panic unless his skin or lungs fail too.",
+      "suggestedTestHint": "Vouches for Hakan's freezing elevator shaft post (Thermal trap) and asks the player to verify with UV or X-Ray."
+    },
+    {
+      "slot": "Forward_Warn",
+      "slotId": "forward_warn",
+      "audioId": "nisan_korkmaz_forward_warn",
+      "audioPath": "Resources/NarrativeAudio/Dialogue/nisan_korkmaz/Forward_Warn.wav",
+      "text": "Something's wrong with Hakan. Wait—no, I know how that sounds, he's my friend, I swear—but he was scratching his neck till it bled and didn't even feel it. Shine the UV on him. Please.",
+      "suggestedTestHint": "Reluctantly warns that Hakan's chills are not just shaft air; urges the player to run UV alongside Thermal."
+    },
+    {
+      "slot": "Backward_PartnerCleared",
+      "slotId": "backward_partner_cleared",
+      "audioId": "nisan_korkmaz_backward_partner_cleared",
+      "audioPath": "Resources/NarrativeAudio/Dialogue/nisan_korkmaz/Backward_PartnerCleared.wav",
+      "text": "Oh, thank God—Hakan cleared? Okay, okay, I can breathe. Go ahead, do whatever test you need.",
+      "suggestedTestHint": "Quiet exhale of relief upon learning Hakan Sonmez was cleared."
+    },
+    {
+      "slot": "Backward_PartnerIncinerated",
+      "slotId": "backward_partner_incinerated",
+      "audioId": "nisan_korkmaz_backward_partner_incinerated",
+      "audioPath": "Resources/NarrativeAudio/Dialogue/nisan_korkmaz/Backward_PartnerIncinerated.wav",
+      "text": "Wait... Hakan's wrench isn't on the drop tray. You—you didn't burn Hakan, did you? He was just cold! He's ALWAYS cold!",
+      "suggestedTestHint": "Grief-stricken, accusatory reaction upon learning Hakan Sonmez was incinerated."
+    },
+    {
+      "slot": "Test_Reaction",
+      "slotId": "test_reaction",
+      "audioId": "nisan_korkmaz_test_reaction",
+      "audioPath": "Resources/NarrativeAudio/Dialogue/nisan_korkmaz/Test_Reaction.wav",
+      "text": "Ah—sorry, I flinched! Go ahead, I'll hold still, I promise.",
+      "suggestedTestHint": "Short wince or remark about burnt skin when UV lamp or Thermal scanner is applied."
+    },
+    {
+      "slot": "Burn_Protest",
+      "slotId": "burn_protest",
+      "audioId": "nisan_korkmaz_burn_protest",
+      "audioPath": "Resources/NarrativeAudio/Dialogue/nisan_korkmaz/Burn_Protest.wav",
+      "text": "Wait—NO! That's the arc burn! Check the breaker log! I'm not—PLEASE!",
+      "actingDirection": "Breathless, rising-pitch panic pleading before ignition.",
+      "suggestedTestHint": "Pre-ignition 2.5s countdown plea before flames trigger."
+    },
+    {
+      "slot": "Burn_Scream",
+      "slotId": "burn_scream",
+      "audioId": "nisan_korkmaz_burn_scream",
+      "audioPath": "Resources/NarrativeAudio/Dialogue/nisan_korkmaz/Burn_Scream.wav",
+      "text": "OPEN THE DOOR—AAAHH!",
+      "actingDirection": "Desperate high-pitched scream as the grate ignites.",
+      "suggestedTestHint": "Ignition scream triggered at t=2.50s when incinerator flames fire."
+    }
+  ]
+}

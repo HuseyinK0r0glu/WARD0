@@ -469,7 +469,7 @@ namespace Ward0.EditorTools
                 map.Add(MeshKit.Quad(1.3f, 0.4f), M("PanelGlow"), new Vector3(p.x, Y0 + H - 0.065f, p.z), Quaternion.Euler(90, 0, 0));
                 var l = PointLight("PanelLight", upperT, new Vector3(p.x, Y0 + H - 0.5f, p.z), col, intensity, range, shadow); l.gameObject.AddComponent<FlickerLight>(); lights.Add(l);
             }
-            Panel(new Vector3(-1.5f, 0, -1.0f), 30f, 10f, new Color(0.82f, 0.92f, 1f), true); Panel(new Vector3(1.8f, 0, 1.2f), 26f, 10f, new Color(0.82f, 0.92f, 1f), true);
+            Panel(new Vector3(-1.5f, 0, -1.0f), 30f, 10f, new Color(0.82f, 0.92f, 1f), true); Panel(new Vector3(1.8f, 0, 1.2f), 26f, 10f, new Color(0.82f, 0.92f, 1f), false);
             Panel(new Vector3(-1.2f, 0, -3.8f), 20f, 9f, new Color(0.9f, 0.92f, 1f), false);
             Panel(new Vector3(5.9f, 0, -3.9f), 18f, 7f, new Color(0.85f, 0.95f, 1f), false);
             // cell: the miner stands at (8.5, 1.2) facing the glass. Key = front-side panel, rim = panel behind the miner, plus a faint low fill.
@@ -592,6 +592,7 @@ namespace Ward0.EditorTools
             var cam = camRoot.AddComponent<Camera>(); cam.fieldOfView = 72f; cam.nearClipPlane = 0.04f; cam.farClipPlane = 120f; cam.clearFlags = CameraClearFlags.SolidColor; cam.backgroundColor = Color.black; camRoot.tag = "MainCamera";
             camRoot.AddComponent<AudioListener>(); var ac = camRoot.AddComponent<UniversalAdditionalCameraData>(); ac.renderPostProcessing = true; ac.antialiasing = AntialiasingMode.SubpixelMorphologicalAntiAliasing; ac.antialiasingQuality = AntialiasingQuality.Medium;
             var pc = player.AddComponent<PlayerController>(); SetRef(pc, "cameraRoot", camRoot.transform);
+            var htc = player.AddComponent<HandheldToolController>(); SetRef(htc, "player", pc);
             var inter = camRoot.AddComponent<Interactor>(); SetRef(inter, "player", pc);
             var torch = G("Torch", camRoot.transform, new Vector3(0.12f, -0.1f, 0.15f)); var sl = torch.AddComponent<Light>(); sl.type = LightType.Spot; sl.spotAngle = 62f; sl.innerSpotAngle = 28f; sl.range = FlashlightController.BeamRange; sl.intensity = 26f; sl.color = new Color(1f, 0.93f, 0.8f); sl.shadows = LightShadows.Soft; sl.enabled = false;
             var fl = camRoot.AddComponent<FlashlightController>(); SetRef(fl, "beam", sl);

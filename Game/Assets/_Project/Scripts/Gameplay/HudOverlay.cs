@@ -175,8 +175,9 @@ namespace Ward0.Gameplay
             MakeVignette(); _ring = MakeShape(true); _arrow = MakeShape(false);
             HintDirector.Configure(showStepHintsByDefault, allowHintToggleKey);
             _hints = HintDirector.Create(interactor, player); _hints.transform.SetParent(transform, false);
-            // the pause menu rides on the HUD object, so the generated scene needs no extra wiring (explicit null test: ?? skips Unity's destroyed-object check)
+            // the pause menu and main menu ride on the HUD object, so the generated scene needs no extra wiring (explicit null test: ?? skips Unity's destroyed-object check)
             if (GetComponent<PauseMenuOverlay>() == null) gameObject.AddComponent<PauseMenuOverlay>();
+            MainMenuOverlay.EnsureInstance(gameObject);
         }
 
         private void OnDestroy() { if (_vig != null) Destroy(_vig); if (_ring != null) Destroy(_ring); if (_arrow != null) Destroy(_arrow); }
@@ -213,7 +214,8 @@ namespace Ward0.Gameplay
             float dt = Time.deltaTime;
             _t += dt; if (_flash > 0f) _flash = Mathf.MoveTowards(_flash, 0f, dt * 0.8f);
             if (_end) _endT += dt;
-            if (!PauseMenuOverlay.IsPaused && UnityEngine.InputSystem.Keyboard.current != null && UnityEngine.InputSystem.Keyboard.current.f1Key.wasPressedThisFrame) _debug = !_debug;
+            if (!PauseMenuOverlay.IsPaused && !MainMenuOverlay.IsOpen && !WakeUpIntroSequence.IsPlaying
+                && UnityEngine.InputSystem.Keyboard.current != null && UnityEngine.InputSystem.Keyboard.current.f1Key.wasPressedThisFrame) _debug = !_debug;
             if (_curActive)
             {
                 _curT += dt; bool done = _curT >= _cur.Seconds;
@@ -397,12 +399,15 @@ namespace Ward0.Gameplay
                     Fill(new Rect(0, 0, W, H), A(SteamTint, steamOpacity));
             }
 
-            // bars, crosshair, prompts and hints fade out under the pause menu; the result screen and the debug panel do not
+            // bars, crosshair, prompts and hints fade out under the pause menu; hidden completely during Main Menu and Wake-Up intro
             _dim = 1f - PauseMenuOverlay.OpenAmount;
-            if (!_end && sm != null && _dim > 0.01f)
+            if (!_end && sm != null && _dim > 0.01f
+                && !MainMenuOverlay.IsOpen && !WakeUpIntroSequence.IsPlaying
+                && !NarrativeDocumentOverlay.IsOpen && !EndingSequenceController.IsEndingActive)
             {
                 DrawCrosshairAndPrompt(W, H);
                 DrawObjective(sm);
+                DrawTriageQuota(sm, W, H);
                 DrawStaminaAndTorch(H);
                 DrawSanity(W, H);
                 DrawMessage(W);
@@ -419,8 +424,14 @@ namespace Ward0.Gameplay
             if (_debug && sm != null)
             {
                 var s = SanitySystem.Instance;
-                string d = "phase " + sm.Phase + "\nsanity " + (s != null ? s.Effective.ToString("0") + " (base " + s.Baseline.ToString("0") + ", decay " + s.Decay.ToString("0") + ", tier " + s.Tier + ")" : "-") + "\nlight " + LightMeter.Level.ToString("0.00") + "  hidden " + (player != null && player.IsHidden) + "\ndetect " + PatrolEnemy.MaxDetection.ToString("0.00");
-                Plate(new Rect(W - Edge - 400f, Edge, 400f, 70f), Amber, 1f); Txt(new Rect(W - Edge - 388f, Edge + 6f, 380f, 60f), d, _dbgS, Amber);
+                var q = TestQuotaManager.Instance;
+                var seed = RunSeedManager.Instance;
+                string d = "phase " + sm.Phase + "  shift " + sm.CurrentShiftNumber + "/" + sm.TotalShifts + "  seed " + (seed != null ? seed.MasterSeed.ToString() : "-")
+                    + "\nsanity " + (s != null ? s.Effective.ToString("0") + " (base " + s.Baseline.ToString("0") + ", decay " + s.Decay.ToString("0") + ", tier " + s.Tier + ")" : "-")
+                    + (q != null && q.HasActiveMiner ? "  scans " + q.RemainingQuota + "/" + q.MaxQuota : "")
+                    + "\nlight " + LightMeter.Level.ToString("0.00") + "  hidden " + (player != null && player.IsHidden)
+                    + "\ndetect " + PatrolEnemy.MaxDetection.ToString("0.00");
+                Plate(new Rect(W - Edge - 420f, Edge + 24f, 420f, 74f), Amber, 1f); Txt(new Rect(W - Edge - 408f, Edge + 30f, 400f, 64f), d, _dbgS, Amber);
             }
             GUI.matrix = m; GUI.color = Color.white;
         }
@@ -450,9 +461,11 @@ namespace Ward0.Gameplay
                 _promptW = _promptS.CalcSize(C(_promptText)).x;
             }
             const float lh = 20f;
-            float tagW = hold ? _tagW + 6f : 0f, total = tagW + _keyW + 12f + _promptW, x = cx - total / 2f, y = cy + 20f;
+            string keyCap = !string.IsNullOrEmpty(focus.KeyLabel) ? focus.KeyLabel : GameText.KeyInteract;
+            float curKeyW = keyCap == GameText.KeyInteract ? _keyW : _keyS.CalcSize(C(keyCap)).x;
+            float tagW = hold ? _tagW + 6f : 0f, total = tagW + curKeyW + 12f + _promptW, x = cx - total / 2f, y = cy + 20f;
             if (hold) { Label(new Rect(x, y, tagW, lh), GameText.KeyHold, _tagS, A(Amber, 0.85f * f)); x += tagW; }
-            Label(new Rect(x, y, _keyW + 2f, lh), GameText.KeyInteract, _keyS, A(Amber, f)); x += _keyW + 12f;
+            Label(new Rect(x, y, curKeyW + 2f, lh), keyCap, _keyS, A(Amber, f)); x += curKeyW + 12f;
             Label(new Rect(x, y, _promptW + 4f, lh), _promptText, _promptS, A(Bone, 0.95f * f));
             if (!hold) return;
             float hp = Mathf.Clamp01(interactor.HoldProgress), lw = Mathf.Max(total, 72f);
@@ -480,6 +493,31 @@ namespace Ward0.Gameplay
             if (!showReactorTimer || !TimerRuns(sm)) return;
             bool low = sm.TimeLeft < 90f;
             Label(new Rect(Edge, y, 240f, 16f), TimerText(sm), _timerS, low ? A(Rust, 0.75f + 0.25f * Mathf.Sin(_t * 8f)) : A(Amber, 0.9f));
+        }
+
+        /// <summary>
+        /// Minimal frameless triage-only scan quota indicator (top-right) and brief depleted warning.
+        /// Hidden automatically during Descent, Mine, Return, Complete, and Failed phases.
+        /// </summary>
+        private void DrawTriageQuota(ShiftManager sm, float W, float H)
+        {
+            if (sm == null || sm.Phase != ShiftPhase.Triage) return;
+            var q = TestQuotaManager.Instance;
+            if (q == null || !q.HasActiveMiner) return;
+
+            int rem = q.RemainingQuota;
+            int max = q.MaxQuota;
+            Color col = rem <= 0 ? A(Rust, 0.88f) : (rem == 1 ? A(Amber, 0.90f) : A(Bone, 0.78f));
+            string txt = GameText.ScansRemaining(rem, max);
+            Label(new Rect(W - Edge - 180f, Edge, 180f, 16f), txt, _capRS, col);
+
+            float blockedA = q.BlockedNoticeAlpha;
+            if (blockedA > 0.01f)
+            {
+                float bw = Mathf.Min(460f, Mathf.Max(120f, W - 48f));
+                float bx = Mathf.Max(24f, (W - bw) * 0.5f);
+                Label(new Rect(bx, H * 0.5f + 86f, bw, 22f), GameText.QuotaDepleted, _msgS, A(Rust, 0.92f * blockedA));
+            }
         }
 
         /// <summary>
@@ -544,12 +582,13 @@ namespace Ward0.Gameplay
         {
             if (!_curActive) return;
             float a = Mathf.Clamp01(Mathf.Min(_curT / 0.2f, (_cur.Seconds - _curT) / 0.45f));
-            float maxW = Mathf.Min(MsgMaxW, W - 2f * Edge);
+            float maxW = Mathf.Max(120f, Mathf.Min(MsgMaxW, W - 48f));
             if (!ReferenceEquals(_msgSrc, _cur.Text) || _msgW != maxW)
             {
-                _msgSrc = _cur.Text; _msgW = maxW; float tw; Measure(_cur.Text, _msgS, maxW, out tw, out _msgH); _msgTextW = tw;
+                _msgSrc = _cur.Text; _msgW = maxW; float tw; Measure(_cur.Text, _msgS, maxW, out tw, out _msgH); _msgTextW = Mathf.Min(tw, maxW);
             }
-            Label(new Rect((W - _msgTextW) / 2f, MsgY, _msgTextW, _msgH), _cur.Text, _msgS, ToneText(_cur.Tone, a));
+            float mx = Mathf.Max(24f, (W - _msgTextW) * 0.5f);
+            Label(new Rect(mx, MsgY, _msgTextW, _msgH), _cur.Text, _msgS, ToneText(_cur.Tone, a));
         }
 
         private void DrawHint(Camera cam, float sc, float W, float H)
@@ -561,10 +600,11 @@ namespace Ward0.Gameplay
             string label = hd.StepLabel.Length > 0 ? hd.StepLabel : GameText.HintCaption;
             if (!ReferenceEquals(_hintLabelSrc, label)) { _hintLabelSrc = label; _hintLabelW = _badgeS.CalcSize(C(label)).x; }
             float noteW = allowHintToggleKey ? 16f + _hintNoteW : 0f, chrome = _hintLabelW + 12f + noteW;
-            float inner = Mathf.Max(160f, Mathf.Min(HintMaxW, W * HintMaxFrac) - chrome);
+            float maxTotalW = Mathf.Max(160f, Mathf.Min(HintMaxW, Mathf.Min(W * HintMaxFrac, W - 48f)));
+            float inner = Mathf.Max(80f, maxTotalW - chrome);
             if (!ReferenceEquals(_hintSrc, hd.Text) || _hintW != inner) { _hintSrc = hd.Text; _hintW = inner; Measure(hd.Text, _hintS, inner, out _hintTextW, out _hintH); }
-            float pw = chrome + _hintTextW, ph = _hintH, a = Mathf.Clamp01((Time.unscaledTime - hd.ChangedAt) / 0.25f);
-            float x = (W - pw) / 2f, y = H - Bottom - ph; _hintTop = y;
+            float pw = Mathf.Min(chrome + _hintTextW, W - 48f), ph = _hintH, a = Mathf.Clamp01((Time.unscaledTime - hd.ChangedAt) / 0.25f);
+            float x = Mathf.Max(24f, (W - pw) * 0.5f), y = H - Bottom - ph; _hintTop = y;
             Label(new Rect(x, y + 2f, _hintLabelW + 2f, 18f), label, _badgeS, A(Amber, a)); x += _hintLabelW + 12f;
             Label(new Rect(x, y, _hintTextW + 2f, ph), hd.Text, _hintS, ToneText(hd.Tone, a)); x += _hintTextW + 16f;
             if (allowHintToggleKey) Label(new Rect(x, y + 5f, _hintNoteW + 2f, 14f), GameText.HintHideNote, _noteS, A(Bone, 0.4f * a));
@@ -610,10 +650,11 @@ namespace Ward0.Gameplay
         private void DrawControlsHint(float W, float H)
         {
             if (_legendA < 0.01f) return;
-            float maxW = Mathf.Min(W - 2f * Edge, W * 0.62f);
+            float maxW = Mathf.Max(120f, Mathf.Min(W - 48f, W * 0.62f));
             if (!ReferenceEquals(_ctrlSrc, GameText.ControlsHint) || _ctrlW != maxW) { _ctrlSrc = GameText.ControlsHint; _ctrlW = maxW; Measure(GameText.ControlsHint, _ctrlS, maxW, out _ctrlTextW, out _ctrlH); }
+            float cw = Mathf.Min(_ctrlTextW, W - 48f);
             float y = _hintTop - (_hintTop < H - Bottom ? 8f : 0f) - _ctrlH;
-            Label(new Rect((W - _ctrlTextW) / 2f, y, _ctrlTextW, _ctrlH), GameText.ControlsHint, _ctrlS, A(Bone, 0.7f * _legendA));
+            Label(new Rect(Mathf.Max(24f, (W - cw) * 0.5f), y, cw, _ctrlH), GameText.ControlsHint, _ctrlS, A(Bone, 0.7f * _legendA));
         }
 
         private void DrawEnd(float W, float H)

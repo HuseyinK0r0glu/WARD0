@@ -56,7 +56,14 @@ desktop.ini
 # Local Claude Code settings / secrets
 .claude/settings.local.json
 .env
+.env.*
 *.key
+
+# Local Gemini TTS raw API audio cache & Python bytecode
+Tools/tts_gemini/cache_raw/
+tools/tts_gemini/cache_raw/
+__pycache__/
+*.py[cod]
 
 # Office temp/lock files
 ~$*

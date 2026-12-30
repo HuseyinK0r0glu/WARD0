@@ -1,0 +1,104 @@
+{
+  "schemaVersion": "1.0",
+  "id": "samuel_okoye",
+  "fullName": "Samuel Okoye",
+  "role": "Pumps",
+  "pairId": "pair_04",
+  "partnerId": "mei_chen",
+  "mineLocation": "Pump Chamber",
+  "relationshipType": "Crisis_Bond",
+  "relationshipBias": {
+    "warnBias": 0.0,
+    "defendBias": 0.1
+  },
+  "fixedFalsePositives": [
+    "Thermal"
+  ],
+  "falsePositiveReason": "Extended immersion in freezing pump water causing mild hypothermia onset.",
+  "mineNoteId": "note_04_samuel_pump_log",
+  "mineNoteHook": "Water-damaged shift log in the Pump Chamber confirming Samuel's prolonged cold-water exposure.",
+  "voiceDirection": "Mid-30s male, deep, measured, and polite voice; speaks deliberately with short pauses, retaining courtesy even while shivering.",
+  "dossier": {
+    "id": "W0-041",
+    "role": "PUMP SYSTEMS OPERATOR (8 YRS)",
+    "sector": "LOWER PUMP CHAMBER",
+    "medFlag": "STAGE-1 HYPOTHERMIA RISK (COLD RUNOFF)",
+    "note": "HELD VALVE-3 SHUT FOR 6 HRS IN FLOODING."
+  },
+  "dialogueSlots": [
+    {
+      "slot": "Intro_Healthy",
+      "slotId": "intro_healthy",
+      "audioId": "samuel_okoye_intro_healthy",
+      "audioPath": "Resources/NarrativeAudio/Dialogue/samuel_okoye/Intro_Healthy.wav",
+      "text": "Evening, technician. Take your time. I spent six hours waist-deep in sump runoff shutting Valve Three. My temperature will read very low—that is the water, nothing more.",
+      "suggestedTestHint": "Steadily reports standing in icy sump water for over an hour, explaining his abnormal Thermal scan."
+    },
+    {
+      "slot": "Intro_Infected",
+      "slotId": "intro_infected",
+      "audioId": "samuel_okoye_intro_infected",
+      "audioPath": "Resources/NarrativeAudio/Dialogue/samuel_okoye/Intro_Infected.wav",
+      "text": "The air is... very warm up here. Too warm. Please, do not drag this out. Take your measurements cleanly and let me pass.",
+      "suggestedTestHint": "Strained, disoriented delivery; insists he only needs warmth and resists UV or Blood checks."
+    },
+    {
+      "slot": "Forward_Defend",
+      "slotId": "forward_defend",
+      "audioId": "samuel_okoye_forward_defend",
+      "audioPath": "Resources/NarrativeAudio/Dialogue/samuel_okoye/Forward_Defend.wav",
+      "text": "Mei Chen walked out with me. She cut her forearms on rusted rail ties and machine oil—under ultraviolet, her sleeves and skin will look bad. Look deeper before you judge her.",
+      "suggestedTestHint": "Defends Mei's grease and wire scrapes (UV trap) and asks the player to confirm she is clean with Thermal or X-Ray."
+    },
+    {
+      "slot": "Forward_Warn",
+      "slotId": "forward_warn",
+      "audioId": "samuel_okoye_forward_warn",
+      "audioPath": "Resources/NarrativeAudio/Dialogue/samuel_okoye/Forward_Warn.wav",
+      "text": "When Mei arrives... be careful. I gave her my spare lamp, yet she stood in the yellow mist without covering her mouth. Her chest rattled and her blood looked dark on her cuff. Check her lungs and blood.",
+      "suggestedTestHint": "Quietly warns Mei was coughing and burning up on the rail line; urges the player to test her with X-Ray and Blood."
+    },
+    {
+      "slot": "Backward_PartnerCleared",
+      "slotId": "backward_partner_cleared",
+      "audioId": "samuel_okoye_backward_partner_cleared",
+      "audioPath": "Resources/NarrativeAudio/Dialogue/samuel_okoye/Backward_PartnerCleared.wav",
+      "text": "Mei is safe upstairs? Good. She kept her head down there when others lost theirs.",
+      "suggestedTestHint": "Grateful, steadied reaction upon learning Mei Chen was cleared."
+    },
+    {
+      "slot": "Backward_PartnerIncinerated",
+      "slotId": "backward_partner_incinerated",
+      "audioId": "samuel_okoye_backward_partner_incinerated",
+      "audioPath": "Resources/NarrativeAudio/Dialogue/samuel_okoye/Backward_PartnerIncinerated.wav",
+      "text": "The air smells of burned oil and bone. ...You incinerated Mei. She only scraped herself on the rails. May God forgive you.",
+      "suggestedTestHint": "Hollow, horrified reaction upon learning Mei Chen was incinerated."
+    },
+    {
+      "slot": "Test_Reaction",
+      "slotId": "test_reaction",
+      "audioId": "samuel_okoye_test_reaction",
+      "audioPath": "Resources/NarrativeAudio/Dialogue/samuel_okoye/Test_Reaction.wav",
+      "text": "Steady hand. I will not move.",
+      "suggestedTestHint": "Short breathless comment when Thermal scanner or UV lamp is aimed at him."
+    },
+    {
+      "slot": "Burn_Protest",
+      "slotId": "burn_protest",
+      "audioId": "samuel_okoye_burn_protest",
+      "audioPath": "Resources/NarrativeAudio/Dialogue/samuel_okoye/Burn_Protest.wav",
+      "text": "Wait—no, listen to me! It was the pump water! Check my blood—PLEASE!",
+      "actingDirection": "Earnest, trembling plea trying to stay heard over the warning beeps.",
+      "suggestedTestHint": "Pre-ignition 2.5s countdown plea before flames trigger."
+    },
+    {
+      "slot": "Burn_Scream",
+      "slotId": "burn_scream",
+      "audioId": "samuel_okoye_burn_scream",
+      "audioPath": "Resources/NarrativeAudio/Dialogue/samuel_okoye/Burn_Scream.wav",
+      "text": "MERCY—NO—AAARGH!",
+      "actingDirection": "Deep, muffled ignition scream.",
+      "suggestedTestHint": "Ignition scream triggered at t=2.50s when incinerator flames fire."
+    }
+  ]
+}

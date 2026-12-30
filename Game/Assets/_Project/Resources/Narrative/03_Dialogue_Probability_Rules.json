@@ -1,0 +1,128 @@
+{
+  "schemaVersion": "1.0",
+  "rngSource": "System.Random",
+  "clampRange": {
+    "min": 0.05,
+    "max": 0.95
+  },
+  "dialogueSlots": [
+    {
+      "slot": "intro_healthy",
+      "category": "intro",
+      "description": "Calm, grounded delivery offering the miner's occupational explanation."
+    },
+    {
+      "slot": "intro_infected",
+      "category": "intro",
+      "description": "Tense, inconsistent, or overly defensive delivery."
+    },
+    {
+      "slot": "forward_defend",
+      "category": "forward",
+      "description": "Spoken before partner arrives; defends partner and directs the player toward a specific diagnostic device."
+    },
+    {
+      "slot": "forward_warn",
+      "category": "forward",
+      "description": "Spoken before partner arrives; accuses or warns against partner and directs the player toward a specific diagnostic device."
+    },
+    {
+      "slot": "backward_partner_cleared",
+      "category": "backward",
+      "description": "Spoken if partner arrived earlier and was cleared."
+    },
+    {
+      "slot": "backward_partner_incinerated",
+      "category": "backward",
+      "description": "Spoken if partner arrived earlier and was incinerated."
+    },
+    {
+      "slot": "test_reaction",
+      "category": "reaction",
+      "description": "Short verbal reaction triggered while a handheld/close diagnostic device such as Thermal or UV is applied."
+    },
+    {
+      "slot": "burn_protest",
+      "category": "verdict",
+      "description": "Pre-ignition plea triggered at t=0.15s during the 2.5-second incinerator warning countdown."
+    },
+    {
+      "slot": "burn_scream",
+      "category": "verdict",
+      "description": "Short ignition scream triggered at t=2.50s when incinerator flames ignite."
+    }
+  ],
+  "introProbabilities": {
+    "whenSpeakerInfected": {
+      "introInfected": 0.6,
+      "introHealthy": 0.4,
+      "designNote": "Infected subjects can still maintain a calm poker face 40% of the time."
+    },
+    "whenSpeakerHealthy": {
+      "introHealthy": 0.7,
+      "introInfected": 0.3,
+      "designNote": "Healthy subjects can sound erratic or defensive 30% of the time due to panic, hypoxia, or exhaustion."
+    }
+  },
+  "forwardHintProbabilities": {
+    "truthDefinition": "If partner is Healthy, truthful hint is forward_defend and deceptive hint is forward_warn. If partner is Infected, truthful hint is forward_warn and deceptive hint is forward_defend.",
+    "whenSpeakerHealthy": {
+      "truthfulHintChance": 0.7,
+      "falseHintChance": 0.3,
+      "designNote": "Healthy miners generally give accurate warnings or endorsements, with 30% error due to stress, hypoxia, or personal bias."
+    },
+    "whenSpeakerInfected": {
+      "truthfulHintChance": 0.25,
+      "deceptiveHintChance": 0.75,
+      "designNote": "Infected miners actively mislead 75% of the time: framing healthy partners with forward_warn or shielding infected partners with forward_defend."
+    },
+    "deviceCueRequirement": "Every forward_defend and forward_warn line must steer the player toward a specific diagnostic device rather than making a vague healthy/infected claim."
+  },
+  "relationshipBiases": [
+    {
+      "relationshipType": "Hostile_Distrust",
+      "warnBias": 0.15,
+      "defendBias": 0.0,
+      "appliesToPairs": [
+        "pair_01"
+      ],
+      "calculationRule": "Add +0.15 to the computed forward_warn probability (equivalently -0.15 to forward_defend), then clamp to [0.05, 0.95]."
+    },
+    {
+      "relationshipType": "Personal_Hatred",
+      "warnBias": 0.15,
+      "defendBias": 0.0,
+      "appliesToPairs": [
+        "pair_02"
+      ],
+      "calculationRule": "Add +0.15 to the computed forward_warn probability (equivalently -0.15 to forward_defend), then clamp to [0.05, 0.95]."
+    },
+    {
+      "relationshipType": "Close_Allies",
+      "warnBias": 0.0,
+      "defendBias": 0.15,
+      "appliesToPairs": [
+        "pair_03"
+      ],
+      "calculationRule": "Add +0.15 to the computed forward_defend probability (equivalently -0.15 to forward_warn), then clamp to [0.05, 0.95]."
+    },
+    {
+      "relationshipType": "Crisis_Bond",
+      "warnBias": 0.0,
+      "defendBias": 0.1,
+      "appliesToPairs": [
+        "pair_04"
+      ],
+      "calculationRule": "Add +0.10 to the computed forward_defend probability (equivalently -0.10 to forward_warn), then clamp to [0.05, 0.95]."
+    },
+    {
+      "relationshipType": "Shared_Paranoia",
+      "warnBias": 0.0,
+      "defendBias": 0.1,
+      "appliesToPairs": [
+        "pair_05"
+      ],
+      "calculationRule": "Add +0.10 to the computed forward_defend probability (equivalently -0.10 to forward_warn), then clamp to [0.05, 0.95]."
+    }
+  ]
+}

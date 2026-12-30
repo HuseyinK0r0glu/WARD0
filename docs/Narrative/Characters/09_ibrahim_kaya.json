@@ -1,0 +1,105 @@
+{
+  "schemaVersion": "1.0",
+  "id": "ibrahim_kaya",
+  "fullName": "Ibrahim Kaya",
+  "role": "Materials",
+  "pairId": "pair_05",
+  "partnerId": "amina_diallo",
+  "mineLocation": "Materials Depot",
+  "relationshipType": "Shared_Paranoia",
+  "relationshipBias": {
+    "warnBias": 0.0,
+    "defendBias": 0.1
+  },
+  "fixedFalsePositives": [
+    "Blood",
+    "UV"
+  ],
+  "falsePositiveReason": "Contact with leaking industrial coolant and solvent.",
+  "mineNoteId": "note_05_ibrahim_crate",
+  "mineNoteHook": "Delivery manifest documenting a batch of defective gas filters at Materials Depot.",
+  "voiceDirection": "Mid-30s male, hushed conspiratorial tone as if leaning close to the observation glass; answers questions with suspicious questions.",
+  "dossier": {
+    "id": "W0-052",
+    "role": "MATERIALS & QUARTERMASTER",
+    "sector": "MATERIALS DEPOT",
+    "medFlag": "COOLANT SOLVENT EXPOSURE (SKIN / TRACE BLOOD)",
+    "note": "FLAGGED BROKEN SEALS ON FILTER CRATES."
+  },
+  "dialogueSlots": [
+    {
+      "slot": "Intro_Healthy",
+      "slotId": "intro_healthy",
+      "audioId": "ibrahim_kaya_intro_healthy",
+      "audioPath": "Resources/NarrativeAudio/Dialogue/ibrahim_kaya/Intro_Healthy.wav",
+      "text": "Who gave you those clearance protocols, huh? Listen—a coolant drum burst in the depot. Solvent soaked my cuffs and got into my system. Blood and UV will both look dirty. Doesn't mean I'm infected.",
+      "suggestedTestHint": "Evenly explains a cracked coolant/solvent drum in Materials Depot that contaminates both Blood and UV readings."
+    },
+    {
+      "slot": "Intro_Infected",
+      "slotId": "intro_infected",
+      "audioId": "ibrahim_kaya_intro_infected",
+      "audioPath": "Resources/NarrativeAudio/Dialogue/ibrahim_kaya/Intro_Infected.wav",
+      "text": "Why're you looking at me like that? Dispatch already told you what to do with us, didn't they? Doesn't matter what your meters say. Just open the hatch.",
+      "suggestedTestHint": "Suspicious, conspiratorial rambling; resists letting the operator run Thermal or X-Ray."
+    },
+    {
+      "slot": "Forward_Defend",
+      "slotId": "forward_defend",
+      "audioId": "ibrahim_kaya_forward_defend",
+      "audioPath": "Resources/NarrativeAudio/Dialogue/ibrahim_kaya/Forward_Defend.wav",
+      "text": "Amina's coming up soon—if they let her. Her heart's gonna hammer off the ECG because she found out what management erased from the roster, not because of the gas. Don't burn her for panicking.",
+      "suggestedTestHint": "Defends Amina's racing heart (ECG trap from claustrophobia) and urges the player to verify her with UV or Thermal."
+    },
+    {
+      "slot": "Forward_Warn",
+      "slotId": "forward_warn",
+      "audioId": "ibrahim_kaya_forward_warn",
+      "audioPath": "Resources/NarrativeAudio/Dialogue/ibrahim_kaya/Forward_Warn.wav",
+      "text": "I don't trust Amina anymore. She locked herself in the depot with a cracked canister and came out dead cold, barely blinking. Run thermal and UV on her—don't listen to her numbers.",
+      "suggestedTestHint": "Paranoid warning that Amina broke down near the depot seals; tells the player to test her with UV and Thermal or X-Ray."
+    },
+    {
+      "slot": "Backward_PartnerCleared",
+      "slotId": "backward_partner_cleared",
+      "audioId": "ibrahim_kaya_backward_partner_cleared",
+      "audioPath": "Resources/NarrativeAudio/Dialogue/ibrahim_kaya/Backward_PartnerCleared.wav",
+      "text": "Amina made it past you? Good. Ask her about the filter crates when nobody's listening.",
+      "suggestedTestHint": "Guarded relief upon hearing Amina Diallo was cleared."
+    },
+    {
+      "slot": "Backward_PartnerIncinerated",
+      "slotId": "backward_partner_incinerated",
+      "audioId": "ibrahim_kaya_backward_partner_incinerated",
+      "audioPath": "Resources/NarrativeAudio/Dialogue/ibrahim_kaya/Backward_PartnerIncinerated.wav",
+      "text": "You burned Amina... of course you did. She had the missing names on her clipboard. Dispatch paid you extra for that one?",
+      "suggestedTestHint": "Paranoid, furious outburst claiming management is silencing witnesses after hearing Amina Diallo was incinerated."
+    },
+    {
+      "slot": "Test_Reaction",
+      "slotId": "test_reaction",
+      "audioId": "ibrahim_kaya_test_reaction",
+      "audioPath": "Resources/NarrativeAudio/Dialogue/ibrahim_kaya/Test_Reaction.wav",
+      "text": "Keep your distance. You don't even know who calibrated that tool.",
+      "suggestedTestHint": "Short suspicious reaction when UV lamp or Thermal scanner is held up to him."
+    },
+    {
+      "slot": "Burn_Protest",
+      "slotId": "burn_protest",
+      "audioId": "ibrahim_kaya_burn_protest",
+      "audioPath": "Resources/NarrativeAudio/Dialogue/ibrahim_kaya/Burn_Protest.wav",
+      "text": "I KNEW IT! It's solvent, you bastard! This whole booth is a setup!",
+      "actingDirection": "Furious vindicated paranoia shouting through the glass during countdown.",
+      "suggestedTestHint": "Pre-ignition 2.5s countdown plea before flames trigger."
+    },
+    {
+      "slot": "Burn_Scream",
+      "slotId": "burn_scream",
+      "audioId": "ibrahim_kaya_burn_scream",
+      "audioPath": "Resources/NarrativeAudio/Dialogue/ibrahim_kaya/Burn_Scream.wav",
+      "text": "OPEN IT—NO—AAARGH!",
+      "actingDirection": "Muffled rage breaking into an ignition scream.",
+      "suggestedTestHint": "Ignition scream triggered at t=2.50s when incinerator flames fire."
+    }
+  ]
+}

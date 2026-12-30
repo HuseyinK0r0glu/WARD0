@@ -44,6 +44,7 @@ namespace Ward0.Gameplay
         private readonly List<Zone> _wanted = new List<Zone>(8);
         private MineNode _anchor; private float _t; private bool _busy; private bool _hurry;
         private bool _prepared;
+        private bool _forceUnloadAll;
         private Zone _loading;
 
         /// <summary>True while a load or unload is in flight.</summary>
@@ -82,14 +83,36 @@ namespace Ward0.Gameplay
             return true;
         }
 
+        /// <summary>
+        /// Immediately unloads all currently streamed mine zones while upstairs so the next descent
+        /// streams in fresh chambers positioned to the newly regenerated procedural <see cref="MineLayout"/>.
+        /// </summary>
+        public void ResetForNextDescent()
+        {
+            _forceUnloadAll = true;
+            _anchor = null;
+            if (zones == null) return;
+            for (int i = 0; i < zones.Length; i++)
+                if (zones[i] != null) zones[i].lastWanted = -999f;
+        }
+
         /// <summary>Loads fast (uncapped integration time) until <see cref="IsReady"/>; use behind a black fade.</summary>
         public IEnumerator PrepareLanding()
         {
-            PrepareMine();
-            var landing = map.Landing; if (landing == null) yield break;
             _hurry = true; Application.backgroundLoadingPriority = ThreadPriority.High;
-            _anchor = landing; Tick();
             float guard = 0f;
+            while (_forceUnloadAll && guard < 10f) { guard += Time.unscaledDeltaTime; Tick(); yield return null; }
+            _forceUnloadAll = false;
+
+            PrepareMine();
+            var landing = map.Landing;
+            if (landing == null)
+            {
+                _hurry = false; Application.backgroundLoadingPriority = ThreadPriority.BelowNormal;
+                yield break;
+            }
+            _anchor = landing; Tick();
+            guard = 0f;
             while (!IsReady(landing) && guard < 20f) { guard += Time.unscaledDeltaTime; Tick(); yield return null; }
             _hurry = false; Application.backgroundLoadingPriority = ThreadPriority.BelowNormal;
         }
@@ -103,6 +126,20 @@ namespace Ward0.Gameplay
         private void Tick()
         {
             if (zones == null || map == null || player == null) return;
+            if (_forceUnloadAll)
+            {
+                _anchor = null;
+                _wanted.Clear();
+                if (_busy) return;
+                foreach (var z in zones)
+                    if (z.state == State.Loaded) { StartCoroutine(Unload(z)); return; }
+                bool anyActive = false;
+                foreach (var z in zones)
+                    if (z.state != State.Unloaded) { anyActive = true; break; }
+                if (!anyActive) _forceUnloadAll = false;
+                else return;
+            }
+
             var sm = ShiftManager.Instance; var phase = sm != null ? sm.Phase : ShiftPhase.Triage;
             bool inMine = player.transform.position.y < mineCeilingY;
             if (inMine || phase == ShiftPhase.Descent) PrepareMine();
@@ -135,7 +172,7 @@ namespace Ward0.Gameplay
             var junction = Of(map.Nodes[3]);
             var supply = Of(map.Nodes[4]);
             if (junction == null || supply == null) return;
-            map.PrepareLayout(Guid.NewGuid().GetHashCode());
+            map.PrepareLayout(map.ResolveLayoutSeed());
             if (map.LayoutSeed.HasValue)
             {
                 // The annexes share authored scene assets, but each load receives its own handle.
